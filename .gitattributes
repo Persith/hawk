@@ -1,0 +1,8 @@
+graphify-out/graph.json merge=graphify
+# Linux scripts and udev rules run as shell/udev files: always LF
+*.sh text eol=lf
+src-tauri/src/hawk-wake.sh.tmpl text eol=lf
+src-tauri/linux/postinst text eol=lf
+src-tauri/linux/postrm text eol=lf
+src-tauri/linux/*.rules text eol=lf
+src-tauri/linux/hawk.desktop text eol=lf

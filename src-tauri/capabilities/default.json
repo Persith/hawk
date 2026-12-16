@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Hawk's windows: the panel, WhatsApp, the reply window, the Temporizador, the Galaxy Buds window the Coletor de Cor magnifier and the Arquivos do Celular window may call Hawk, hear its events, and be moved by their top bar",
+  "windows": ["main", "onboarding-linux", "whatsapp", "reply", "buds", "picker", "markitdown", "ocrtext", "shot", "devkit", "devkit-*", "phone", "kvm", "kvm-screen", "kvm-viewing", "notes-new", "notes-pick", "note-*"],
+  "permissions": ["core:default", "core:window:allow-start-dragging", "updater:default"]
+}

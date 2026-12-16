@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'">
+  <title>Conversor MarkItDown</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="markitdown.css">
+</head>
+<body>
+  <header class="top">
+    <span class="title"><span class="logo">MD</span><b>Conversor MarkItDown</b></span>
+    <button class="close" id="close" aria-label="Fechar (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+
+  <!-- 1. choose: a file (Explorer) or a YouTube link -->
+  <main class="view" id="choose">
+    <p class="lead">Converte arquivos em Markdown (.md). Formatos suportados:</p>
+    <ul class="kinds">
+      <li><b>PDF</b></li>
+      <li><b>PowerPoint</b></li>
+      <li><b>Word</b></li>
+      <li><b>Excel</b></li>
+      <li><b>Imagens</b><small>metadados; descrição com a IA (extra)</small></li>
+      <li><b>Áudio</b><small>metadados e transcrição da fala</small></li>
+      <li><b>HTML</b></li>
+      <li><b>Texto</b><small>CSV, JSON, XML</small></li>
+      <li><b>ZIP</b><small>converte o que tem dentro</small></li>
+      <li><b>YouTube</b><small>link do vídeo</small></li>
+    </ul>
+    <button class="drop" id="pick">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 18v-6M9 15l3-3 3 3"/></svg>
+      <span><b>Selecionar arquivo</b><small>Abre o Explorer do Windows</small></span>
+    </button>
+    <div class="or"><span>ou cole o link do YouTube</span></div>
+    <form class="url" id="urlForm">
+      <input id="url" type="text" placeholder="https://www.youtube.com/watch?v=…" spellcheck="false" autocomplete="off">
+      <button class="btn primary" id="go" type="submit">Converter</button>
+    </form>
+    <p class="note" id="note" hidden></p>
+
+    <!-- extras: each one optional, explained -->
+    <div class="or"><span>extras (opcionais)</span></div>
+    <section class="extra" id="exFf">
+      <div class="ex-head">
+        <span class="ex-icon"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>
+        <span class="ex-text"><b>Transcrever MP3 e M4A</b><small>Áudio em WAV já vira texto. Para MP3 e M4A o conversor precisa do <b>ffmpeg</b>, um programa livre que converte o áudio: o Hawk baixa uma vez (~110 MB) só para ele, sem instalar nada no Windows. A transcrição usa o reconhecimento de voz online, então precisa de internet.</small></span>
+        <span class="ex-act" id="ffAct"></span>
+      </div>
+      <p class="ex-msg error" id="ffMsg" hidden></p>
+    </section>
+    <section class="extra" id="exAi">
+      <div class="ex-head">
+        <span class="ex-icon"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+        <span class="ex-text"><b>Descrever imagens com IA</b><small>Sem chave, uma imagem vira só os metadados (câmera, data, tamanho). Com a chave da sua IA (Claude, ChatGPT ou Gemini), cada imagem, inclusive as de dentro do PowerPoint, é enviada a ela, que escreve uma descrição completa em português. O uso é cobrado na sua conta da IA. A chave fica criptografada neste PC, só o seu usuário do Windows abre.</small></span>
+        <span class="ex-act" id="aiAct"></span>
+      </div>
+      <form class="ex-form" id="aiForm" hidden>
+        <input id="aiKey" type="password" placeholder="Cole a chave: sk-ant-…, sk-…, AIza… ou AQ.…" spellcheck="false" autocomplete="off">
+        <button class="btn" type="button" id="aiCancel">Cancelar</button>
+        <button class="btn primary" type="submit" id="aiSave">Salvar</button>
+      </form>
+      <p class="ex-msg" id="aiMsg" hidden></p>
+    </section>
+  </main>
+
+  <!-- 2. converting: a spinner until it ends (MarkItDown does not say how far it is) -->
+  <main class="view" id="working" hidden>
+    <div class="orbit" aria-hidden="true"><span class="dot"></span></div>
+    <p class="what" id="what">Começando</p>
+    <p class="file ellipsis" id="file"></p>
+  </main>
+
+  <!-- the popups: unsupported type, success, error -->
+  <div class="scrim" id="scrim" hidden>
+    <div class="dialog" role="dialog" aria-modal="true">
+      <span class="icon" id="dIcon"></span>
+      <b id="dTitle"></b>
+      <p id="dText"></p>
+      <p class="path ellipsis" id="dPath" hidden></p>
+      <div class="dlg-actions" id="dActions"></div>
+    </div>
+  </div>
+
+  <script src="../shared/tauri-bridge.js" data-api="md"></script>
+  <script src="markitdown.js"></script>
+</body>
+</html>

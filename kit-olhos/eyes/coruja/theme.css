@@ -1,0 +1,41 @@
+/* Hawk · tema "Coruja Observadora" (coruja). Discos âmbar com a pupila grande, no notch normal (igual ao site). */
+
+body[data-eyes="coruja"] .eye {
+  --ew: min(calc(var(--eh) * 1.45), calc(var(--nw, 168px) * 0.22 - var(--eh) * 0.4));
+  height: var(--ew);
+  --c0: var(--user-eye, #ffb02e);
+  --c1: color-mix(in srgb, var(--c0) 55%, #6b2c00);
+}
+body[data-eyes="coruja"] .eye[data-r="working"]   { --c0: #ffc23a; }
+body[data-eyes="coruja"] .eye[data-r="attention"] { --c0: #ffb020; }
+body[data-eyes="coruja"] .eye[data-r="done"]      { --c0: #4b9bff; }
+body[data-eyes="coruja"] .eye[data-r="seen"]      { --c0: #34c759; }
+body[data-eyes="coruja"] .eye[data-r="whatsapp"]  { --c0: #25d366; }
+body[data-eyes="coruja"] .eye[data-r="timer"]     { --c0: #ffc53d; }
+body[data-eyes="coruja"] .eye[data-r="battery"]   { --c0: #ff3b30; }
+body[data-eyes="coruja"] .eye[data-r="picking"]   { --c0: var(--pick); }
+
+body[data-eyes="coruja"] .cj-eye { position: absolute; inset: 0; animation: coruja-blink 6s infinite; }
+body[data-eyes="coruja"] .cj-ball {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, var(--c0) 0 55%, var(--c1) 100%);
+  transition: background 0.5s;
+}
+body[data-eyes="coruja"] .eye.glow .cj-ball { box-shadow: 0 0 calc(var(--eh) * 0.35) color-mix(in srgb, var(--c0) 55%, transparent); }
+body[data-eyes="coruja"] .cj-p {
+  position: absolute; left: 25%; top: 25%; width: 50%; height: 50%; border-radius: 50%;
+  background: #120700;
+  translate: var(--cj-t, 0 0);
+  transition: translate 0.12s linear, scale 0.3s;
+}
+/* scared: the pupils shrink; done / seen: a happy squint */
+body[data-eyes="coruja"] .eye[data-r="scared"] .cj-p { scale: 0.55; }
+body[data-eyes="coruja"] .eye:is([data-r="done"], [data-r="seen"]) .cj-eye { clip-path: inset(0 0 42% 0 round 50% 50% 0 0); }
+
+@keyframes coruja-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+body[data-eyes="coruja"] .eye.hold *,
+body[data-eyes="coruja"] .eye.hold { animation-play-state: paused !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="coruja"] .eye * { animation: none !important; }
+}

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; media-src data:; style-src 'self' 'unsafe-inline'">
+  <title>Hawk · WhatsApp</title>
+  <link rel="stylesheet" href="whatsapp.css">
+  <link rel="stylesheet" href="../shared/spell.css">
+</head>
+<body>
+  <header class="top">
+    <span class="logo" aria-hidden="true">
+      <i class="logo-mark"></i>
+    </span>
+    <div class="title">
+      <b>WhatsApp</b>
+      <span id="subtitle">Escolha o contato, escreva e envie</span>
+    </div>
+    <span class="bg-pill" id="bgPill" hidden title="O Hawk envia pelo WhatsApp em segundo plano, sem abrir a janela dele">Segundo plano</span>
+    <button class="icon-btn close" id="close" aria-label="Fechar">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+
+  <!-- state of the background bridge: WhatsApp closed / opened without Hawk / changed by an update -->
+  <div class="banner" id="banner" hidden>
+    <svg class="banner-icon" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <span class="banner-text" id="bannerText"></span>
+    <button class="btn small" id="bannerBtn" hidden></button>
+  </div>
+
+  <div class="body">
+    <aside class="side" id="side" tabindex="-1">
+      <!-- messages received: WhatsApp notifications still unread in the Windows notification center -->
+      <section class="inbox" id="inbox" hidden>
+        <div class="inbox-head">
+          <h3>Pendentes</h3>
+          <button class="link" id="clearInbox" title="Apagar todas sem responder">Apagar todas</button>
+        </div>
+        <ul id="inboxList"></ul>
+      </section>
+      <input class="search" id="search" type="search" placeholder="Buscar contato ou número" spellcheck="false" autocomplete="off">
+      <ul class="contacts" id="contacts"></ul>
+      <p class="keys"><kbd>W</kbd><kbd>S</kbd> mover · <kbd>Enter</kbd> abre · <kbd>Del</kbd> apaga · <kbd>F</kbd> <span class="keys-star">★</span></p>
+      <button class="add" id="add" tabindex="-1">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Novo contato
+      </button>
+    </aside>
+
+    <main class="main">
+      <!-- nothing picked -->
+      <section class="pane empty" id="paneEmpty">
+        <p id="emptyText">Escolha um contato à esquerda.</p>
+      </section>
+
+      <!-- add / edit a contact -->
+      <form class="pane form" id="paneForm" autocomplete="off">
+        <h2 id="formTitle">Novo contato</h2>
+        <label>Nome<input id="fName" maxlength="60" spellcheck="false" placeholder="Ex.: Maria"></label>
+        <label>Número do WhatsApp<input id="fPhone" inputmode="tel" spellcheck="false" placeholder="(11) 98765-4321"></label>
+        <small>Com DDD. De outro país? Comece com o código, ex.: +1 555 123 4567.</small>
+        <label class="check"><input type="checkbox" id="fAuto"><span>Sugestão automática<small>Quando essa pessoa mandar mensagem, o Claude já prepara uma resposta</small></span></label>
+        <p class="note" id="fNote" hidden></p>
+        <p class="error" id="fError"></p>
+        <div class="row">
+          <button type="button" class="btn danger" id="fDelete" hidden>Excluir</button>
+          <span class="grow"></span>
+          <button type="button" class="btn" id="fCancel">Cancelar</button>
+          <button type="submit" class="btn primary">Salvar</button>
+        </div>
+      </form>
+
+      <!-- write to the picked contact / chat -->
+      <section class="pane compose" id="paneCompose">
+        <div class="who">
+          <span class="avatar" id="cAvatar"></span>
+          <div class="who-text"><b id="cName"></b><span id="cPhone"></span></div>
+          <button class="btn small" id="cSave" hidden title="Salvar nos contatos do Hawk (para favoritar ou ligar a sugestão automática)">
+            <svg viewBox="0 0 24 24"><path d="M15 19a6 6 0 0 0-12 0M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM19 8v6M16 11h6"/></svg>Salvar
+          </button>
+          <button class="icon-btn" id="cEdit" title="Editar contato" aria-label="Editar contato">
+            <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>
+          </button>
+        </div>
+        <ul class="received" id="cReceived" hidden></ul>
+        <!-- no pending messages: what this chat sent you last, a burst of messages included (read from WhatsApp, background bridge only) -->
+        <div class="last" id="cLast" hidden>
+          <span class="last-label" id="cLastLabel">Última mensagem recebida</span>
+          <ul class="last-list" id="cLastList"></ul>
+        </div>
+
+        <!-- Claude's suggestion: only made when the contact gets one automatically or you ask -->
+        <div class="sug" id="sug" hidden>
+          <div class="sug-head">
+            <span class="ai-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span>
+            <b>Sugestão</b>
+            <span class="sug-style" id="sugStyle"></span>
+            <span class="grow"></span>
+            <button class="btn small" id="sugStyleBtn" title="Gerar de novo em outro estilo">Estilo<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+            <button class="btn small primary" id="sugUse" title="Colocar no campo de mensagem (Tab)">Usar</button>
+          </div>
+          <p class="sug-text" id="sugText"></p>
+        </div>
+        <button class="sug-ask" id="sugAsk" hidden>
+          <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg>Sugerir resposta com o Claude
+        </button>
+
+        <textarea id="msg" spellcheck="true" lang="pt-BR" placeholder="Escreva a mensagem…"></textarea>
+        <div class="row">
+          <span class="hint" id="hint"></span>
+          <button class="btn ai-btn" id="aiBtn" title="Reescrever o seu texto em outro estilo (Claude)" aria-label="Reescrever com IA">
+            <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+          </button>
+          <button class="btn primary" id="open">Enviar</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- style menu: for the suggestion (generate again) and for your own text (rewrite) -->
+  <div class="menu" id="styleMenu" hidden role="menu"></div>
+
+  <!-- a received photo, full size (click or Esc closes) -->
+  <div class="lightbox" id="lightbox" hidden title="Fechar (Esc)"><img id="lightboxImg" alt="Foto"></div>
+
+  <script src="../shared/tauri-bridge.js" data-api="wa"></script>
+  <script src="../shared/spell.js"></script>
+  <!-- the window's code, in this order: plain scripts that share one global scope (no bundler); wa-main.js last -->
+  <script src="wa-common.js"></script>
+  <script src="wa-list.js"></script>
+  <script src="wa-last.js"></script>
+  <script src="wa-compose.js"></script>
+  <script src="wa-claude.js"></script>
+  <script src="wa-bridge-ui.js"></script>
+  <script src="wa-main.js"></script>
+</body>
+</html>

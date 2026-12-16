@@ -1,0 +1,104 @@
+/* Hawk · tema "Gato / Felino Noturno" (gato). SVG com viewBox -60..60 × -50..50 (olho amendoado, 1,2 : 1).
+   No notch normal (sem a arte da cabeça): o olho é recortado em amêndoa e fica na diagonal, como o do dragão,
+   com a ponta de dentro mais baixa. Igual ao site (site/style.css). */
+
+body[data-eyes="gato"] .eye {
+  --ew: min(calc(var(--eh) * 1.44), calc(var(--nw, 168px) * 0.28 - var(--eh) * 0.35));
+  /* the iris: bright emerald matching the cat art (or user eye color) */
+  --iris: var(--user-eye, #2bd67b);
+  --g0: color-mix(in srgb, var(--iris) 72%, #a8ffcf);
+  --g1: var(--iris);
+  --g2: color-mix(in srgb, var(--iris) 65%, #072916);
+  --c: var(--iris);
+  --gt-lid: -106%;  /* retracted above eye cutout */
+}
+body[data-eyes="gato"] .eye[data-r="working"]   { --c: var(--user-eye, #ffc23a); --g0: color-mix(in srgb, var(--c) 72%, #fff3b0); --g1: var(--c); --g2: color-mix(in srgb, var(--c) 65%, #5c3202); }
+body[data-eyes="gato"] .eye[data-r="attention"] { --c: #ffb020; --g0: #ffe3a3; --g1: #ffb020; --g2: #a86400; }
+body[data-eyes="gato"] .eye[data-r="done"]      { --c: #4b9bff; --g0: #cfe3ff; --g1: #4b9bff; --g2: #1d4f9e; --gt-lid: -48%; }
+body[data-eyes="gato"] .eye[data-r="seen"]      { --c: #34c759; --g0: #c9f5d4; --g1: #34c759; --g2: #17702f; --gt-lid: -62%; }
+body[data-eyes="gato"] .eye[data-r="whatsapp"]  { --c: var(--user-eye, #25d366); --g0: color-mix(in srgb, var(--c) 72%, #c6f7da); --g1: var(--c); --g2: color-mix(in srgb, var(--c) 65%, #0f4f28); }
+body[data-eyes="gato"] .eye[data-r="timer"]     { --c: #ffc53d; --g0: #fff0c2; --g1: #ffc53d; --g2: #b37f00; }
+body[data-eyes="gato"] .eye[data-r="battery"]   { --c: #ff3b30; --g0: #ffc4bf; --g1: #ff3b30; --g2: #9e1710; }
+body[data-eyes="gato"] .eye[data-r="picking"]   { --c: var(--pick); --g0: var(--pick); --g1: var(--pick); --g2: var(--pick); }
+body[data-eyes="gato"] .eye[data-r="scared"]    { --gt-lid: -106%; }
+
+/* iris gradient sits on .gt-eye directly fills the almond outline */
+body[data-eyes="gato"] .gt-eye {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: radial-gradient(64% 64% at 48% 45%, var(--g0) 0%, var(--g1) 52%, var(--g2) 100%);
+}
+/* almond outline and the slant (inner end lower) */
+body[data-eyes="gato"] .gt-eye { clip-path: ellipse(50% 40% at 50% 50%); }
+body[data-eyes="gato"] .eye[data-side="left"] { rotate: 14deg; }
+body[data-eyes="gato"] .eye[data-side="right"] { rotate: -14deg; }
+body[data-eyes="gato"] .gt-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+body[data-eyes="gato"] .eye.glow .gt-svg { filter: drop-shadow(0 0 calc(var(--eh) * 0.1) color-mix(in srgb, var(--c) 60%, transparent)); }
+body[data-eyes="gato"] .gt-glint { fill: color-mix(in srgb, var(--user-glint, #ffffff) 90%, transparent); }
+
+/* dark fur eyelid fills 100% of .gt-eye cleanly on blink/wink so zero background ever shows */
+body[data-eyes="gato"] .gt-eye::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #0a0e0d;
+  border-bottom: 2.5px solid #1b2220;
+  translate: 0 var(--gt-lid);
+  transition: translate 0.3s ease-out;
+  animation: gato-blink 6s infinite;
+}
+/* the eyeball turns toward the cursor; the pupil goes a little further */
+body[data-eyes="gato"] .gt-ball { translate: calc(var(--look-x, 0) * 5px) calc(var(--look-y, 0) * 4px); transition: translate 0.2s ease-out; }
+body[data-eyes="gato"] .gt-pupil {
+  fill: #040504;
+  translate: calc(var(--look-x, 0) * 8px) calc(var(--look-y, 0) * 6px);
+  /* the slit (the same 2 curves as every other shape, so "d" can morph) */
+  d: path("M0 -40C7.5 -19 7.5 19 0 40C-7.5 19 -7.5 -19 0 -40Z");
+  transition: d 0.6s ease, translate 0.2s ease-out;
+}
+/* very thin slit: on alert */
+body[data-eyes="gato"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"], [data-r="picking"]) .gt-pupil {
+  d: path("M0 -40C3.2 -19 3.2 19 0 40C-3.2 19 -3.2 -19 0 -40Z");
+}
+/* dilated: round and big (the cursor very close, a song starting) - fast in, slow back */
+body[data-eyes="gato"] .eye.dilate:not([data-r="attention"]):not([data-r="timer"]):not([data-r="battery"]):not([data-r="picking"]) .gt-pupil,
+body[data-eyes="gato"] .eye[data-r="scared"] .gt-pupil {
+  d: path("M0 -29C38.6 -29 38.6 29 0 29C-38.6 29 -38.6 -29 0 -29Z");
+  transition: d 0.22s ease-out, translate 0.2s ease-out;
+}
+/* content (done / seen): half-closed lids and soft, rounder pupils */
+body[data-eyes="gato"] .eye:is([data-r="done"], [data-r="seen"]):not(.dilate) .gt-pupil {
+  d: path("M0 -30C16 -24 16 24 0 30C-16 24 -16 -24 0 -30Z");
+}
+
+/* ---------- reactions */
+body[data-eyes="gato"] .eye[data-r="working"] .gt-ball { animation: gato-look 2.6s ease-in-out infinite; }
+body[data-eyes="gato"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"]) .gt-ball { animation: gato-pulse 1s ease-in-out infinite; }
+body[data-eyes="gato"] .eye[data-r="done"] .gt-eye::after { animation: gato-slowblink 4.5s ease-in-out infinite; }
+body[data-eyes="gato"] .eye:is([data-r="seen"], [data-r="attention"], [data-r="timer"], [data-r="battery"], [data-r="picking"], [data-r="scared"], [data-r="whatsapp"]) .gt-eye::after { animation: none; }
+body[data-eyes="gato"] .eye[data-r="whatsapp"][data-side="right"] .gt-eye::after { animation: gato-wink 2.8s ease-in-out infinite; }
+body[data-eyes="gato"] .eye[data-r="picking"] .gt-glint { opacity: 0; }
+/* dragged: fear. Round pupils, bristling fur around the eye, trembling */
+body[data-eyes="gato"] .gt-fur { fill: none; stroke: color-mix(in srgb, var(--g1) 55%, #fff); stroke-width: 3; stroke-linejoin: round; opacity: 0; scale: 0.85; transition: opacity 0.25s, scale 0.25s; }
+body[data-eyes="gato"] .eye.light .gt-fur { stroke: #2a332c; }
+body[data-eyes="gato"] .eye[data-r="scared"] .gt-fur { opacity: 0.8; scale: 1; }
+body[data-eyes="gato"] .eye[data-r="scared"] .gt-eye { animation: gato-shake 0.12s linear infinite alternate; }
+
+body[data-eyes="gato"] .eye.hold *,
+body[data-eyes="gato"] .eye.hold *::before,
+body[data-eyes="gato"] .eye.hold *::after { animation-play-state: paused !important; transition: none !important; }
+body[data-eyes="gato"] .eye.hold { transition: none !important; }
+
+@keyframes gato-blink { 0%, 93%, 100% { translate: 0 var(--gt-lid); } 96% { translate: 0 0; } }
+@keyframes gato-slowblink { 0%, 55%, 100% { translate: 0 var(--gt-lid); } 70%, 78% { translate: 0 0; } }
+@keyframes gato-wink { 0%, 62%, 82%, 100% { translate: 0 var(--gt-lid); } 70%, 74% { translate: 0 0; } }
+@keyframes gato-look { 0%, 100% { translate: -9px 0; } 50% { translate: 9px 0; } }
+@keyframes gato-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes gato-shake { from { translate: -2.5% 1.5%; } to { translate: 2.5% -1.5%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="gato"] .eye *,
+  body[data-eyes="gato"] .eye *::before,
+  body[data-eyes="gato"] .eye *::after { animation: none !important; }
+}

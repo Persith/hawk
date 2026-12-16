@@ -1,0 +1,84 @@
+/* colours: ../shared/theme.css (Hawk's standard window look, dark or light following Windows) */
+:root { --cyan: #64d2ff; }
+@media (prefers-color-scheme: light) { :root { --cyan: #0a84c2; } }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  background: var(--win-bg); /* plain matte, like a native editor */
+  border: 1px solid var(--win-edge);
+  border-radius: 12px; /* the window is cut to the same rounded shape (src-tauri/src/window.rs) */
+  overflow: hidden;
+  user-select: none;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* title bar: drags the window */
+.top { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 6px 16px; }
+.title { display: flex; align-items: center; gap: 9px; }
+.title b { font-size: 14px; }
+.title small { color: var(--ink-3); font-size: 11.5px; }
+.logo { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: color-mix(in srgb, var(--cyan) 16%, transparent); color: var(--cyan); }
+.logo svg { width: 15px; height: 15px; stroke-width: 2; }
+.close { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 8px; color: var(--ink-2); }
+.close:hover { background: var(--fill-2); color: var(--ink); }
+.close svg { width: 14px; height: 14px; }
+
+/* the toolbar */
+.tools { display: flex; align-items: center; gap: 10px; margin: 0 14px; padding: 6px 8px; border-radius: 14px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); }
+.group { display: flex; align-items: center; gap: 3px; }
+.sep { width: 1px; height: 22px; background: var(--line); }
+.grow { flex: 1; }
+.tool { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; color: var(--ink-2); transition: background .15s, color .15s; }
+.tool svg { width: 17px; height: 17px; }
+.tool:hover:not(:disabled) { background: var(--fill-2); color: var(--ink); }
+.tool.active { background: color-mix(in srgb, var(--blue) 22%, transparent); color: var(--ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--blue) 55%, transparent); }
+.tool:disabled { opacity: .3; cursor: default; }
+
+.colors { gap: 5px; }
+.swatch { width: 20px; height: 20px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px var(--line), inset 0 0 0 1px rgba(128, 128, 128, 0.35); position: relative; }
+.swatch.active::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--ink); }
+.swatch.custom { background: conic-gradient(#ff453a, #ffd60a, #34c759, #64d2ff, #4b85f8, #bf5af2, #ff453a); overflow: visible; }
+.swatch.custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; border: 0; padding: 0; }
+
+.width { display: flex; align-items: center; gap: 8px; }
+.width .dot { width: 18px; height: 18px; display: grid; place-items: center; }
+.width .dot::before { content: ""; width: var(--d, 4px); height: var(--d, 4px); border-radius: 50%; background: var(--c, var(--ink)); box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35); }
+.width input { width: 92px; accent-color: var(--blue); }
+
+.seg { display: flex; padding: 2px; border-radius: 9px; background: var(--sunk); }
+.seg[hidden] { display: none; }
+.seg button { height: 26px; padding: 0 10px; border-radius: 7px; font-size: 12px; color: var(--ink-2); }
+.seg button.active { background: var(--fill-3); color: var(--ink); }
+
+/* the capture: the area around the print a shade darker than the window, so the print stands out */
+.stage { flex: 1; min-height: 0; display: grid; place-items: center; padding: 12px 14px; overflow: hidden; margin: 10px 14px 12px; border-radius: 10px; background: var(--win-well); box-shadow: inset 0 0 0 1px var(--line); }
+.paper { position: relative; box-shadow: 0 0 0 1px var(--line), 0 4px 18px var(--shadow); border-radius: 3px; }
+#canvas { display: block; cursor: crosshair; border-radius: 3px; }
+body[data-tool="text"] #canvas { cursor: text; }
+.tbox {
+  position: absolute; resize: none; border: 1.5px dashed rgba(75, 133, 248, 0.95); border-radius: 3px; outline: none;
+  font-family: var(--font); font-weight: 600; line-height: 1.25; padding: 4px 6px; overflow: hidden; background: transparent;
+  white-space: pre-wrap; word-break: break-word; user-select: text;
+}
+.tbox.white { background: #fff; }
+/* the text box's corners while it is being typed in (dragging one resizes it) */
+.th { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #4b85f8, 0 1px 3px rgba(0, 0, 0, 0.5); z-index: 2; touch-action: none; }
+.th.nw, .th.se { cursor: nwse-resize; }
+.th.ne, .th.sw { cursor: nesw-resize; }
+
+/* the buttons */
+.actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; padding: 0 14px 14px; }
+.msg { flex: 1; font-size: 12px; color: var(--ink-3); }
+.msg.error { color: var(--red); }
+.btn { height: 36px; min-width: 104px; padding: 0 18px; border-radius: 12px; background: var(--fill-2); font-weight: 600; }
+.btn:hover:not(:disabled) { background: var(--fill-3); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.primary:hover:not(:disabled) { background: var(--blue-hover); }

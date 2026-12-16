@@ -1,0 +1,38 @@
+/* ---------------- Ajustes → Aparência → estilo dos olhos (eyes-view.js; the styles are in eyes/) ---------------- */
+
+.view[data-view="eyes"] { display: flex; }
+.eyes-pick { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.eyes-pick > * { flex: none; }
+/* the top of the monitor with the notch hanging from it, at its real size (like Tamanho) */
+.eyes-stage { flex: none; height: 78px; }
+#island[data-view="eyes"] #menuBtn { background: rgba(255, 255, 255, 0.1); color: var(--ink); }
+
+/* every style, one radio each, two columns */
+.eyes-list { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+.eyes-opt {
+  position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; padding: 0 8px;
+  border-radius: 8px; font-size: 12px; color: var(--ink-2); cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.eyes-opt:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+.eyes-opt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the native radio stays (keyboard, arrows), drawn as a ring with a dot */
+.eyes-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.eyes-opt i {
+  flex: none; width: 14px; height: 14px; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent);
+  display: grid; place-items: center;
+}
+.eyes-opt i::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); scale: 0; transition: scale 0.15s ease-out; }
+.eyes-opt:has(input:checked) { background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); }
+.eyes-opt:has(input:checked) i { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.eyes-opt:has(input:checked) i::after { scale: 1; }
+.eyes-opt:has(input:focus-visible) { outline: 1.5px solid color-mix(in srgb, var(--ink) 55%, transparent); outline-offset: -1.5px; }
+.eyes-pick .size-actions { margin-top: auto; justify-content: flex-end; }
+.eyes-pick .set-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* Personalizar: a style with its own colours ignores "Cor dos olhos" / "Brilho dos olhos" */
+.color-row.off .swatches { opacity: 0.35; pointer-events: none; }
+.color-row .eyes-own { display: none; }
+.color-row.off .eyes-own { display: block; }
+.color-row.off .glint-sub { display: none; }

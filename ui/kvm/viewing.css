@@ -1,0 +1,185 @@
+/* Janela kvm-viewing (pedido 360x150 / pílula 380x44) — usa tokens de ../shared/theme.css */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--win-bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.viewing-root {
+  width: 100vw;
+  height: 100vh;
+  background: var(--win-bg);
+  box-shadow: inset 0 0 0 1px var(--win-edge);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+}
+
+/* Request Mode */
+.request-card {
+  width: 100%;
+  height: 100%;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.request-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.request-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dont-ask-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+.dont-ask-row input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--blue);
+  cursor: pointer;
+}
+
+.request-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-primary,
+.btn-secondary {
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font: 600 12px var(--font);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 120ms var(--ease-out), transform 100ms var(--ease-out);
+}
+
+.btn-primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  background: var(--blue-hover);
+}
+
+.btn-secondary {
+  background: var(--fill-2);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-secondary:hover {
+  background: var(--fill-3);
+}
+
+.btn-primary:active,
+.btn-secondary:active,
+.btn-stop:active {
+  transform: scale(0.97);
+}
+
+/* Pill Mode */
+.pill-bar {
+  width: 100%;
+  height: 100%;
+  padding: 0 8px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pill-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--red);
+  flex-shrink: 0;
+}
+
+.pill-text {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-stop {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: none;
+  background: var(--red);
+  color: #fff;
+  font: 600 12px var(--font);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 120ms var(--ease-out), transform 100ms var(--ease-out);
+}
+
+.btn-stop:hover {
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-secondary,
+  .btn-stop {
+    transition: none;
+  }
+}

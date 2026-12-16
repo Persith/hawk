@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Compartilhamento de Teclado e Mouse</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="kvm.css">
+</head>
+<body>
+  <div class="window-shell">
+    <!-- Top Titlebar (draggable via .top) -->
+    <header class="top">
+      <div class="top-left">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="9" height="12" rx="2" />
+            <rect x="13" y="8" width="9" height="12" rx="2" />
+            <path d="M8 19h2" />
+            <path d="M14 5h2" />
+            <path d="M11 10h2" />
+          </svg>
+        </div>
+        <span class="top-title">Compartilhamento de Teclado e Mouse</span>
+        <span id="status-badge" class="status-badge active">Ativo na rede</span>
+      </div>
+
+      <div class="top-right">
+        <!-- Editable PC Name Pill -->
+        <div id="pc-name-wrap" class="pc-name-wrap">
+          <button id="pc-name-btn" class="pc-name-btn" type="button" title="Clique para alterar o nome deste computador">
+            <span class="pc-name-prefix">Nome deste Computador:</span>
+            <span id="pc-name-label" class="pc-name-label">Hawk-PC</span>
+            <svg viewBox="0 0 24 24" class="pc-name-edit-icon" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20h9" />
+              <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+            </svg>
+          </button>
+          <input id="pc-name-input" class="pc-name-input hidden" type="text" maxlength="40" aria-label="Nome deste Computador" placeholder="Nome deste Computador" />
+        </div>
+
+        <!-- Network Visibility Toggle -->
+        <label class="enable-switch-wrap" for="toggle-hidden" title="Quando ligado, recusa novos pedidos de conexão e mostra este PC como offline na rede">
+          <span class="enable-switch-label">Ficar oculto na rede</span>
+          <input id="toggle-hidden" type="checkbox" />
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </label>
+
+        <!-- Window Controls -->
+        <div class="win-controls">
+          <button id="btn-min" class="win-btn" type="button" title="Minimizar" aria-label="Minimizar">
+            <svg viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btn-max" class="win-btn" type="button" title="Maximizar" aria-label="Maximizar">
+            <svg viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          </button>
+          <button id="btn-close" class="win-btn close" type="button" title="Fechar" aria-label="Fechar">
+            <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="top-subtitle-bar">
+      Use um só mouse e teclado em dois computadores e copie textos e arquivos entre eles como se fossem um só.
+    </div>
+
+    <!-- Main Content Grid -->
+    <main class="workspace">
+      <!-- Left Column: Local IP, Firewall, Reconnect, Temp & Saved PCs, Transfers -->
+      <section class="col-peers">
+        <!-- Local Connection IP Card -->
+        <div class="panel-card ip-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Seu IP de conexão</h2>
+              <p class="panel-subtitle">Passe este IP para o outro computador conectar aqui na mesma rede.</p>
+            </div>
+            <button id="btn-copy-ip" class="btn-secondary btn-compact" type="button">Copiar</button>
+          </div>
+          <div class="ip-main-row">
+            <span id="local-ip-value" class="ip-main-value">--</span>
+            <span id="local-port-note" class="ip-port-note">Porta TCP 53341</span>
+          </div>
+          <details id="other-ips-details" class="other-ips-details hidden">
+            <summary>Outros IPs</summary>
+            <div id="other-ips-list" class="other-ips-list"></div>
+          </details>
+        </div>
+
+        <!-- Firewall Warning Banner (hidden when state === 'ok') -->
+        <div id="firewall-banner" class="firewall-banner hidden">
+          <div id="firewall-warn-missing" class="firewall-state hidden">
+            <div class="firewall-banner-text">
+              <span id="firewall-missing-copy">O Firewall do Windows ainda não libera o Hawk neste PC. Sem isso, o outro PC não consegue conectar aqui.</span>
+              <div id="firewall-detail" class="firewall-detail"></div>
+            </div>
+            <button id="btn-allow-firewall" class="btn-primary" type="button">Liberar no Firewall</button>
+          </div>
+          <div id="firewall-warn-blocked" class="firewall-state firewall-state-col hidden">
+            <div id="firewall-blocked-copy" class="firewall-banner-text">
+              <strong>O Windows está bloqueando o Hawk.</strong> Isso acontece quando alguém clica em Cancelar no aviso do Firewall.
+            </div>
+            <ol id="firewall-blocked-steps" class="firewall-steps">
+              <li>clique em "Abrir o Firewall";</li>
+              <li>procure "hawk" na lista;</li>
+              <li>marque "Privada" e "Pública";</li>
+              <li>clique em OK.</li>
+            </ol>
+            <div class="firewall-blocked-actions">
+              <button id="btn-open-firewall-settings" class="btn-primary" type="button">Abrir o Firewall</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reconnecting Banner -->
+        <div id="reconnect-banner" class="reconnect-banner hidden">
+          <span id="reconnect-label" class="reconnect-label">Reconectando…</span>
+          <button id="btn-cancel-reconnect" class="btn-secondary btn-compact" type="button">Cancelar</button>
+        </div>
+
+        <!-- Connection Error Notice -->
+        <div id="connect-error-banner" class="connect-error-banner hidden" role="alert">
+          <div id="connect-error-text" class="connect-error-text"></div>
+          <button id="btn-dismiss-connect-error" class="btn-link-sm" type="button">Fechar</button>
+        </div>
+
+        <!-- Temporary ("Só desta vez") Peers Section -->
+        <div id="temp-peers-card" class="panel-card hidden">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Conectado agora (só desta vez)</h2>
+              <p class="panel-subtitle">Conexão temporária válida enquanto este serviço ficar ativo.</p>
+            </div>
+            <span id="temp-count-pill" class="count-pill">0</span>
+          </div>
+          <div id="temp-list" class="peers-list"></div>
+        </div>
+
+        <!-- Saved PCs Section -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">PCs salvos</h2>
+              <p class="panel-subtitle">Conexão criptografada pronta para ligar e atravessar a borda da tela.</p>
+            </div>
+            <div class="header-right-group">
+              <span id="paired-count-pill" class="count-pill">0</span>
+              <button id="btn-open-connect-pc" class="btn-primary btn-compact" type="button">+ Conectar PC</button>
+            </div>
+          </div>
+          <div id="paired-list" class="peers-list"></div>
+          <div id="paired-empty" class="empty-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+            </svg>
+            <div class="empty-box-title">Nenhum PC salvo ainda</div>
+            <div class="empty-box-desc">Clique em "+ Conectar PC" acima e informe o IP do outro computador.</div>
+          </div>
+        </div>
+
+        <!-- Recent Transfers Section -->
+        <div class="panel-card transfers-card">
+          <div class="panel-header">
+            <div class="transfers-header-left">
+              <h2 class="panel-title">Transferências recentes</h2>
+              <div id="clip-notice-pill" class="clip-notice-pill hidden"></div>
+            </div>
+            <div class="transfers-header-right">
+              <button id="btn-clear-transfers" class="btn-link-sm hidden" type="button">Limpar</button>
+              <span id="transfers-count-pill" class="count-pill">0</span>
+            </div>
+          </div>
+          <div id="transfers-list" class="transfers-list hidden"></div>
+          <div id="transfers-empty" class="empty-box empty-box-compact">
+            <div class="empty-box-desc">
+              Nenhuma transferência recente. Copie e cole arquivos (<kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd>) ou arraste-os pela borda da tela.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Monitor Map, Edge Selector & Settings -->
+      <section class="col-layout">
+        <div id="position-card" class="panel-card position-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Posição do outro computador</h2>
+              <p class="panel-subtitle">
+                Clique em um monitor e escolha por qual borda o seu mouse sai para o outro PC (e por onde o cursor dele entra no seu).
+              </p>
+            </div>
+            <div class="header-actions">
+              <span id="position-lock-pill" class="lock-pill">Conecte um PC para ativar</span>
+              <button id="btn-refresh-monitors" class="btn-icon-text" type="button" title="Atualizar lista de monitores">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <polyline points="21 3 21 9 15 9" />
+                </svg>
+                <span>Detectar telas</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Proportional Monitor Stage -->
+          <div id="monitor-stage-wrap" class="monitor-stage-wrap">
+            <div id="monitor-stage" class="monitor-stage"></div>
+          </div>
+
+          <!-- Edge Controls Bar -->
+          <div class="edge-controls-bar">
+            <div class="edge-selected-info">
+              <span class="edge-info-label">Monitor selecionado:</span>
+              <strong id="selected-monitor-name">--</strong>
+            </div>
+
+            <div class="edge-side-group" role="group" aria-label="Borda de passagem">
+              <button type="button" class="edge-btn" data-side="left">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11" rx="2"/><line x1="2.5" y1="3" x2="2.5" y2="13" stroke-width="2.6"/></svg>
+                <span>Esquerda</span>
+              </button>
+              <button type="button" class="edge-btn" data-side="right">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11" rx="2"/><line x1="13.5" y1="3" x2="13.5" y2="13" stroke-width="2.6"/></svg>
+                <span>Direita</span>
+              </button>
+              <button type="button" class="edge-btn" data-side="top">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11" rx="2"/><line x1="3" y1="3" x2="13" y2="3" stroke-width="2.6"/></svg>
+                <span>Superior</span>
+              </button>
+              <button type="button" class="edge-btn" data-side="bottom">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2.5" width="12" height="11" rx="2"/><line x1="3" y1="13" x2="13" y2="13" stroke-width="2.6"/></svg>
+                <span>Inferior</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Clipboard & Screen Share -->
+          <div class="simultaneous-box">
+            <div class="toggles-grid">
+              <div class="toggle-feature-card">
+                <div class="simultaneous-main">
+                  <div class="simultaneous-copy">
+                    <div class="simultaneous-title">Área de transferência compartilhada</div>
+                    <div class="simultaneous-desc">
+                      Sincroniza textos (até 10 MB) e arquivos com Ctrl+C / Ctrl+V entre os dois computadores conectados.
+                    </div>
+                    <div id="clipboard-wayland-note" class="simultaneous-desc hidden" style="margin-top:6px;color:#fbbf24;"></div>
+                  </div>
+                  <label class="enable-switch-wrap" for="toggle-clipboard">
+                    <input id="toggle-clipboard" type="checkbox" checked />
+                    <span class="switch-track"><span class="switch-thumb"></span></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="toggle-feature-card">
+                <div class="simultaneous-main">
+                  <div class="simultaneous-copy">
+                    <div class="simultaneous-title">Permitir que PCs pareados vejam esta tela</div>
+                    <div class="simultaneous-desc">
+                      Sempre pede permissão antes de mostrar a tela. Desligada, recusa automaticamente.
+                    </div>
+                  </div>
+                  <label class="enable-switch-wrap" for="toggle-screen-share">
+                    <input id="toggle-screen-share" type="checkbox" checked />
+                    <span class="switch-track"><span class="switch-thumb"></span></span>
+                  </label>
+                </div>
+              </div>
+
+              <div id="compat-mode-card" class="toggle-feature-card hidden">
+                <div class="simultaneous-main">
+                  <div class="simultaneous-copy">
+                    <div class="simultaneous-title">Modo de compatibilidade (pede senha)</div>
+                    <div class="simultaneous-desc">
+                      Para sessões Wayland sem portais de entrada (ex.: Hyprland/Sway). Instala uma regra udev com sua senha para ler teclado/mouse e simular entrada via evdev/uinput.
+                    </div>
+                    <div id="compat-mode-badge" class="simultaneous-desc" style="margin-top:4px;opacity:0.85;"></div>
+                    <div id="compat-udev-persist-box" class="simultaneous-desc hidden" style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);">
+                      <div style="color:#fbbf24;margin-bottom:6px;">
+                        A permissão global de leitura/entrada (<code>71-hawk-kvm.rules</code>) continua ativa para qualquer aplicativo até ser removida.
+                      </div>
+                      <button id="btn-remove-compat-rules" class="btn-secondary btn-compact" type="button">Remover a permissão (pede a senha)</button>
+                    </div>
+                  </div>
+                  <label class="enable-switch-wrap" for="toggle-compat-mode">
+                    <input id="toggle-compat-mode" type="checkbox" />
+                    <span class="switch-track"><span class="switch-thumb"></span></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="keyboard-tip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10" />
+              </svg>
+              <span id="keyboard-tip-text">
+                <strong>Teclado e arquivos:</strong> clique numa janela para focá-la antes de digitar. Você também pode copiar/colar arquivos (<kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd>) ou arrastá-los direto pela borda configurada.
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer: Emergency Shortcut & About/Limitations -->
+    <footer class="bottom-bar">
+      <div class="emergency-hint">
+        <span class="emergency-dot" aria-hidden="true"></span>
+        <span>Atalho de emergência: pressione <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> a qualquer momento para soltar o controle na hora.</span>
+      </div>
+      <button id="btn-about" class="link-btn" type="button">Sobre e limitações</button>
+    </footer>
+
+    <!-- Modal 1: Conectar PC (IP + Nome) -->
+    <div id="modal-connect-pc" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="connect-pc-title">
+      <div class="modal-card">
+        <div class="modal-badge">Conectar pelo IP</div>
+        <h3 id="connect-pc-title" class="modal-title">Conectar a outro computador</h3>
+        <p class="modal-desc">
+          Abra o Compartilhamento de Teclado e Mouse no outro PC, copie o IP mostrado lá e preencha abaixo.
+        </p>
+        <div class="field-group">
+          <label class="field-label" for="connect-pc-ip">IP do outro PC</label>
+          <input id="connect-pc-ip" class="field-input" type="text" placeholder="Ex.: 192.168.1.50" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="connect-pc-name">Nome do outro PC</label>
+          <input id="connect-pc-name" class="field-input" type="text" maxlength="40" placeholder="Ex.: Notebook" autocomplete="off" />
+        </div>
+        <div id="connect-pc-error" class="field-error hidden"></div>
+        <div class="modal-actions">
+          <button id="btn-connect-pc-cancel" class="btn-secondary" type="button">Cancelar</button>
+          <button id="btn-connect-pc-submit" class="btn-primary" type="button">Enviar pedido</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: Edit Peer IP -->
+    <div id="modal-edit-ip" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="edit-ip-title">
+      <div class="modal-card">
+        <div class="modal-badge">Endereço do PC</div>
+        <h3 id="edit-ip-title" class="modal-title">Editar IP</h3>
+        <p id="edit-ip-desc" class="modal-desc">Informe o novo IPv4 (ou IP:porta) desse computador na rede.</p>
+        <div class="field-group">
+          <label class="field-label" for="edit-ip-input">IP (ou IP:porta)</label>
+          <input id="edit-ip-input" class="field-input" type="text" placeholder="Ex.: 192.168.1.50" autocomplete="off" />
+        </div>
+        <div id="edit-ip-error" class="field-error hidden"></div>
+        <div class="modal-actions">
+          <button id="btn-edit-ip-cancel" class="btn-secondary" type="button">Cancelar</button>
+          <button id="btn-edit-ip-save" class="btn-primary" type="button">Salvar IP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: Incoming Pairing Request -->
+    <div id="modal-incoming" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="incoming-title">
+      <div class="modal-card">
+        <div class="modal-badge">Pedido de conexão</div>
+        <h3 id="incoming-title" class="modal-title">Computador quer se conectar com este computador</h3>
+        <p class="modal-desc">
+          Confira se o código de 6 dígitos abaixo é igual nos dois computadores antes de aceitar. Isso garante que ninguém na rede interceptou a chave.
+        </p>
+        <div id="incoming-code" class="pair-code-box">000 000</div>
+        <div id="incoming-meta" class="modal-meta">IP: --</div>
+        <div class="modal-actions modal-actions-3">
+          <button id="btn-incoming-reject" class="btn-secondary" type="button">Recusar</button>
+          <button id="btn-incoming-once" class="btn-secondary" type="button">Só desta vez</button>
+          <button id="btn-incoming-save" class="btn-primary" type="button">Salvar conexão</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 4: Outgoing Pairing Request (Waiting Approval) -->
+    <div id="modal-outgoing" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="outgoing-title">
+      <div class="modal-card">
+        <div class="modal-badge">Aguardando aprovação</div>
+        <h3 id="outgoing-title" class="modal-title">Aguardando aprovação no outro computador…</h3>
+        <p class="modal-desc">
+          Confira se o código é igual nos dois computadores e escolha <strong>Só desta vez</strong> ou <strong>Salvar conexão</strong> na janela que abriu lá:
+        </p>
+        <div id="outgoing-code" class="pair-code-box">000 000</div>
+        <div id="outgoing-meta" class="modal-meta">Expira em 60 segundos</div>
+        <div class="modal-actions">
+          <button id="btn-outgoing-cancel" class="btn-secondary" type="button">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 5: Unpair Confirmation -->
+    <div id="modal-unpair" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="unpair-title">
+      <div class="modal-card">
+        <h3 id="unpair-title" class="modal-title">Remover conexão</h3>
+        <p id="unpair-desc" class="modal-desc">
+          Tem certeza que deseja remover este computador? Será necessário confirmar um novo código de 6 dígitos para conectar novamente.
+        </p>
+        <div class="modal-actions">
+          <button id="btn-unpair-cancel" class="btn-secondary" type="button">Cancelar</button>
+          <button id="btn-unpair-confirm" class="btn-danger" type="button">Remover</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 6: About & Limitations -->
+    <div id="modal-about" class="modal-scrim hidden" role="dialog" aria-modal="true" aria-labelledby="about-title">
+      <div class="modal-card modal-card-wide">
+        <h3 id="about-title" class="modal-title">Sobre o Compartilhamento de Teclado e Mouse e limitações</h3>
+        <div class="about-list">
+          <div class="about-item">
+            <div class="about-item-title">1. Como conectar pelo IP (porta TCP 53341)</div>
+            <div class="about-item-desc">
+              Os dois computadores precisam estar na mesma rede (Wi-Fi ou cabo) com o Hawk aberto, fora do modo <strong>Ficar oculto na rede</strong> no PC de destino e liberado no Firewall na porta <strong>TCP 53341</strong> (com fallback 53342–53345). Copie o IP mostrado em <strong>Seu IP de conexão</strong> e clique em <strong>+ Conectar PC</strong> no outro computador.
+            </div>
+          </div>
+          <div class="about-item">
+            <div class="about-item-title">2. "Só desta vez" ou "Salvar conexão"</div>
+            <div id="about-storage-desc" class="about-item-desc">
+              Em <strong>Só desta vez</strong>, o acesso vale apenas na sessão atual e desaparece ao desconectar ou fechar o Hawk. Em <strong>Salvar conexão</strong>, o computador e a chave criptografada ficam gravados no Windows (DPAPI) para reconectar com um clique.
+            </div>
+          </div>
+          <div class="about-item">
+            <div id="about-input-title" class="about-item-title">3. Um mouse só, prioridade do dono e UIPI</div>
+            <div id="about-input-desc" class="about-item-desc">
+              Ao cruzar a borda, o cursor some neste computador e passa a mover o cursor real do outro PC. Se o dono do outro PC mexer no mouse ou teclado dele, o controle remoto pausa na hora e só retoma depois de <strong>1,5 s</strong> parado, a partir de onde o cursor estiver. Por segurança do Windows (UIPI), um aplicativo comum não envia cliques ou teclas para janelas elevadas como Administrador (como Gerenciador de Tarefas ou UAC).
+            </div>
+          </div>
+          <div class="about-item">
+            <div class="about-item-title">4. Arquivos virtuais, texto (10 MB) e segurança</div>
+            <div id="about-files-desc" class="about-item-desc">
+              Copiar/colar (<kbd>Ctrl+C</kbd> / <kbd>Ctrl+V</kbd>) sincroniza textos até <strong>10 MB</strong> e entrega arquivos sob demanda no Explorer (programas que exigem caminhos locais prontos precisam que você cole antes em uma pasta). Todo o tráfego usa ChaCha20-Poly1305 com chave X25519; pressione <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> para soltar o controle na hora.
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-about-firewall" class="btn-secondary" type="button">Liberar no Firewall do Windows</button>
+          <button id="btn-about-close" class="btn-primary" type="button">Entendi</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 7: Incoming Screen Share Request (native <dialog>) -->
+    <dialog id="modal-screen-request" class="native-modal" closedby="none" aria-labelledby="screen-req-title">
+      <div class="modal-card">
+        <div class="modal-badge">Pedido de tela</div>
+        <h3 id="screen-req-title" class="modal-title">Outro PC quer ver a sua tela</h3>
+        <p class="modal-desc">
+          Enquanto a visualização estiver ativa, uma pílula no topo da tela mostrará quem está vendo e permitirá parar a qualquer momento.
+        </p>
+        <label class="screen-dont-ask" for="chk-screen-dont-ask">
+          <input id="chk-screen-dont-ask" type="checkbox" />
+          <span>Não perguntar de novo para este PC</span>
+        </label>
+        <div class="modal-actions">
+          <button id="btn-screen-req-deny" class="btn-secondary" type="button" autofocus>Recusar</button>
+          <button id="btn-screen-req-allow" class="btn-primary" type="button">Permitir</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="../shared/tauri-bridge.js" data-api="kvm"></script>
+  <script src="kvm.js"></script>
+</body>
+</html>

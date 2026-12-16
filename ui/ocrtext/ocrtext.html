@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'">
+  <title>Texto coletado</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="ocrtext.css">
+</head>
+<body>
+  <!-- the whole text of one the Coletor de texto read (Ctrl+Alt+Y > ver), src-tauri/src/ocr.rs -->
+  <header class="top">
+    <span class="title"><span class="logo"><svg viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg></span><b>Texto coletado</b></span>
+    <button class="close" id="close" aria-label="Fechar (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+  <main>
+    <p class="meta" id="meta"></p>
+    <pre class="text" id="text"></pre>
+    <div class="actions">
+      <button class="btn" id="closeBtn">Fechar</button>
+      <button class="btn primary" id="copy">Copiar</button>
+    </div>
+  </main>
+  <script src="../shared/tauri-bridge.js" data-api="ocrtext"></script>
+  <script src="ocrtext.js"></script>
+</body>
+</html>

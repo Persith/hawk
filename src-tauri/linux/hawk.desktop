@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Hawk
+Comment=Notch inteligente para produtividade e IA
+Exec=hawk %U
+Icon=hawk
+Terminal=false
+Type=Application
+Categories=Utility;
+StartupWMClass=hawk

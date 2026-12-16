@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Menu completo: 3 opções</title>
+<style>
+  body { margin: 0; padding: 24px 16px 60px; background: #2a2d36; font: 13px "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; color: #f5f5f7; }
+  h1 { font-size: 18px; margin: 0 0 4px; } .lead { color: #aab; margin: 0 0 22px; }
+  .opt { max-width: 760px; margin: 0 auto 36px; }
+  .opt > h2 { font-size: 15px; margin: 0 0 2px; } .opt > p { color: #aab; margin: 0 0 10px; line-height: 1.45; }
+  /* o painel do Hawk (igual para as 3) */
+  .panel { background: #0b0b0d; border-radius: 0 0 26px 26px; padding: 16px 18px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  kbd { font: 10.5px "Segoe UI", system-ui; }
+
+  /* ---------- A: lista agrupada (Ajustes do Windows 11 / macOS) ---------- */
+  .A .sec { margin-bottom: 14px; } .A .sec:last-child { margin-bottom: 0; }
+  .A h3 { font-size: 11px; font-weight: 600; color: rgba(245,245,247,.45); margin: 0 0 6px 4px; }
+  .A .grp { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,.06); border-radius: 12px; overflow: hidden; }
+  .A .it { display: flex; align-items: center; gap: 11px; padding: 10px 12px; background: #161618; }
+  .A .it:hover { background: #1d1d20; }
+  .A .it svg { color: rgba(245,245,247,.7); }
+  .A .tx { flex: 1; min-width: 0; } .A b { display: block; font-size: 12.5px; font-weight: 500; }
+  .A small { display: block; font-size: 11px; color: rgba(245,245,247,.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .A kbd { color: rgba(245,245,247,.4); }
+  .A .st { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: rgba(245,245,247,.55); }
+  .A .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--d, #555); }
+
+  /* ---------- B: mosaico compacto (Central de Controle) ---------- */
+  .B .sec { margin-bottom: 14px; } .B .sec:last-child { margin-bottom: 0; }
+  .B h3 { font-size: 11px; font-weight: 600; color: rgba(245,245,247,.45); margin: 0 0 7px 2px; }
+  .B .grp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .B .apps .grp { grid-template-columns: repeat(4, 1fr); }
+  .B .it { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 11px 11px 10px; border-radius: 14px; background: #1a1a1d; }
+  .B .it:hover { background: #222226; }
+  .B .it svg { color: #f5f5f7; width: 20px; height: 20px; }
+  .B b { font-size: 12px; font-weight: 600; line-height: 1.2; }
+  .B small { display: block; font-size: 10.5px; color: rgba(245,245,247,.45); font-weight: 400; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .B kbd { position: absolute; top: 10px; right: 10px; color: rgba(245,245,247,.35); }
+  .B .on { background: #f5f5f7; color: #111; } .B .on svg { color: #111; } .B .on small, .B .on kbd { color: rgba(0,0,0,.5); }
+
+  /* ---------- C: tipográfico (lista limpa, sem caixas) ---------- */
+  .C { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 26px; }
+  .C .sec.apps { grid-column: 1 / -1; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .C .sec.apps .grp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 26px; }
+  .C h3 { font-size: 10.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(245,245,247,.38); margin: 0 0 8px; }
+  .C .sec.tools { grid-column: span 2; } .C .sec.tools .grp { columns: 2; column-gap: 26px; }
+  .C .it { display: flex; align-items: baseline; gap: 8px; padding: 6px 0; break-inside: avoid; border-radius: 6px; }
+  .C .it:hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(245,245,247,.3); }
+  .C .it svg { width: 15px; height: 15px; color: var(--c); align-self: center; }
+  .C .tx { flex: 1; min-width: 0; } .C b { font-size: 13px; font-weight: 500; }
+  .C small { display: block; font-size: 11px; color: rgba(245,245,247,.42); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .C kbd { color: rgba(245,245,247,.32); }
+  .C .apps .it { flex-direction: column; gap: 3px; align-items: flex-start; }
+  .C .apps .it svg { margin-bottom: 4px; }
+  .C .apps .st { font-size: 11px; color: var(--s, rgba(245,245,247,.42)); }
+</style>
+</head>
+<body>
+<h1>Menu completo: 3 opções</h1>
+<p class="lead">O mesmo conteúdo nas três (apps, captura e utilitários, sistema), só muda o visual. Sem brilhos, gradientes nem quadradinhos coloridos.</p>
+
+<section class="opt"><h2>A · Lista agrupada</h2>
+  <p>Como os Ajustes do Windows 11 e do macOS: linhas em blocos com divisórias finas, ícones monocromáticos e o estado como um pontinho discreto. É o visual mais "nativo" e sóbrio.</p>
+  <div class="panel A" id="A"></div></section>
+
+<section class="opt"><h2>B · Mosaico compacto</h2>
+  <p>Como a Central de Controle: blocos pequenos com o ícone em cima e o nome embaixo, 4 por linha. O que está ativo (trabalhando, tocando, mensagens) fica "aceso" em branco. É o mais visual e cabe mais coisa.</p>
+  <div class="panel B" id="B"></div></section>
+
+<section class="opt"><h2>C · Tipográfico</h2>
+  <p>Sem caixas: só texto, ícone pequeno na cor do app e atalho em cinza, em colunas, com títulos de seção em maiúsculas. É o mais leve e editorial, quase uma página de índice.</p>
+  <div class="panel C" id="C"></div></section>
+
+<script>
+  const I = {
+    claude: '<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/>',
+    ag: '<path d="M4 20 12 4l8 16"/><path d="M8 14h8"/>',
+    music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 19z"/>',
+    gpt: '<path d="M4.5 18.5 5.6 15A7.5 7.5 0 1 1 9 18.4z"/>',
+    pick: '<path d="m14 7-9.5 9.5L3 21l4.5-1.5L17 10"/><path d="M17 2l5 5-3 3-5-5z"/>',
+    ocr: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3M8.5 9h7M12 9v7"/>',
+    shot: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/>',
+    md: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 16v-5l2 2.5 2-2.5v5"/>',
+    timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M10 2h4"/>',
+    bt: '<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
+    mic: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>',
+    conv: '<path d="M4 7h11M11 3l4 4-4 4M20 17H9M13 13l-4 4 4 4"/>',
+    notes: '<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 15h4"/>',
+    water: '<path d="M12 2.5c3.6 4.4 6.5 8.2 6.5 11.6a6.5 6.5 0 0 1-13 0C5.5 10.7 8.4 6.9 12 2.5z"/>',
+    keys: '<rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+    paint: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-1.2-1-1.6-1-2.4 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/>',
+    size: '<path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/>',
+  };
+  const DATA = [
+    { kind: 'apps', title: 'Apps e contexto ativo', cards: [
+      ['claude', 'Claude Code', '3 tarefas hoje', 'T', '#e8743b', ['Trabalhando', '#ff9f0a', true]],
+      ['ag', 'Antigravity', 'Nenhuma tarefa hoje', 'Y', '#4b85f8', ['Sem sessão', '#555']],
+      ['music', 'Música', 'Nome da música · Artista', 'U', '#3d63dd', ['Tocando', '#34c759', true]],
+      ['wa', 'WhatsApp', 'Conversas e mensagens', 'I', '#1daa61', ['2 novas', '#25d366', true]],
+    ] },
+    { kind: 'tools', title: 'Captura e utilitários', cards: [
+      ['pick', 'Coletor de Cor', 'Pega a cor de qualquer pixel', 'Ctrl+Alt+C', '#ff6b9a'],
+      ['ocr', 'Coletor de texto', 'Copia o texto da tela', 'Ctrl+Alt+T', '#ffd60a'],
+      ['shot', 'Captura de Tela', 'Recorta, anota, copia ou salva', 'Ctrl+Alt+S', '#64d2ff'],
+      ['md', 'MarkItDown', 'Converte arquivos em .md', 'O', '#8b6cf6'],
+      ['timer', 'Temporizador', 'Contagem regressiva no notch', 'Ctrl+Alt+P', '#ffc53d'],
+      ['bt', 'Dispositivos', 'Bluetooth, dongles e bateria', 'Ctrl+Alt+B', '#64d2ff'],
+      ['mic', 'Microfone', 'Ligado: clique para mutar', 'Ctrl+Alt+M', '#ff453a'],
+      ['notes', 'Notas e A Fazer', 'Lembretes na borda da tela', 'Ctrl+Alt+N', '#d8b006'],
+    ] },
+    { kind: 'system', title: 'Sistema e ajustes', cards: [
+      ['keys', 'Atalhos do teclado', 'Ver e trocar', '', '#98a2b3'],
+      ['gear', 'Ajustes', 'Todas as configurações', '', '#8e8e93'],
+      ['paint', 'Personalizar', 'Cores e olhos', '', '#ff9f0a'],
+      ['size', 'Tamanho', 'Notch fechado', '', '#30d158'],
+    ] },
+  ];
+  const svg = (k) => `<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+  const render = (id, item) => {
+    document.getElementById(id).innerHTML = DATA.map((s) => `<div class="sec ${s.kind}"><h3>${s.title}</h3><div class="grp">${s.cards.map((c) => item(c, s)).join('')}</div></div>`).join('');
+  };
+  render('A', ([ic, t, sub, key, , st]) => `<div class="it">${svg(ic)}<span class="tx"><b>${t}</b><small>${sub}</small></span>${st ? `<span class="st" style="--d:${st[1]}"><i class="dot"></i>${st[0]}</span>` : ''}${key ? `<kbd>${key}</kbd>` : ''}</div>`);
+  render('B', ([ic, t, sub, key, , st]) => `<div class="it${st && st[2] ? ' on' : ''}">${svg(ic)}${key ? `<kbd>${key}</kbd>` : ''}<b>${t}<small>${st ? st[0] : sub}</small></b></div>`);
+  render('C', ([ic, t, sub, key, color, st], s) => s.kind === 'apps'
+    ? `<div class="it" style="--c:${color}">${svg(ic)}<b>${t} <kbd>${key}</kbd></b><span class="st" style="--s:${st[2] ? st[1] : ''}">${st[0]}</span></div>`
+    : `<div class="it" style="--c:${color}">${svg(ic)}<span class="tx"><b>${t}</b><small>${sub}</small></span>${key ? `<kbd>${key}</kbd>` : ''}</div>`);
+</script>
+</body>
+</html>

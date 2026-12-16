@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'">
+  <title>Kit Desenvolvedor</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="devkit.css">
+</head>
+<body>
+  <!-- the top bar drags the window (the Hawk does it for .top); keep the class name -->
+  <header class="top">
+    <span class="title">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="8 7 3 12 8 17"></polyline>
+          <polyline points="16 7 21 12 16 17"></polyline>
+          <line x1="14" y1="4" x2="10" y2="20"></line>
+        </svg>
+      </span>
+      <b>Kit Desenvolvedor</b>
+    </span>
+    <span class="top-btns">
+    <button class="close" id="min" type="button" aria-label="Minimizar" title="Minimizar">
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="12" x2="18" y2="12"></line></svg>
+    </button>
+    <!-- Maximizar / Restaurar: the whole work area of the screen (not full screen); a double click on the bar too -->
+    <button class="close win-max" id="max" type="button" aria-label="Maximizar" title="Maximizar">
+      <svg class="ico-max" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg>
+      <svg class="ico-restore" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="4" y="8" width="12" height="12" rx="2"></rect><path d="M8 8V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"></path></svg>
+    </button>
+    <button class="close" id="close" type="button" aria-label="Fechar (Esc)">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+      </svg>
+    </button>
+    </span>
+  </header>
+
+  <div class="body">
+    <nav class="tools" id="tools-nav" aria-label="Ferramentas">
+      <button class="tool-btn is-active" type="button" data-tool="cpf" aria-current="page">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+          <circle cx="9" cy="11" r="2"></circle>
+          <path d="M6.5 15.5c.7-1.2 1.6-1.7 2.5-1.7s1.8.5 2.5 1.7"></path>
+          <line x1="14" y1="10" x2="18" y2="10"></line>
+          <line x1="14" y1="14" x2="18" y2="14"></line>
+        </svg>
+        <span>CPF</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="cnpj">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 20V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14"></path>
+          <path d="M14 10h4a2 2 0 0 1 2 2v8"></path>
+          <line x1="8" y1="8" x2="10" y2="8"></line>
+          <line x1="8" y1="12" x2="10" y2="12"></line>
+          <line x1="8" y1="16" x2="10" y2="16"></line>
+          <line x1="2" y1="20" x2="22" y2="20"></line>
+        </svg>
+        <span>CNPJ</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="placa">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="7" width="20" height="10" rx="2"></rect>
+          <line x1="6" y1="12" x2="18" y2="12"></line>
+          <line x1="5" y1="9.5" x2="19" y2="9.5"></line>
+        </svg>
+        <span>Placa</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="cns">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+          <path d="M12 8.5v7"></path>
+          <path d="M8.5 12h7"></path>
+        </svg>
+        <span>Cartão SUS</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="cartao">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+          <line x1="6" y1="15" x2="10" y2="15"></line>
+        </svg>
+        <span>Cartão Crédito</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="contador">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="15" y2="12"></line>
+          <line x1="4" y1="17" x2="18" y2="17"></line>
+        </svg>
+        <span>Contador</span>
+      </button>
+      <button class="tool-btn" type="button" data-tool="comparador">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="8" height="16" rx="1.5"></rect>
+          <rect x="13" y="4" width="8" height="16" rx="1.5"></rect>
+          <line x1="5.5" y1="9" x2="8.5" y2="9"></line>
+          <line x1="15.5" y1="13" x2="18.5" y2="13"></line>
+        </svg>
+        <span>Comparador</span>
+      </button>
+    </nav>
+
+    <main class="panel" id="panel">
+      <!-- 1. CPF -->
+      <section class="tool-section is-active" data-tool="cpf">
+        <div class="tool-head">
+          <h2>Gerador de CPF</h2>
+          <p class="tool-desc">Gere e valide números de CPF com ou sem pontuação.</p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Pontuação do CPF">
+            <button class="seg-btn is-active" type="button" data-group="cpf-mask" data-value="1">Com pontuação</button>
+            <button class="seg-btn" type="button" data-group="cpf-mask" data-value="0">Só números</button>
+          </div>
+          <label class="field-inline">
+            <span>UF</span>
+            <select id="cpf-uf" aria-label="Estado de emissão">
+              <option value="">Qualquer</option>
+              <option value="AC">AC</option>
+              <option value="AL">AL</option>
+              <option value="AM">AM</option>
+              <option value="AP">AP</option>
+              <option value="BA">BA</option>
+              <option value="CE">CE</option>
+              <option value="DF">DF</option>
+              <option value="ES">ES</option>
+              <option value="GO">GO</option>
+              <option value="MA">MA</option>
+              <option value="MG">MG</option>
+              <option value="MS">MS</option>
+              <option value="MT">MT</option>
+              <option value="PA">PA</option>
+              <option value="PB">PB</option>
+              <option value="PE">PE</option>
+              <option value="PI">PI</option>
+              <option value="PR">PR</option>
+              <option value="RJ">RJ</option>
+              <option value="RN">RN</option>
+              <option value="RO">RO</option>
+              <option value="RR">RR</option>
+              <option value="RS">RS</option>
+              <option value="SC">SC</option>
+              <option value="SE">SE</option>
+              <option value="SP">SP</option>
+              <option value="TO">TO</option>
+            </select>
+          </label>
+          <label class="field-inline">
+            <span>Qtd</span>
+            <input type="number" id="cpf-qty" min="1" max="20" value="1" aria-label="Quantidade">
+          </label>
+          <button class="btn-primary" id="cpf-gen" type="button">Gerar</button>
+        </div>
+        <div class="results-wrap">
+          <div class="results-bar is-hidden" id="cpf-all-bar">
+            <span class="results-count" id="cpf-count"></span>
+            <button class="btn" id="cpf-copy-all" type="button">Copiar todos</button>
+          </div>
+          <div class="results-list" id="cpf-list"></div>
+        </div>
+        <div class="validator">
+          <label class="validator-label" for="cpf-val">Validar CPF</label>
+          <div class="validator-row">
+            <input type="text" id="cpf-val" placeholder="Cole um CPF (ex.: 529.982.247-25)" autocomplete="off" spellcheck="false">
+            <span class="val-status" id="cpf-val-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CNPJ -->
+      <section class="tool-section" data-tool="cnpj" hidden>
+        <div class="tool-head">
+          <h2>Gerador de CNPJ</h2>
+          <p class="tool-desc">Gere e valide CNPJs no padrão numérico ou alfanumérico.</p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Formato do CNPJ">
+            <button class="seg-btn is-active" type="button" data-group="cnpj-mode" data-value="num">Numérico</button>
+            <button class="seg-btn" type="button" data-group="cnpj-mode" data-value="alpha">Alfanumérico</button>
+          </div>
+          <div class="seg" role="group" aria-label="Pontuação do CNPJ">
+            <button class="seg-btn is-active" type="button" data-group="cnpj-mask" data-value="1">Com pontuação</button>
+            <button class="seg-btn" type="button" data-group="cnpj-mask" data-value="0">Só números</button>
+          </div>
+          <label class="field-inline">
+            <span>Qtd</span>
+            <input type="number" id="cnpj-qty" min="1" max="20" value="1" aria-label="Quantidade">
+          </label>
+          <button class="btn-primary" id="cnpj-gen" type="button">Gerar</button>
+        </div>
+        <div class="results-wrap">
+          <div class="results-bar is-hidden" id="cnpj-all-bar">
+            <span class="results-count" id="cnpj-count"></span>
+            <button class="btn" id="cnpj-copy-all" type="button">Copiar todos</button>
+          </div>
+          <div class="results-list" id="cnpj-list"></div>
+        </div>
+        <div class="validator">
+          <label class="validator-label" for="cnpj-val">Validar CNPJ</label>
+          <div class="validator-row">
+            <input type="text" id="cnpj-val" placeholder="Cole um CNPJ (ex.: 11.222.333/0001-81)" autocomplete="off" spellcheck="false">
+            <span class="val-status" id="cnpj-val-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Placa de veículo -->
+      <section class="tool-section" data-tool="placa" hidden>
+        <div class="tool-head">
+          <h2>Placa de veículo</h2>
+          <p class="tool-desc">Gere placas Mercosul ou antigas e valide os dois padrões.</p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Padrão da placa">
+            <button class="seg-btn is-active" type="button" data-group="placa-mode" data-value="mercosul">Mercosul</button>
+            <button class="seg-btn" type="button" data-group="placa-mode" data-value="antiga">Antiga</button>
+          </div>
+          <label class="check-label is-disabled" id="placa-hyphen-wrap">
+            <input type="checkbox" id="placa-hyphen" checked disabled>
+            <span>Com hífen</span>
+          </label>
+          <label class="field-inline">
+            <span>Qtd</span>
+            <input type="number" id="placa-qty" min="1" max="20" value="1" aria-label="Quantidade">
+          </label>
+          <button class="btn-primary" id="placa-gen" type="button">Gerar</button>
+        </div>
+        <div class="results-wrap">
+          <div class="results-bar is-hidden" id="placa-all-bar">
+            <span class="results-count" id="placa-count"></span>
+            <button class="btn" id="placa-copy-all" type="button">Copiar todos</button>
+          </div>
+          <div class="results-list" id="placa-list"></div>
+        </div>
+        <div class="validator">
+          <label class="validator-label" for="placa-val">Validar placa</label>
+          <div class="validator-row">
+            <input type="text" id="placa-val" placeholder="Ex.: ABC1D23 ou ABC-1234" autocomplete="off" spellcheck="false">
+            <span class="val-status" id="placa-val-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Cartão do SUS (CNS) -->
+      <section class="tool-section" data-tool="cns" hidden>
+        <div class="tool-head">
+          <h2>Cartão do SUS (CNS)</h2>
+          <p class="tool-desc">Gere e valide números definitivos ou provisórios do Cartão Nacional de Saúde.</p>
+        </div>
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Tipo de CNS">
+            <button class="seg-btn is-active" type="button" data-group="cns-type" data-value="def">Definitivo</button>
+            <button class="seg-btn" type="button" data-group="cns-type" data-value="prov">Provisório</button>
+          </div>
+          <div class="seg" role="group" aria-label="Espaços no CNS">
+            <button class="seg-btn is-active" type="button" data-group="cns-space" data-value="1">Com espaços</button>
+            <button class="seg-btn" type="button" data-group="cns-space" data-value="0">Sem espaços</button>
+          </div>
+          <label class="field-inline">
+            <span>Qtd</span>
+            <input type="number" id="cns-qty" min="1" max="20" value="1" aria-label="Quantidade">
+          </label>
+          <button class="btn-primary" id="cns-gen" type="button">Gerar</button>
+        </div>
+        <div class="results-wrap">
+          <div class="results-bar is-hidden" id="cns-all-bar">
+            <span class="results-count" id="cns-count"></span>
+            <button class="btn" id="cns-copy-all" type="button">Copiar todos</button>
+          </div>
+          <div class="results-list" id="cns-list"></div>
+        </div>
+        <div class="validator">
+          <label class="validator-label" for="cns-val">Validar CNS</label>
+          <div class="validator-row">
+            <input type="text" id="cns-val" placeholder="Cole um número de 15 dígitos do CNS" autocomplete="off" spellcheck="false">
+            <span class="val-status" id="cns-val-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Cartão de crédito -->
+      <section class="tool-section" data-tool="cartao" hidden>
+        <div class="tool-head">
+          <h2>Cartão de crédito</h2>
+          <p class="tool-desc">Gere cartões fictícios válidos no algoritmo de Luhn por bandeira.</p>
+        </div>
+        <p class="notice-warn">Números fictícios para testar sistemas. Não servem para compras.</p>
+        <div class="controls">
+          <div class="seg seg-wrap" role="group" aria-label="Bandeira do cartão">
+            <button class="seg-btn is-active" type="button" data-group="cc-brand" data-value="visa">Visa</button>
+            <button class="seg-btn" type="button" data-group="cc-brand" data-value="mastercard">Mastercard</button>
+            <button class="seg-btn" type="button" data-group="cc-brand" data-value="amex">Amex</button>
+            <button class="seg-btn" type="button" data-group="cc-brand" data-value="elo">Elo</button>
+            <button class="seg-btn" type="button" data-group="cc-brand" data-value="hipercard">Hipercard</button>
+            <button class="seg-btn" type="button" data-group="cc-brand" data-value="diners">Diners</button>
+          </div>
+          <label class="field-inline">
+            <span>Qtd</span>
+            <input type="number" id="cc-qty" min="1" max="20" value="1" aria-label="Quantidade">
+          </label>
+          <button class="btn-primary" id="cc-gen" type="button">Gerar</button>
+        </div>
+        <div class="results-wrap">
+          <div class="results-bar is-hidden" id="cc-all-bar">
+            <span class="results-count" id="cc-count"></span>
+            <button class="btn" id="cc-copy-all" type="button">Copiar todos</button>
+          </div>
+          <div class="results-list" id="cc-list"></div>
+        </div>
+        <div class="validator">
+          <label class="validator-label" for="cc-val">Validar número do cartão</label>
+          <div class="validator-row">
+            <input type="text" id="cc-val" placeholder="Ex.: 4111 1111 1111 1111" autocomplete="off" spellcheck="false">
+            <span class="val-status" id="cc-val-status" aria-live="polite"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Contador de caracteres -->
+      <section class="tool-section tool-counter" data-tool="contador" hidden>
+        <div class="tool-head">
+          <h2>Contador de caracteres</h2>
+          <p class="tool-desc">Conte caracteres por grafema, palavras, linhas, parágrafos e bytes UTF-8.</p>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <strong id="cnt-chars">0</strong>
+            <span>Caracteres</span>
+          </div>
+          <div class="stat-card">
+            <strong id="cnt-nospaces">0</strong>
+            <span>Sem espaços</span>
+          </div>
+          <div class="stat-card">
+            <strong id="cnt-words">0</strong>
+            <span>Palavras</span>
+          </div>
+          <div class="stat-card">
+            <strong id="cnt-lines">0</strong>
+            <span>Linhas</span>
+          </div>
+          <div class="stat-card">
+            <strong id="cnt-paragraphs">0</strong>
+            <span>Parágrafos</span>
+          </div>
+          <div class="stat-card">
+            <strong id="cnt-bytes">0</strong>
+            <span>Bytes UTF-8</span>
+          </div>
+        </div>
+        <div class="counter-bar">
+          <span class="reading-time" id="cnt-reading">0 min de leitura</span>
+          <div class="btn-group">
+            <button class="btn" id="cnt-paste" type="button">Colar</button>
+            <button class="btn" id="cnt-clear" type="button">Limpar</button>
+          </div>
+        </div>
+        <textarea class="counter-area" id="cnt-text" placeholder="Digite ou cole seu texto aqui..." spellcheck="false"></textarea>
+      </section>
+
+      <!-- 7. Comparador de textos -->
+      <section class="tool-section tool-diff" data-tool="comparador" hidden>
+        <div class="tool-head">
+          <h2>Comparador de textos</h2>
+          <p class="tool-desc">Compare dois textos linha a linha e veja palavras modificadas.</p>
+        </div>
+        <div class="diff-controls">
+          <div class="diff-checks">
+            <label class="check-label">
+              <input type="checkbox" id="diff-opt-case">
+              <span>Ignorar maiúsculas/minúsculas</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="diff-opt-trim">
+              <span>Ignorar espaços nas pontas</span>
+            </label>
+            <label class="check-label">
+              <input type="checkbox" id="diff-opt-blank">
+              <span>Ignorar linhas em branco</span>
+            </label>
+          </div>
+          <div class="diff-actions">
+            <div class="seg" role="group" aria-label="Modo de visualização">
+              <button class="seg-btn is-active" type="button" data-group="diff-view" data-value="side">Lado a lado</button>
+              <button class="seg-btn" type="button" data-group="diff-view" data-value="unified">Unificado</button>
+            </div>
+            <button class="btn" id="diff-reset" type="button" disabled>Nova comparação</button>
+            <button class="btn-primary" id="diff-run" type="button">Comparar</button>
+          </div>
+        </div>
+        <p class="notice-warn is-hidden" id="diff-empty-warn" role="status" aria-live="polite">Preencha os dois textos para comparar.</p>
+        <div class="diff-inputs">
+          <div class="diff-pane">
+            <div class="diff-pane-head">
+              <label for="diff-left">Texto original</label>
+              <div class="btn-group">
+                <button class="btn btn-sm" id="diff-paste-left" type="button">Colar</button>
+                <button class="btn btn-sm" id="diff-clear-left" type="button">Limpar</button>
+              </div>
+            </div>
+            <textarea class="diff-textarea" id="diff-left" placeholder="Cole o texto original..." spellcheck="false"></textarea>
+          </div>
+          <div class="diff-pane">
+            <div class="diff-pane-head">
+              <label for="diff-right">Texto alterado</label>
+              <div class="btn-group">
+                <button class="btn btn-sm" id="diff-paste-right" type="button">Colar</button>
+                <button class="btn btn-sm" id="diff-clear-right" type="button">Limpar</button>
+              </div>
+            </div>
+            <textarea class="diff-textarea" id="diff-right" placeholder="Cole o texto alterado..." spellcheck="false"></textarea>
+          </div>
+        </div>
+        <p class="notice-warn is-hidden" id="diff-warn">Texto acima de 5.000 linhas: diferença por palavra desativada para manter o desempenho.</p>
+        <div class="diff-result-wrap is-hidden" id="diff-result-wrap">
+          <div class="diff-summary" id="diff-summary"></div>
+          <div class="diff-output" id="diff-output"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../shared/tauri-bridge.js" data-api="devkit"></script>
+  <script src="devkit.js"></script>
+  <script src="devkit-qrcode.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+/* Hawk · tema "Googly Eyes (Olhos Esbugalhados)" (googly). Globo branco com a pupila preta (igual ao site). */
+
+body[data-eyes="googly"] .eye {
+  --ew: min(calc(var(--eh) * 1.3), calc(var(--nw, 168px) * 0.2 - var(--eh) * 0.4));
+  height: var(--ew);
+}
+body[data-eyes="googly"] .gg-eye { position: absolute; inset: 0; animation: googly-blink 5.5s infinite; }
+body[data-eyes="googly"] .gg-ball {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 calc(var(--eh) * -0.08) 0 rgba(0, 0, 0, 0.15);
+}
+body[data-eyes="googly"] .eye.light .gg-ball { box-shadow: inset 0 calc(var(--eh) * -0.08) 0 rgba(0, 0, 0, 0.15), 0 0 0 1.5px #1f2a3a; }
+body[data-eyes="googly"] .gg-p {
+  position: absolute; left: 27%; top: 27%; width: 46%; height: 46%; border-radius: 50%;
+  background: #111;
+  translate: var(--gg-t, 0 0);
+  transition: translate 0.12s linear, scale 0.3s;
+}
+/* alerts: the pupils go wide; scared: they shrink */
+body[data-eyes="googly"] .eye:is([data-r="attention"], [data-r="battery"], [data-r="timer"], [data-r="whatsapp"]) .gg-p { scale: 1.2; }
+body[data-eyes="googly"] .eye[data-r="scared"] .gg-p { scale: 0.55; }
+
+@keyframes googly-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+body[data-eyes="googly"] .eye.hold *,
+body[data-eyes="googly"] .eye.hold { animation-play-state: paused !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="googly"] .eye * { animation: none !important; }
+}

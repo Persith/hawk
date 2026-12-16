@@ -1,0 +1,151 @@
+/* Hawk · a copy of the closed notch (ui/renderer/css/island.css), for the lab. The same sizes, colours and states
+   as the real one. The DEFAULT eye's look is all under body:not(.eyes-custom): with a custom theme on, the .eye
+   is an empty, transparent box of the same size (the theme draws inside it). This is how it will be in the Hawk. */
+:root {
+  --panel: #050506;
+  --eye: #e9f7ff;
+  --glint: #ffffff;
+  --border: transparent;
+  --glow: rgba(120, 160, 255, 0.35);
+  --orange: #ff8a3d; --amber: #ffb020; --blue: #4b9bff; --green: #34c759;
+  --ease: cubic-bezier(0.32, 0.72, 0, 1);
+}
+#island {
+  position: relative;
+  width: var(--nw, 168px);
+  height: var(--nh, 34px);
+  border-radius: 0 0 18px 18px;
+  background: var(--panel);
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 26px -6px var(--glow);
+  transition: width 0.55s var(--ease), height 0.55s var(--ease), border-radius 0.55s var(--ease), box-shadow 0.8s ease;
+}
+body[data-edge="bottom"] #island { border-radius: 18px 18px 0 0; }
+body.no-glow #island { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.5); }
+body.light-panel { --panel: #f4f5f7; --eye: #1f2a3a; }
+/* claude state -> its colour (--c) */
+#island[data-claude="working"]   { --c: var(--orange); }
+#island[data-claude="attention"] { --c: var(--amber); }
+#island[data-claude="done"]      { --c: var(--blue); }
+#island[data-claude="seen"]      { --c: var(--green); }
+/* music playing: the island pulses with the beat (the real one also shows little bars on the right) */
+#island.music.collapsed { animation: beat 0.9s ease-in-out infinite; }
+@keyframes beat { 0%, 100% { box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.5), 0 0 22px -6px var(--glow); } 50% { box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 10px 30px rgba(0,0,0,.5), 0 0 34px -2px var(--glow); } }
+/* dragged: round, hanging (the real one also swings on a rope) */
+#island.dragging { border-radius: 18px; }
+/* hidden: the panel opened or the water reminder is showing (themes must stop animating) */
+#island.expanded .notch, #island.water-due .notch { opacity: 0; }
+
+/* the things around the eyes in the real notch (cards.css, tabs.css, island.css): the Claude / WhatsApp icon on
+   the left, the muted microphone right of the eyes, the music bars on the right, the Temporizador's time growing
+   the notch to the right. The eyes must not reach them: keep each theme inside about 40% of the notch width. */
+.notch {
+  --eh: clamp(10px, calc(var(--nh, 34px) * 0.44), 22px);
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  gap: calc(var(--eh) * 1.15);
+  transition: opacity 0.25s ease;
+}
+.notch-icon {
+  position: absolute; left: 13px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+  display: grid; place-items: center; opacity: 0; transform: scale(0.4); transition: opacity 0.25s, transform 0.25s;
+}
+.notch-icon svg { width: 14px; height: 14px; }
+.notch-claude svg { fill: none; stroke: #e8743b; stroke-width: 2.6; stroke-linecap: round; }
+.notch-wa svg { fill: #00a42e; }
+#island[data-cc="done"]:not(.wa-msgs) .notch-claude, #island.wa-msgs .notch-wa { opacity: 1; transform: none; }
+.notch-eq {
+  position: absolute; right: calc(var(--eh) * 0.85); top: 50%; translate: 0 -50%; height: calc(var(--eh) * 1.05);
+  display: flex; align-items: center; gap: calc(var(--eh) * 0.14); color: #ff3d6e; opacity: 0; transition: opacity 0.4s;
+}
+.notch-eq i { width: calc(var(--eh) * 0.2); min-width: 2px; height: 28%; border-radius: 99px; background: currentColor; }
+#island.music .notch-eq { opacity: 1; }
+#island.music .notch-eq i { animation: notch-eq 0.8s ease-in-out infinite; }
+#island.music .notch-eq i:nth-child(2) { animation-delay: -0.6s; }
+#island.music .notch-eq i:nth-child(3) { animation-delay: -0.4s; }
+#island.music .notch-eq i:nth-child(4) { animation-delay: -0.7s; }
+@keyframes notch-eq { 0%, 100% { height: 28%; } 50% { height: 100%; } }
+.notch-mic {
+  position: absolute; left: calc(75% - var(--eh) * 0.47); top: 50%; width: clamp(14px, calc(var(--eh) * 1.1), 20px); aspect-ratio: 1;
+  opacity: 0; transform: translate(-50%, -50%) scale(0.5); transition: opacity 0.25s, transform 0.3s var(--ease);
+}
+.notch-mic svg { width: 100%; height: 100%; fill: none; stroke: #ff453a; stroke-width: 2; stroke-linecap: round; }
+#island.mic-muted .notch-mic { opacity: 1; transform: translate(-50%, -50%); }
+/* the Temporizador running: the notch grows to the right and the time shows there, in blue */
+#island.timer-on.collapsed { width: calc(var(--nw, 168px) + 58px); }
+.notch-timer {
+  position: absolute; top: 0; right: 0; width: 58px; height: var(--nh, 34px); display: grid; place-items: center;
+  font: 700 12px/1 "Segoe UI", system-ui, sans-serif; color: #4b9bff; opacity: 0; transition: opacity 0.3s;
+}
+#island.timer-on.collapsed .notch-timer { opacity: 1; }
+#island.timer-on .notch { right: 58px; }
+
+/* ---------------- the eye box: the same size for every theme (the theme may draw bigger inside, see LEIA-ME) */
+.eye {
+  position: relative;
+  flex: none;
+  width: calc(var(--eh) * 0.55);
+  height: var(--eh);
+  transform-origin: center;
+  transition: translate 0.15s ease-out; /* translate: follows the mouse (themes with look: 'custom' don't use it) */
+}
+body.eyes-custom .eye { width: var(--ew, calc(var(--eh) * 0.55)); height: var(--eh); }
+
+/* ---------------- DEFAULT eye ("Cápsula com brilho") and its reactions: only without a custom theme ---------- */
+body:not(.eyes-custom) .eye {
+  border-radius: 999px;
+  background: var(--eye);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--eye) 85%, transparent);
+  animation: blink 5.5s infinite;
+  transition: background 0.6s, box-shadow 0.6s, translate 0.15s ease-out;
+}
+body:not(.eyes-custom) .eye::after {
+  content: ""; position: absolute; top: 18%; left: 22%; width: 34%; aspect-ratio: 1; border-radius: 50%;
+  background: var(--glint, #fff); opacity: 0.95; transition: opacity 0.3s;
+}
+body:not(.eyes-custom) #island:not([data-claude="idle"]) .eye { background: var(--c); box-shadow: 0 0 12px 2px var(--c); }
+body:not(.eyes-custom) #island[data-claude="working"] .eye { animation: blink 5.5s infinite, look 2.4s ease-in-out infinite; }
+body:not(.eyes-custom) #island[data-claude="attention"] .eye { animation: pulse 1s ease-in-out infinite; }
+/* done / seen: happy arcs */
+body:not(.eyes-custom) #island:is([data-claude="done"], [data-claude="seen"]) .eye {
+  width: calc(var(--eh) * 0.7); height: calc(var(--eh) * 0.5); background: transparent;
+  border-radius: 999px 999px 0 0; border: calc(var(--eh) * 0.18) solid var(--c); border-bottom: 0;
+  box-shadow: none; filter: drop-shadow(0 0 4px var(--c)); animation: none;
+}
+body:not(.eyes-custom) #island:is([data-claude="done"], [data-claude="seen"]) .eye::after { opacity: 0; }
+/* WhatsApp message waiting (unless Claude asks for you): green, the right eye winks */
+body:not(.eyes-custom) #island.wa-msgs:not([data-claude="attention"]) .eye {
+  width: calc(var(--eh) * 0.55); height: var(--eh); border: 0; border-radius: 999px;
+  background: #25d366; box-shadow: 0 0 12px 2px rgba(37, 211, 102, 0.75); filter: none; animation: none;
+}
+body:not(.eyes-custom) #island.wa-msgs:not([data-claude="attention"]) .eye:nth-of-type(2) { animation: wink 2.8s ease-in-out infinite; }
+/* Temporizador finished: yellow, pulsing */
+body:not(.eyes-custom) #island.timer-done.timer-done.timer-done .eye {
+  width: calc(var(--eh) * 0.55); height: var(--eh); border: 0; border-radius: 999px;
+  background: #ffc53d; box-shadow: 0 0 12px 2px rgba(255, 197, 61, 0.75); filter: none; animation: pulse 1s ease-in-out infinite;
+}
+/* low battery: red, pulsing (over everything except the drag) */
+body:not(.eyes-custom) #island.bt-alert.bt-alert.bt-alert.bt-alert .eye {
+  width: calc(var(--eh) * 0.55); height: var(--eh); border: 0; border-radius: 999px;
+  background: #ff3b30; box-shadow: 0 0 12px 2px rgba(255, 59, 48, 0.75); filter: none; animation: pulse 1s ease-in-out infinite;
+}
+/* Coletor de Cor: the eyes take the colour under the mouse (--eye set on #island) */
+body:not(.eyes-custom) #island:is(.picking, .eye-hold) .eye {
+  background: var(--eye) !important; box-shadow: 0 0 12px 2px var(--eye) !important; border: 0 !important;
+  width: calc(var(--eh) * 0.55) !important; height: var(--eh) !important; border-radius: 999px !important; animation: none !important;
+}
+/* dragged: scared (round, white, small dark pupils looking around, trembling) */
+body:not(.eyes-custom) #island.dragging.dragging.dragging.dragging.dragging .eye {
+  width: calc(var(--eh) * 0.9); height: calc(var(--eh) * 0.9); border: 0; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--eye) 70%, transparent); animation: scared 0.12s linear infinite alternate;
+}
+body:not(.eyes-custom) #island.dragging.dragging.dragging.dragging.dragging .eye::after {
+  top: 30%; left: 30%; width: 40%; background: #141416; animation: scared-look 0.9s ease-in-out infinite;
+}
+
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.1); } }
+@keyframes look { 0%, 100% { translate: -2px 0; } 50% { translate: 2px 0; } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes wink { 0%, 62%, 82%, 100% { transform: scaleY(1); } 70%, 74% { transform: scaleY(0.12); } }
+@keyframes scared { from { transform: translate(-0.6px, 0.4px); } to { transform: translate(0.6px, -0.4px); } }
+@keyframes scared-look { 0%, 100% { translate: 0 0; } 30% { translate: -35% 25%; } 65% { translate: 35% 25%; } }

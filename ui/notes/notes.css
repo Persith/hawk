@@ -1,0 +1,99 @@
+/* Hawk · Notas e A Fazer: everything "written in pen" (Caveat, a handwriting font, kept with Hawk: no internet)
+   on paper. The notes' ink is black; their paper is one of four colours (src-tauri/src/notes.rs). */
+@font-face { font-family: "Caveat"; src: url("../shared/fonts/Caveat.ttf") format("truetype"); font-weight: 400 700; font-display: block; }
+:root {
+  --ink: #111;
+  --ink-2: rgba(17, 17, 17, 0.62);
+  --paper: #fbf7ec;
+  --pen: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; } /* (the pen buttons' display would otherwise show hidden ones) */
+html, body { height: 100%; background: transparent; overflow: hidden; }
+body { font-family: var(--pen); color: var(--ink); -webkit-font-smoothing: antialiased; user-select: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+input, textarea { font: inherit; color: inherit; }
+
+/* a pen-drawn box: an uneven outline (two slightly different radii) instead of a perfect rectangle */
+.pen-box { border: 2px solid var(--ink); border-radius: 14px 9px 13px 8px / 9px 14px 8px 13px; }
+/* buttons written in pen: an uneven ink outline, */
+.pen-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 3px 14px 4px; font-size: 21px; font-weight: 600; line-height: 1;
+  border: 2px solid var(--ink); border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  background: rgba(255, 255, 255, 0.25); transition: background 0.15s, opacity 0.15s;
+}
+/* no movement: hovered it only gets lighter, pressed a little more */
+.pen-btn:hover { background: rgba(255, 255, 255, 0.5); }
+.pen-btn:active { background: rgba(255, 255, 255, 0.65); }
+.pen-btn:disabled { opacity: 0.35; cursor: default; }
+.pen-btn.solid { background: var(--ink); color: #fff; }
+.pen-btn.solid:hover { background: #2b2b2b; }
+.pen-btn.danger { color: #b3261e; border-color: #b3261e; }
+/* hand-drawn icons: round, uneven strokes */
+.ink { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* a hand-drawn checkbox */
+.pen-check { position: relative; flex: none; width: 22px; height: 22px; }
+.pen-check input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pen-check svg { width: 22px; height: 22px; }
+.pen-check .tick { stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset 0.25s ease-out; }
+.pen-check input:checked + svg .tick { stroke-dashoffset: 0; }
+
+/* ---- shared by note.html (a note) and new.html (Nova nota): the icon buttons, the formatting bar of a reminder's
+   text (note-editor.js) and the formatted text itself (note-format.js) */
+.pen-ico { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 9px 6px 10px 5px; cursor: pointer; transition: background 0.15s; }
+.pen-ico:hover { background: rgba(255, 255, 255, 0.4); }
+.pen-ico:active { background: rgba(255, 255, 255, 0.6); }
+.pen-ico.active { background: rgba(255, 255, 255, 0.45); box-shadow: inset 0 0 0 1.5px rgba(17, 17, 17, 0.35); }
+.pen-ico svg { width: 20px; height: 20px; }
+.pen-ico .ink { stroke-width: 2.2; }
+.pen-ico.danger .ink { stroke: #b3261e; }
+
+/* formatting toolbar & inline link input (Lembrete edit mode) */
+.fmt-bar {
+  flex: none; display: flex; align-items: center; gap: 2px; flex-wrap: wrap;
+  padding: 2px 0 4px; border-bottom: 1.5px dashed rgba(0, 0, 0, 0.35);
+}
+.fmt-bar .pen-ico { width: 25px; height: 25px; }
+.fmt-bar .pen-ico svg { width: 18px; height: 18px; }
+.link-bar {
+  flex: none; display: flex; align-items: center; gap: 4px; padding: 3px 6px;
+  border: 2px solid var(--ink); border-radius: 12px 7px 11px 6px / 7px 12px 6px 11px;
+  background: rgba(255, 255, 255, 0.42);
+}
+.link-input {
+  flex: 1; min-width: 0; border: 0; outline: none; background: transparent;
+  font-family: var(--pen); font-size: 19px; line-height: 1.1; color: var(--ink);
+  user-select: text;
+}
+.link-input::placeholder { color: var(--ink-2); }
+.link-bar .pen-ico { width: 23px; height: 23px; flex: none; }
+.link-bar .pen-ico svg { width: 16px; height: 16px; }
+
+.edit-rich {
+  overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere;
+  user-select: text; cursor: text; font-family: var(--pen); color: var(--ink);
+}
+/* formatted markdown blocks (both view mode #text and WYSIWYG editor #editText) */
+.text p, .text div, .edit-rich p, .edit-rich div { margin: 0; }
+.text h3, .edit-rich h3 { font-size: 28px; font-weight: 700; line-height: 1.08; margin: 2px 0; }
+.text ul, .edit-rich ul { list-style: disc; padding-left: 20px; margin: 2px 0; }
+.text ol, .edit-rich ol { list-style: decimal; padding-left: 22px; margin: 2px 0; }
+.text li::marker, .edit-rich li::marker { color: var(--ink); }
+.text strong, .text b, .edit-rich strong, .edit-rich b { font-weight: 700; }
+/* Caveat already leans, so its italic alone barely shows: a lighter ink and a little more room between the letters too */
+.text em, .text i, .edit-rich em, .edit-rich i { font-style: italic; color: rgba(17, 17, 17, 0.66); letter-spacing: 0.6px; }
+.text u, .edit-rich u { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+
+.note-link {
+  color: #1a3d8f;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.edit-rich .note-link { cursor: text; }
+
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }

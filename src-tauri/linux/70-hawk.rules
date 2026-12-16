@@ -1,0 +1,6 @@
+# Logitech 2.4 GHz receivers and headsets (HID++)
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="uaccess"
+# Attack Shark / Beken / Xenta 2.4 GHz mouse receivers
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1d57", TAG+="uaccess"
+# JBL Quantum 610 Wireless headset dongle
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0ecb", ATTRS{idProduct}=="205c", TAG+="uaccess"

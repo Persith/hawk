@@ -1,0 +1,146 @@
+/* Hawk · tema "Cyberpunk / HUD Tático" (cyber). Tudo em unidades do viewBox (-50..50) ou proporcional a --eh.
+   No SVG, "px" num transform vale uma unidade do viewBox (1px = 1% do olho), então o desenho acompanha o notch. */
+
+/* ---------- the box: round, inside ~40% of the notch even when it is tall and narrow */
+body[data-eyes="cyber"] .eye {
+  --ew: min(var(--eh), calc(var(--nw, 168px) * 0.2 - var(--eh) * 0.575));
+  --cy-d: min(var(--ew), var(--eh));
+  --c: var(--user-eye, #2ef2ff);
+}
+/* the palette by state (the alert colours are the Hawk's, fixed) */
+body[data-eyes="cyber"] .eye[data-r="working"]   { --c: #ff2bd6; }
+body[data-eyes="cyber"] .eye[data-r="attention"] { --c: #ffb020; }
+body[data-eyes="cyber"] .eye[data-r="done"]      { --c: #4b9bff; }
+body[data-eyes="cyber"] .eye[data-r="seen"]      { --c: #34c759; }
+body[data-eyes="cyber"] .eye[data-r="whatsapp"]  { --c: #25d366; }
+body[data-eyes="cyber"] .eye[data-r="timer"]     { --c: #ffc53d; }
+body[data-eyes="cyber"] .eye[data-r="battery"]   { --c: #ff3b30; }
+body[data-eyes="cyber"] .eye[data-r="picking"]   { --c: var(--pick); }
+body[data-eyes="cyber"] .eye[data-r="scared"]    { --c: #e6fbff; }
+
+body[data-eyes="cyber"] .cy-eye {
+  position: absolute; width: var(--cy-d); height: var(--cy-d);
+  left: calc(50% - var(--cy-d) / 2); top: calc(50% - var(--cy-d) / 2);
+  animation: cyber-blink 5.5s infinite;
+}
+/* the dark screen with scanlines (it stays dark on the light panel too: it is a HUD display) */
+body[data-eyes="cyber"] .cy-screen {
+  position: absolute; inset: 5%; border-radius: 50%; overflow: hidden;
+  background:
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--c) 17%, transparent) 0 4.5%, transparent 4.5% 12.5%),
+    radial-gradient(circle, color-mix(in srgb, var(--c) 14%, #08101a) 0 30%, #04070b 72%);
+}
+body[data-eyes="cyber"] .cy-screen::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34%;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--c) 32%, transparent), transparent);
+  translate: 0 -100%; animation: cyber-scan 3.4s linear infinite;
+}
+body[data-eyes="cyber"] .eye.light .cy-screen { box-shadow: 0 0 0 calc(var(--eh) * 0.05) rgba(10, 16, 26, 0.55); }
+
+/* ---------- the drawing */
+body[data-eyes="cyber"] :is(.cy-art, .cy-slice) { position: absolute; inset: 0; }
+body[data-eyes="cyber"] .cy-eye svg { display: block; width: 100%; height: 100%; overflow: visible; }
+body[data-eyes="cyber"] :where(.cy-eye svg *) { fill: none; stroke: var(--c); transition: stroke 0.3s, fill 0.3s; }
+body[data-eyes="cyber"] .cy-ring1 { stroke-width: 5; stroke-dasharray: 56.4 13.5; stroke-dashoffset: 63.15; }
+body[data-eyes="cyber"] .cy-ticks { stroke-width: 5; }
+body[data-eyes="cyber"] .cy-ring2 { stroke-width: 4.5; stroke-dasharray: 3.4 4.2; opacity: 0.8; }
+body[data-eyes="cyber"] .cy-ring3 { stroke-width: 5.5; stroke-dasharray: 46 23.1; stroke-dashoffset: 11.5; }
+body[data-eyes="cyber"] .cy-dot { fill: var(--user-glint, var(--c)); stroke: none; }
+body[data-eyes="cyber"] .eye:not([data-r="idle"]) .cy-dot { fill: var(--c); }
+body[data-eyes="cyber"] .cy-arc { stroke-width: 11; opacity: 0; transition: opacity 0.35s 0.15s, stroke 0.3s; }
+body[data-eyes="cyber"] .cy-check { stroke-width: 11; stroke-linejoin: miter; stroke-dasharray: 82; stroke-dashoffset: 82; opacity: 0; }
+
+/* the mouse: --cy-a (JS) turns the rings in opposite senses; the core and the inner ring slide toward the cursor */
+body[data-eyes="cyber"] :is(.cy-r1, .cy-r2, .cy-r3, .cy-core) { transition: rotate 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.18s ease-out, scale 0.35s, opacity 0.3s; }
+body[data-eyes="cyber"] .cy-r1 { rotate: calc(var(--cy-a, 0) * 1deg); }
+body[data-eyes="cyber"] .cy-r2 { rotate: calc(var(--cy-a, 0) * -1.6deg); }
+body[data-eyes="cyber"] .cy-r3 { rotate: calc(var(--cy-a, 0) * 2.2deg); translate: calc(var(--look-x, 0) * 3px) calc(var(--look-y, 0) * 3px); }
+body[data-eyes="cyber"] .cy-core { translate: calc(var(--look-x, 0) * 11px) calc(var(--look-y, 0) * 11px); }
+body[data-eyes="cyber"] .cy-spin2 { animation: cyber-spin 16s linear infinite reverse; }
+
+body[data-eyes="cyber"] .eye.glow .cy-art { filter: drop-shadow(0 0 calc(var(--eh) * 0.09) var(--c)); }
+
+/* ---------- reactions */
+/* working: magenta, the rings run, the core scans side to side */
+body[data-eyes="cyber"] .eye[data-r="working"] .cy-spin1 { animation: cyber-spin 5s linear infinite; }
+body[data-eyes="cyber"] .eye[data-r="working"] .cy-spin2 { animation: cyber-spin 2.6s linear infinite reverse; }
+body[data-eyes="cyber"] .eye[data-r="working"] .cy-spin3 { animation: cyber-spin 3.6s linear infinite; }
+body[data-eyes="cyber"] .eye[data-r="working"] .cy-core { animation: cyber-look 2.4s ease-in-out infinite; }
+/* attention and the timer / battery alerts: a strong 1 s pulse */
+body[data-eyes="cyber"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"]) .cy-eye { animation: cyber-pulse 1s ease-in-out infinite; }
+body[data-eyes="cyber"] .eye[data-r="attention"] .cy-spin1 { animation: cyber-spin 1.6s linear infinite; }
+/* done / seen: the rings close into a happy arc (and, on the "done" event, a check mark first) */
+body[data-eyes="cyber"] .eye:is([data-r="done"], [data-r="seen"]) :is(.cy-r1, .cy-r2, .cy-r3) { scale: 0.35; opacity: 0; }
+body[data-eyes="cyber"] .eye:is([data-r="done"], [data-r="seen"]) .cy-core { scale: 0; opacity: 0; }
+body[data-eyes="cyber"] .eye:is([data-r="done"], [data-r="seen"]) .cy-arc { opacity: 1; }
+body[data-eyes="cyber"] .eye:is([data-r="done"], [data-r="seen"]) .cy-eye { animation: cyber-blink 7s infinite; }
+body[data-eyes="cyber"] .eye.cy-ok .cy-arc { opacity: 0; transition: none; }
+body[data-eyes="cyber"] .eye.cy-ok .cy-check { animation: cyber-check 1.7s ease-out both; }
+/* WhatsApp: green, the right eye winks */
+body[data-eyes="cyber"] .eye[data-r="whatsapp"][data-side="right"] .cy-eye { animation: cyber-wink 2.8s ease-in-out infinite; }
+/* Coletor de Cor: the core grows into a swatch of exactly that colour */
+body[data-eyes="cyber"] .eye[data-r="picking"] .cy-eye { animation: none; }
+body[data-eyes="cyber"] .eye[data-r="picking"] .cy-core { scale: 2.25; translate: 0 0; }
+body[data-eyes="cyber"] .eye[data-r="picking"] .cy-dot { stroke: rgba(255, 255, 255, 0.5); stroke-width: 1.4; }
+body[data-eyes="cyber"] .eye[data-r="picking"] .cy-r2 { opacity: 0.25; }
+/* dragged: fear. The rings spin fast and shake, the core shrinks and darts around */
+body[data-eyes="cyber"] .eye[data-r="scared"] .cy-eye { animation: cyber-shake 0.12s linear infinite alternate; }
+body[data-eyes="cyber"] .eye[data-r="scared"] .cy-spin1 { animation: cyber-spin 0.7s linear infinite; }
+body[data-eyes="cyber"] .eye[data-r="scared"] .cy-spin2 { animation: cyber-spin 0.45s linear infinite reverse; }
+body[data-eyes="cyber"] .eye[data-r="scared"] .cy-spin3 { animation: cyber-spin 0.6s linear infinite; }
+body[data-eyes="cyber"] .eye[data-r="scared"] .cy-core { scale: 0.6; animation: cyber-dart 0.9s ease-in-out infinite; }
+
+/* notify: a fast horizontal glitch. Two copies of the drawing show shifted slices; the drawing splits in RGB */
+body[data-eyes="cyber"] .cy-slice { display: none; }
+body[data-eyes="cyber"] .eye.cy-glitch .cy-slice { display: block; }
+body[data-eyes="cyber"] .eye.cy-glitch .cy-s1 { animation: cyber-slice1 0.25s steps(1) both; }
+body[data-eyes="cyber"] .eye.cy-glitch .cy-s2 { animation: cyber-slice2 0.25s steps(1) both; }
+body[data-eyes="cyber"] .eye.cy-glitch .cy-art { animation: cyber-rgb 0.25s steps(1) both; }
+
+/* hidden (panel open / water reminder): everything stops, transitions too */
+body[data-eyes="cyber"] .eye.hold *,
+body[data-eyes="cyber"] .eye.hold *::before,
+body[data-eyes="cyber"] .eye.hold *::after { animation-play-state: paused !important; transition: none !important; }
+body[data-eyes="cyber"] .eye.hold { transition: none !important; }
+
+@keyframes cyber-blink { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 0.08; } }
+@keyframes cyber-wink { 0%, 62%, 82%, 100% { scale: 1 1; } 70%, 74% { scale: 1 0.1; } }
+@keyframes cyber-pulse { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: 0.35; scale: 0.9; } }
+@keyframes cyber-scan { from { translate: 0 -100%; } to { translate: 0 300%; } }
+@keyframes cyber-spin { to { rotate: 360deg; } }
+@keyframes cyber-look { 0%, 100% { translate: -12px 0; } 50% { translate: 12px 0; } }
+@keyframes cyber-shake { from { translate: -2.5% 1.5%; } to { translate: 2.5% -1.5%; } }
+@keyframes cyber-dart { 0%, 100% { translate: 0 0; } 30% { translate: -17px 5px; } 65% { translate: 17px 5px; } }
+@keyframes cyber-check {
+  0% { opacity: 1; stroke-dashoffset: 82; }
+  22% { opacity: 1; stroke-dashoffset: 0; }
+  80% { opacity: 1; stroke-dashoffset: 0; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+@keyframes cyber-slice1 {
+  0% { clip-path: inset(16% 0 58% 0); translate: 24% 0; }
+  25% { clip-path: inset(34% 0 44% 0); translate: -15% 0; }
+  50% { clip-path: inset(6% 0 76% 0); translate: 11% 0; }
+  75% { clip-path: inset(48% 0 34% 0); translate: -7% 0; }
+  100% { clip-path: inset(50% 0 50% 0); translate: 0 0; }
+}
+@keyframes cyber-slice2 {
+  0% { clip-path: inset(60% 0 18% 0); translate: -20% 0; }
+  25% { clip-path: inset(72% 0 8% 0); translate: 13% 0; }
+  50% { clip-path: inset(52% 0 30% 0); translate: -9% 0; }
+  75% { clip-path: inset(80% 0 4% 0); translate: 5% 0; }
+  100% { clip-path: inset(50% 0 50% 0); translate: 0 0; }
+}
+@keyframes cyber-rgb {
+  0% { translate: -5% 0; filter: drop-shadow(calc(var(--eh) * 0.12) 0 #ff2bd6) drop-shadow(calc(var(--eh) * -0.12) 0 #2ef2ff); }
+  50% { translate: 4% 0; filter: drop-shadow(calc(var(--eh) * -0.09) 0 #ff2bd6) drop-shadow(calc(var(--eh) * 0.09) 0 #2ef2ff); }
+  100% { translate: 0 0; filter: none; }
+}
+
+/* reduced motion: no continuous animation (spin, scan, blink, pulse, shake); the colours and shapes stay */
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="cyber"] .eye *,
+  body[data-eyes="cyber"] .eye *::before,
+  body[data-eyes="cyber"] .eye *::after { animation: none !important; }
+  body[data-eyes="cyber"] .eye[data-r="scared"] .cy-core { scale: 0.6; }
+}

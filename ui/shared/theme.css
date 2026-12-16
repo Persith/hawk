@@ -1,0 +1,104 @@
+/* Hawk's standard window look (MarkItDown, Captura de Tela, Texto coletado, Galaxy Buds... and every new
+   window): a plain matte background, dark or light following Windows (Configurações > Personalização >
+   Cores > "Escolha o modo"), or XDG portal color-scheme on Linux via :root.theme-light / :root.theme-dark.
+   Load it before the window's own CSS:  <link rel="stylesheet" href="../shared/theme.css">
+   and build the window's colours from these tokens (never fixed white-on-dark rgba values), so both modes work. */
+:root {
+  --font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  /* Light palette defined once so @media and :root.theme-light never diverge */
+  --l-win-bg: #f4f4f5;
+  --l-win-well: #e4e4e7;
+  --l-win-edge: rgba(0, 0, 0, 0.12);
+  --l-ink: #18181b;
+  --l-ink-2: rgba(24, 24, 27, 0.68);
+  --l-ink-3: rgba(24, 24, 27, 0.46);
+  --l-line: rgba(0, 0, 0, 0.1);
+  --l-fill: rgba(0, 0, 0, 0.04);
+  --l-fill-2: rgba(0, 0, 0, 0.065);
+  --l-fill-3: rgba(0, 0, 0, 0.11);
+  --l-sunk: rgba(0, 0, 0, 0.07);
+  --l-pop: #ffffff;
+  --l-pop-edge: rgba(0, 0, 0, 0.1);
+  --l-scrim: rgba(0, 0, 0, 0.25);
+  --l-shadow: rgba(0, 0, 0, 0.18);
+  --l-blue: #2f6fec;
+  --l-blue-hover: #255fd4;
+  --l-green: #1f9d45;
+  --l-red: #e5372e;
+  --l-orange: #c56f00;
+}
+
+:root,
+:root.theme-dark {
+  color-scheme: dark;
+  --win-bg: #18181b;                       /* the window */
+  --win-well: #141416;                     /* a recessed area inside it (the print in Captura de Tela) */
+  --win-edge: rgba(255, 255, 255, 0.08);   /* the window's 1 px border */
+  --ink: #f5f5f7;                          /* text */
+  --ink-2: rgba(245, 245, 247, 0.62);      /* secondary text */
+  --ink-3: rgba(245, 245, 247, 0.38);      /* hints */
+  --line: rgba(255, 255, 255, 0.08);       /* separators, outlines */
+  --fill: rgba(255, 255, 255, 0.05);       /* boxes, fields, cards */
+  --fill-2: rgba(255, 255, 255, 0.08);     /* buttons, hover on plain things */
+  --fill-3: rgba(255, 255, 255, 0.13);     /* buttons on hover */
+  --sunk: rgba(0, 0, 0, 0.25);             /* segmented controls, tracks */
+  --pop: #222226;                          /* dialogs over the window */
+  --pop-edge: rgba(255, 255, 255, 0.1);
+  --scrim: rgba(0, 0, 0, 0.45);
+  --shadow: rgba(0, 0, 0, 0.5);
+  --blue: #4b85f8;
+  --blue-hover: #5b93ff;
+  --green: #34c759;
+  --red: #ff5f57;
+  --orange: #ff9f0a;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not(.theme-dark) {
+    color-scheme: light;
+    --win-bg: var(--l-win-bg);
+    --win-well: var(--l-win-well);
+    --win-edge: var(--l-win-edge);
+    --ink: var(--l-ink);
+    --ink-2: var(--l-ink-2);
+    --ink-3: var(--l-ink-3);
+    --line: var(--l-line);
+    --fill: var(--l-fill);
+    --fill-2: var(--l-fill-2);
+    --fill-3: var(--l-fill-3);
+    --sunk: var(--l-sunk);
+    --pop: var(--l-pop);
+    --pop-edge: var(--l-pop-edge);
+    --scrim: var(--l-scrim);
+    --shadow: var(--l-shadow);
+    --blue: var(--l-blue);
+    --blue-hover: var(--l-blue-hover);
+    --green: var(--l-green);
+    --red: var(--l-red);
+    --orange: var(--l-orange);
+  }
+}
+
+:root.theme-light {
+  color-scheme: light;
+  --win-bg: var(--l-win-bg);
+  --win-well: var(--l-win-well);
+  --win-edge: var(--l-win-edge);
+  --ink: var(--l-ink);
+  --ink-2: var(--l-ink-2);
+  --ink-3: var(--l-ink-3);
+  --line: var(--l-line);
+  --fill: var(--l-fill);
+  --fill-2: var(--l-fill-2);
+  --fill-3: var(--l-fill-3);
+  --sunk: var(--l-sunk);
+  --pop: var(--l-pop);
+  --pop-edge: var(--l-pop-edge);
+  --scrim: var(--l-scrim);
+  --shadow: var(--l-shadow);
+  --blue: var(--l-blue);
+  --blue-hover: var(--l-blue-hover);
+  --green: var(--l-green);
+  --red: var(--l-red);
+  --orange: var(--l-orange);
+}

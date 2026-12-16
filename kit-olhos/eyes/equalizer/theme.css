@@ -1,0 +1,97 @@
+/* Hawk · tema "Espectro de Áudio (Equalizer)" (equalizer). 4 barras de altura --eh, encolhidas por escala Y
+   (só transform). Largura do olho: 0,8 × --eh. */
+
+body[data-eyes="equalizer"] .eye {
+  --ew: min(calc(var(--eh) * 0.8), calc(var(--nw, 168px) * 0.2 - var(--eh) * 0.575));
+  --eq-mute: 1;
+  /* idle: a cool spectrum across the 4 bars */
+  --b0: #5fe3ff; --b1: #79c3ff; --b2: #98a6ff; --b3: #b58cff;
+}
+body[data-eyes="equalizer"] .eye.light { --b0: #0b93c4; --b1: #2f78d8; --b2: #5560d8; --b3: #7a45d0; }
+body[data-eyes="equalizer"] .eye[data-r="working"]   { --b0: #ff8a3d; --b1: #ff8a3d; --b2: #ff8a3d; --b3: #ff8a3d; }
+body[data-eyes="equalizer"] .eye[data-r="attention"] { --b0: #ffb020; --b1: #ffb020; --b2: #ffb020; --b3: #ffb020; }
+body[data-eyes="equalizer"] .eye[data-r="done"]      { --b0: #4b9bff; --b1: #4b9bff; --b2: #4b9bff; --b3: #4b9bff; }
+body[data-eyes="equalizer"] .eye[data-r="seen"]      { --b0: #34c759; --b1: #34c759; --b2: #34c759; --b3: #34c759; }
+body[data-eyes="equalizer"] .eye[data-r="whatsapp"]  { --b0: #25d366; --b1: #25d366; --b2: #25d366; --b3: #25d366; }
+body[data-eyes="equalizer"] .eye[data-r="timer"]     { --b0: #ffc53d; --b1: #ffc53d; --b2: #ffc53d; --b3: #ffc53d; }
+body[data-eyes="equalizer"] .eye[data-r="battery"]   { --b0: #ff3b30; --b1: #ff3b30; --b2: #ff3b30; --b3: #ff3b30; }
+body[data-eyes="equalizer"] .eye[data-r="picking"]   { --b0: var(--pick); --b1: var(--pick); --b2: var(--pick); --b3: var(--pick); }
+body[data-eyes="equalizer"] .eye[data-r="scared"]    { --b0: #eef4ff; --b1: #eef4ff; --b2: #eef4ff; --b3: #eef4ff; }
+body[data-eyes="equalizer"] .eye.light[data-r="scared"] { --b0: #4a5566; --b1: #4a5566; --b2: #4a5566; --b3: #4a5566; }
+/* microphone muted: low and greyish (only over the calm states: an alert keeps its colour) */
+body[data-eyes="equalizer"] .eye.muted { --eq-mute: 0.42; }
+
+body[data-eyes="equalizer"] .eq-eye { position: absolute; inset: 0; animation: equalizer-blink 5.5s infinite; }
+body[data-eyes="equalizer"] .eq-bars {
+  position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: calc(var(--eh) * 0.085);
+  translate: 0 calc(var(--look-y, 0) * var(--eh) * 0.1); transition: translate 0.2s ease-out;
+}
+body[data-eyes="equalizer"] .eye.glow .eq-bars { filter: drop-shadow(0 0 calc(var(--eh) * 0.08) color-mix(in srgb, var(--b1) 70%, transparent)); }
+body[data-eyes="equalizer"] .eq-bars i {
+  flex: none; width: calc(var(--eh) * 0.13); height: var(--eh); border-radius: 99px;
+  background: var(--k);
+  scale: 1 calc(var(--h) * var(--eq-mute));
+  rotate: calc(var(--look-x, 0) * 14deg);
+  transition: scale 0.12s ease-out, rotate 0.2s ease-out, translate 0.3s ease-out, background-color 0.3s;
+}
+body[data-eyes="equalizer"] .eq-bars i:nth-child(1) { --k: var(--b0); --h: var(--h0, 0.44); }
+body[data-eyes="equalizer"] .eq-bars i:nth-child(2) { --k: var(--b1); --h: var(--h1, 0.78); }
+body[data-eyes="equalizer"] .eq-bars i:nth-child(3) { --k: var(--b2); --h: var(--h2, 0.78); }
+body[data-eyes="equalizer"] .eq-bars i:nth-child(4) { --k: var(--b3); --h: var(--h3, 0.44); }
+body[data-eyes="equalizer"] .eye.muted .eq-bars i { background: color-mix(in srgb, var(--k) 35%, #8b919c); }
+body[data-eyes="equalizer"] .eye.light.muted .eq-bars i { background: color-mix(in srgb, var(--k) 35%, #6b717c); }
+body[data-eyes="equalizer"] .eye.audio .eq-bars i { transition: scale 0.09s linear, rotate 0.2s ease-out, background-color 0.3s; }
+
+/* music without a measured level: each bar dances in its own rhythm (like the Hawk's own bars) */
+body[data-eyes="equalizer"] .eye.beat .eq-bars i { animation: equalizer-dance 0.8s ease-in-out infinite; }
+body[data-eyes="equalizer"] .eye.beat .eq-bars i:nth-child(2) { animation-delay: -0.6s; animation-duration: 0.7s; }
+body[data-eyes="equalizer"] .eye.beat .eq-bars i:nth-child(3) { animation-delay: -0.4s; animation-duration: 0.9s; }
+body[data-eyes="equalizer"] .eye.beat .eq-bars i:nth-child(4) { animation-delay: -0.7s; animation-duration: 0.75s; }
+
+/* ---------- reactions */
+/* working: a wave runs across the bars (busy) */
+body[data-eyes="equalizer"] .eye[data-r="working"]:not(.beat):not(.audio) .eq-bars i { animation: equalizer-wave 1.2s ease-in-out infinite; }
+body[data-eyes="equalizer"] .eye[data-r="working"]:not(.beat):not(.audio) .eq-bars i:nth-child(2) { animation-delay: 0.15s; }
+body[data-eyes="equalizer"] .eye[data-r="working"]:not(.beat):not(.audio) .eq-bars i:nth-child(3) { animation-delay: 0.3s; }
+body[data-eyes="equalizer"] .eye[data-r="working"]:not(.beat):not(.audio) .eq-bars i:nth-child(4) { animation-delay: 0.45s; }
+/* attention / timer / battery: all bars at the top, blinking */
+body[data-eyes="equalizer"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"]) .eq-bars i { --h: 1; animation: none; }
+body[data-eyes="equalizer"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"]) .eq-eye { animation: equalizer-pulse 1s ease-in-out infinite; }
+/* done / seen: the bars line up into a happy arc ( ^ ) */
+body[data-eyes="equalizer"] .eye:is([data-r="done"], [data-r="seen"]) .eq-bars i { --h: 0.34; animation: none; }
+body[data-eyes="equalizer"] .eye:is([data-r="done"], [data-r="seen"]) .eq-bars i:nth-child(1) { translate: 0 calc(var(--eh) * 0.12); rotate: -42deg; }
+body[data-eyes="equalizer"] .eye:is([data-r="done"], [data-r="seen"]) .eq-bars i:nth-child(2) { translate: 0 calc(var(--eh) * -0.12); rotate: -14deg; }
+body[data-eyes="equalizer"] .eye:is([data-r="done"], [data-r="seen"]) .eq-bars i:nth-child(3) { translate: 0 calc(var(--eh) * -0.12); rotate: 14deg; }
+body[data-eyes="equalizer"] .eye:is([data-r="done"], [data-r="seen"]) .eq-bars i:nth-child(4) { translate: 0 calc(var(--eh) * 0.12); rotate: 42deg; }
+body[data-eyes="equalizer"] .eye:is([data-r="done"], [data-r="seen"]) .eq-eye { animation: none; }
+/* WhatsApp: the right eye winks */
+body[data-eyes="equalizer"] .eye[data-r="whatsapp"] .eq-eye { animation: none; }
+body[data-eyes="equalizer"] .eye[data-r="whatsapp"][data-side="right"] .eq-eye { animation: equalizer-wink 2.8s ease-in-out infinite; }
+/* Coletor de Cor: wider bars, full, in exactly that colour */
+body[data-eyes="equalizer"] .eye[data-r="picking"] .eq-bars i { width: calc(var(--eh) * 0.17); --h: 0.9; animation: none; }
+body[data-eyes="equalizer"] .eye[data-r="picking"] .eq-eye { animation: none; }
+/* dragged: fear. The bars jump to random heights, trembling */
+body[data-eyes="equalizer"] .eye[data-r="scared"] .eq-bars i { animation: equalizer-jump 0.36s steps(1) infinite; }
+body[data-eyes="equalizer"] .eye[data-r="scared"] .eq-bars i:nth-child(2) { animation-duration: 0.29s; animation-delay: -0.1s; }
+body[data-eyes="equalizer"] .eye[data-r="scared"] .eq-bars i:nth-child(3) { animation-duration: 0.41s; animation-delay: -0.2s; }
+body[data-eyes="equalizer"] .eye[data-r="scared"] .eq-bars i:nth-child(4) { animation-duration: 0.33s; animation-delay: -0.05s; }
+body[data-eyes="equalizer"] .eye[data-r="scared"] .eq-eye { animation: equalizer-shake 0.12s linear infinite alternate; }
+
+body[data-eyes="equalizer"] .eye.hold *,
+body[data-eyes="equalizer"] .eye.hold *::before,
+body[data-eyes="equalizer"] .eye.hold *::after { animation-play-state: paused !important; transition: none !important; }
+body[data-eyes="equalizer"] .eye.hold { transition: none !important; }
+
+@keyframes equalizer-blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.1; } }
+@keyframes equalizer-wink { 0%, 62%, 82%, 100% { scale: 1 1; } 70%, 74% { scale: 1 0.1; } }
+@keyframes equalizer-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes equalizer-dance { 0%, 100% { scale: 1 calc(0.26 * var(--eq-mute)); } 50% { scale: 1 calc(1 * var(--eq-mute)); } }
+@keyframes equalizer-wave { 0%, 100% { scale: 1 calc(0.3 * var(--eq-mute)); } 40% { scale: 1 calc(0.95 * var(--eq-mute)); } }
+@keyframes equalizer-jump { 0% { scale: 1 0.3; } 25% { scale: 1 0.95; } 50% { scale: 1 0.5; } 75% { scale: 1 0.78; } }
+@keyframes equalizer-shake { from { translate: -4% 2%; } to { translate: 4% -2%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="equalizer"] .eye *,
+  body[data-eyes="equalizer"] .eye *::before,
+  body[data-eyes="equalizer"] .eye *::after { animation: none !important; }
+}

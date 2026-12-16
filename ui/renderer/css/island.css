@@ -1,0 +1,645 @@
+/* ---------------- Island (morphs between notch and panel) ---------------- */
+
+#island {
+  pointer-events: auto;
+  position: relative;
+  margin-top: 0;
+  /* closed notch size: --nw / --nh from Ajustes → Tamanho do Hawk, else the defaults */
+  /* --mic-w: room for "mudo" right of the eyes while the microphone is muted (Ctrl+Alt+M) */
+  width: calc(var(--nw, 168px) + var(--mic-w, 0px) + var(--timer-w, 0px)); /* --timer-w: the Temporizador, below */
+  height: var(--nh, 34px);
+  border-radius: 0 0 18px 18px;
+  background: var(--panel);
+  overflow: hidden;
+  transition:
+    width 0.55s var(--ease),
+    height 0.55s var(--ease),
+    border-radius 0.55s var(--ease),
+    margin 0.55s var(--ease),
+    box-shadow 0.8s ease,
+    background 0.35s ease;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 10px 30px rgba(0, 0, 0, 0.5),
+    0 0 26px -6px var(--glow);
+}
+
+/* "Cor da borda": a 1px line drawn over the island, following its rounded corners.
+   Collapsed against a screen edge, the side touching the monitor has no line (it would sit on the edge
+   of the screen); the panel and the notch being dragged float, so they get all four. */
+#island::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border: 1px solid var(--border);
+  border-radius: inherit;
+  pointer-events: none;
+}
+body:not([data-edge]) #island.collapsed:not(.dragging)::after,
+body[data-edge="top"] #island.collapsed:not(.dragging)::after    { border-top-color: transparent; }
+body[data-edge="bottom"] #island.collapsed:not(.dragging)::after { border-bottom-color: transparent; }
+
+#island.collapsed {
+  --ink: #f5f5f7;
+  --ink-2: rgba(245, 245, 247, 0.62);
+  --ink-3: rgba(245, 245, 247, 0.38);
+}
+body.light-notch #island.collapsed {
+  --ink: #111114;
+  --ink-2: rgba(17, 17, 20, 0.62);
+  --ink-3: rgba(17, 17, 20, 0.42);
+}
+
+#island.expanded {
+  width: var(--panel-w, 456px);
+  height: var(--panel-h, 262px);
+  margin-top: 8px;
+  border-radius: 28px;
+  background: var(--menu-bg, var(--panel));
+  /* open panel: soft shadow + faint coloured light, both small enough to stay inside the window's 32px margin */
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    0 0 22px -4px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+
+/* ---------------- Docked edge (set by main after a drag) ---------------- */
+
+body[data-edge="bottom"] #stage { align-items: flex-end; }
+
+body[data-edge="bottom"] #island { border-radius: 18px 18px 0 0; }
+/* on a side edge the notch stands upright: its long side runs along the edge */
+
+body[data-edge] #island.expanded { width: var(--panel-w, 456px); height: var(--panel-h, 262px); border-radius: 28px; }
+body[data-edge="bottom"] #island.expanded { margin: 0 0 8px; }
+
+/* X11 without compositor (no alpha compositing): use rectangular crisp surfaces instead of black halos */
+body.no-compositor #island,
+body.no-compositor #island.expanded {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Moving Hawk (drag.js): by its eyes, or by the open panel's clock / date. The hand shows over them; a drag anywhere else does nothing. */
+#island.grab-eyes, #island.grab-eyes .notch, #island.expanded .bar-center { cursor: grab; }
+#island.dragging, #island.dragging .notch { cursor: grabbing; }
+/* Dragged, Hawk comes off the edge and hangs from the mouse: the window keeps the cursor at its top centre
+   (--rope-top, src-tauri/src/window.rs), the rope runs down from there and the notch hangs at its end, always
+   the flat closed notch whatever edge it came from, swinging around the cursor (--swing, drag.js). */
+body.hanging #stage { justify-content: center; align-items: flex-start; }
+body #island.dragging, body[data-edge] #island.dragging {
+  width: var(--nw, 168px);
+  height: var(--nh, 34px);
+  border-radius: 18px; /* floating: round on every side; flat again on the edge it snaps to */
+  margin: calc(var(--rope-top, 16px) + var(--rope-len, 62px)) 0 0;
+  transform-origin: 50% calc(var(--rope-len, 62px) * -1); /* the cursor, at the top of the rope */
+  transform: rotate(var(--swing, 0deg));
+  transition: margin 0.3s var(--ease), border-radius 0.3s, box-shadow 0.8s ease;
+}
+#rope {
+  position: fixed;
+  left: calc(50% - 0.75px);
+  top: var(--rope-top, 16px);
+  width: 1.5px;
+  height: var(--rope-len, 62px);
+  border-radius: 1px;
+  background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.55));
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+  transform-origin: 50% 0;
+  transform: rotate(var(--swing, 0deg)) scaleY(0);
+  opacity: 0;
+  pointer-events: none;
+}
+/* the knot where the mouse holds it */
+#rope::before { content: ""; position: absolute; top: -3px; left: -2.25px; width: 6px; height: 6px; border-radius: 50%; background: #fff; }
+body.hanging #rope { opacity: 1; transform: rotate(var(--swing, 0deg)) scaleY(1); transition: transform 0.22s var(--ease), opacity 0.15s; }
+/* let go: the rope pulls Hawk up to the mouse, then the window slides to the nearest edge */
+body.pulling #rope { transform: rotate(0deg) scaleY(0); transition: transform 0.18s ease-in; }
+body.pulling #island.dragging { margin-top: var(--rope-top, 16px); transform: none; transition: margin 0.18s ease-in, transform 0.18s ease-in; }
+/* scared while hanging: round, wide-open eyes with small pupils, trembling */
+/* (repeated class: above every other eye state: Claude, WhatsApp, low battery, Temporizador) */
+body:not(.eyes-custom) #island.dragging.dragging.dragging.dragging.dragging .notch .eye {
+  width: calc(var(--eh) * 0.9);
+  height: calc(var(--eh) * 0.9);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--eye) 70%, transparent);
+  animation: scared 0.12s linear infinite alternate;
+  transition: background 0.15s, box-shadow 0.15s, width 0.15s, height 0.15s, translate 0.15s ease-out; /* scared at once */
+}
+body:not(.eyes-custom) #island.dragging.dragging.dragging.dragging.dragging .notch .eye::after {
+  top: 30%; left: 30%; width: 40%;
+  background: #141416;
+  animation: scared-look 0.9s ease-in-out infinite;
+}
+@keyframes scared { from { transform: translate(-0.6px, 0.4px); } to { transform: translate(0.6px, -0.4px); } }
+@keyframes scared-look { 0%, 100% { translate: 0 0; } 30% { translate: -35% 25%; } 65% { translate: 35% 25%; } }
+
+/* claude state → glow colour */
+#island[data-claude="working"]   { --c: var(--orange); }
+#island[data-claude="attention"] { --c: var(--amber); }
+#island[data-claude="done"]      { --c: var(--blue); }
+#island[data-claude="seen"]      { --c: var(--green); }
+
+/* ---------------- Collapsed notch ---------------- */
+
+/* The eyes are sized from the notch's thickness (--eh), so they stay centred and in proportion at any
+   size from Ajustes → Tamanho: the gap between them and how far they look (drag.js) scale with it. */
+.notch {
+  --eh: clamp(10px, calc(var(--nh, 34px) * 0.44), 22px);
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--eh) * 1.15);
+  cursor: pointer;
+  transition: opacity 0.25s ease;
+}
+#island.expanded .notch { opacity: 0; pointer-events: none; }
+
+/* "Cápsula com brilho": a tall rounded eye with a small reflection dot ("Brilho dos olhos", --glint) */
+/* the eye's box: the same for every eye style (Ajustes → Aparência → estilo dos olhos, eyes/); a style may set
+   its own width (--ew) and draws inside it. The look below ("Cápsula") is the default style only. */
+.eye {
+  position: relative;
+  flex: none;
+  width: calc(var(--eh) * 0.55);
+  height: var(--eh);
+  transform-origin: center;
+  transition: translate 0.15s ease-out; /* translate: follows the mouse (styles with look 'custom' don't use it) */
+}
+body.eyes-custom .eye { width: var(--ew, calc(var(--eh) * 0.55)); height: var(--eh); }
+body:not(.eyes-custom) .eye {
+  border-radius: 999px;
+  background: var(--eye);
+  box-shadow: 0 0 10px 1px color-mix(in srgb, var(--eye) 85%, transparent);
+  animation: blink 5.5s infinite;
+  transition: background 0.6s, box-shadow 0.6s, translate 0.15s ease-out;
+}
+body:not(.eyes-custom) .eye::after {
+  content: "";
+  position: absolute;
+  top: 18%;
+  left: 22%;
+  width: 34%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--glint, #fff);
+  opacity: 0.95;
+  transition: opacity 0.3s;
+}
+body:not(.eyes-custom) #island:not([data-claude="idle"]) .notch .eye {
+  background: var(--c);
+  box-shadow: 0 0 12px 2px var(--c);
+}
+body:not(.eyes-custom) #island[data-claude="working"] .notch .eye { animation: blink 5.5s infinite, look 2.4s ease-in-out infinite; }
+body:not(.eyes-custom) #island[data-claude="attention"] .notch .eye { animation: pulse 1s ease-in-out infinite; }
+/* happy eyes: little arcs when a job is done */
+body:not(.eyes-custom) #island[data-claude="done"] .notch .eye,
+body:not(.eyes-custom) #island[data-claude="seen"] .notch .eye {
+  width: calc(var(--eh) * 0.7);
+  height: calc(var(--eh) * 0.5);
+  background: transparent;
+  border-radius: 999px 999px 0 0;
+  border: calc(var(--eh) * 0.18) solid var(--c);
+  border-bottom: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 0 4px var(--c));
+  animation: none;
+}
+body:not(.eyes-custom) #island[data-claude="done"] .notch .eye::after,
+body:not(.eyes-custom) #island[data-claude="seen"] .notch .eye::after { opacity: 0; }
+
+/* WhatsApp message waiting (and Claude not asking for you): WhatsApp-green eyes, the right one winks.
+   Ctrl+Alt+T then opens that chat with the suggested reply. */
+body:not(.eyes-custom) #island.wa-msgs:not([data-claude="attention"]) .notch .eye {
+  width: calc(var(--eh) * 0.55);
+  height: var(--eh);
+  border: 0;
+  border-radius: 999px;
+  background: #25d366;
+  box-shadow: 0 0 12px 2px rgba(37, 211, 102, 0.75);
+  filter: none;
+  animation: none;
+}
+body:not(.eyes-custom) #island.wa-msgs:not([data-claude="attention"]) .notch .eye:nth-of-type(2) { animation: wink 2.8s ease-in-out infinite; }
+body:not(.eyes-custom) #island.wa-msgs:not([data-claude="attention"]) .notch .eye::after { opacity: 0.95; }
+@keyframes wink {
+  0%, 62%, 82%, 100% { transform: scaleY(1); }
+  70%, 74% { transform: scaleY(0.12); }
+}
+
+@keyframes blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+@keyframes look {
+  0%, 100% { translate: -2px 0; }
+  50% { translate: 2px 0; }
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* ---------------- "Mostrar música ao trocar": the notch grows for a moment with the song ----------------
+   The notch keeps its size and place (on the screen edge); the song shows on the side away from the edge.
+   Not on a side edge (the notch stands upright there). */
+.peek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+#island.peeking { width: max(var(--nw, 168px), 300px); height: calc(var(--nh, 34px) + 46px); border-radius: 0 0 22px 22px; }
+#island.peeking .notch { inset: 0 0 auto 0; height: var(--nh, 34px); }
+#island.peeking .peek { opacity: 1; transition: opacity 0.3s ease 0.18s; }
+#island.expanded .peek { display: none; }
+body[data-edge="bottom"] #island.peeking { border-radius: 22px 22px 0 0; }
+body[data-edge="bottom"] #island.peeking .notch { inset: auto 0 0 0; }
+body[data-edge="bottom"] .peek { top: 0; bottom: auto; padding: 8px 14px 0; }
+.peek-art {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: #3d63dd center / cover no-repeat;
+  color: #000;
+}
+.peek-art svg { width: 16px; height: 16px; fill: currentColor; stroke: currentColor; }
+.peek-art.has-art svg { display: none; }
+.peek-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.peek-text b { font-size: 12px; font-weight: 700; color: var(--ink); }
+.peek-text small { font-size: 10.5px; color: var(--ink-2); }
+.peek-state { flex: none; pointer-events: none; }
+/* Ctrl+Alt+, / . : a volume row under the song (the notch grows 24px more) */
+.peek { flex-wrap: wrap; align-content: center; row-gap: 8px; }
+.peek-vol { display: none; flex: 0 0 100%; align-items: center; gap: 8px; height: 16px; color: var(--ink-2); }
+.peek-vol svg { flex: none; width: 15px; height: 15px; fill: currentColor; stroke: currentColor; }
+.peek-vol i { flex: 1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+.peek-vol b { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--m); transition: width 0.15s ease-out; }
+.peek-vol em { flex: none; width: 32px; text-align: right; font: 600 10.5px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
+#island.peek-volume .peek-vol { display: flex; }
+#island.peek-volume .peek { height: 70px; }
+#island.peeking.peek-volume { height: calc(var(--nh, 34px) + 70px); }
+
+/* ---------------- Ctrl+Alt+M: microphone muted ----------------
+   A microphone with a red cut, halfway between the right eye (its edge: 50% + 1.125 eh) and the music bars
+   (their left edge: 100% - 2.07 eh, css/tabs.css): 75% - 0.47 eh. The notch grows a little for it. Also in the
+   open panel's top bar (.bar-mic). Not on a side edge (the notch stands upright there). */
+#island.mic-muted { --mic-w: 18px; }
+.mic-off svg { display: block; fill: none; stroke-linecap: round; }
+.mic-off rect { fill: var(--ink); stroke: none; }
+.mic-off .arc { stroke: var(--ink); stroke-width: 2.2; }
+/* the cut: red, with a line in the panel colour around it so it reads over the microphone */
+.mic-off .cut { stroke: #ff3b30; stroke-width: 2.6; paint-order: stroke; filter: drop-shadow(0 0 0.6px var(--panel)) drop-shadow(0 0 0.6px var(--panel)); }
+.notch-mic {
+  position: absolute;
+  left: calc(75% - var(--eh) * 0.47);
+  top: 50%;
+  width: clamp(14px, calc(var(--eh) * 1.1), 20px);
+  aspect-ratio: 1;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.5);
+  transition: opacity 0.25s, transform 0.3s var(--ease);
+  pointer-events: none;
+}
+.notch-mic svg { width: 100%; height: 100%; }
+#island.mic-muted .notch-mic { opacity: 1; transform: translate(-50%, -50%); }
+/* in the top bar: centred in the free space between the date and the music controls, which stay centred
+   (.bar-mid is a 1fr | controls | bars | 1fr grid) */
+.bar-right > .bar-mid { display: grid; grid-template-columns: 1fr auto auto 1fr; } /* over .bar-mid's flex, further down */
+.bar-mid > .bar-mic { grid-column: 1; justify-self: center; }
+.bar-mid > .bar-media { grid-column: 2; }
+.bar-mid > .eq { grid-column: 3; }
+.bar-mic { display: none; width: 18px; height: 18px; }
+.bar-mic svg { width: 100%; height: 100%; }
+#island.mic-muted .bar-mic { display: inline-block; }
+
+/* ---------------- Bluetooth devices under the notch (devices.js) ----------------
+   One row per device (--bt-rows): a device just connected, all of them (Ctrl+Alt+B), or a low battery. */
+.bt-peek {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 14px 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+#island.bt-peeking {
+  width: max(calc(var(--nw, 168px) + var(--mic-w, 0px)), 300px);
+  height: calc(var(--nh, 34px) + var(--bt-rows, 1) * 36px + 10px);
+  border-radius: 0 0 22px 22px;
+}
+#island.bt-peeking .notch { inset: 0 0 auto 0; height: var(--nh, 34px); }
+#island.bt-peeking .bt-peek { opacity: 1; transition: opacity 0.3s ease 0.18s; }
+#island.expanded .bt-peek { display: none; }
+body[data-edge="bottom"] #island.bt-peeking { border-radius: 22px 22px 0 0; }
+body[data-edge="bottom"] #island.bt-peeking .notch { inset: auto 0 0 0; }
+body[data-edge="bottom"] .bt-peek { top: 0; bottom: auto; padding: 10px 14px 0; }
+.bt-row { display: flex; align-items: center; gap: 10px; height: 30px; }
+
+/* Coletor de Cor (picker.js): the live colour while picking, then the colours taken, two per row */
+#island.picking.bt-peeking { width: max(calc(var(--nw, 168px) + var(--mic-w, 0px)), 360px); }
+body:not(.eyes-custom) #island:is(.picking, .eye-hold) .notch .eye {
+  background: var(--eye) !important;
+  box-shadow: 0 0 12px 2px var(--eye), inset 0 0 0 1px rgba(255, 255, 255, 0.35) !important;
+  border: 0 !important;
+  width: calc(var(--eh) * 0.55) !important;
+  height: var(--eh) !important;
+  border-radius: 999px !important;
+  filter: none !important;
+  animation: none !important;
+}
+.pick-swatch { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+.pick-hint { flex: none; font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+/* after a copy: the eyes keep the colour 2.5 s, then blink once (picker.js holdEyes) */
+body:not(.eyes-custom) #island.eye-hold.eye-blink .notch .eye { animation: eye-blink-once 0.4s ease !important; }
+@keyframes eye-blink-once { 0%, 100% { transform: scaleY(1); } 45%, 55% { transform: scaleY(0.08); } }
+/* the colour list (Ctrl+Alt+V): one under the other, newest first, compact rows so 8 fit under the notch */
+#island.pick-list.bt-peeking { width: max(calc(var(--nw, 168px) + var(--mic-w, 0px)), 300px); height: calc(var(--nh, 34px) + var(--bt-rows, 1) * 30px + 12px); }
+#island.pick-list .bt-peek { gap: 4px; }
+#island.pick-list .bt-row { height: 26px; }
+#island.pick-list .pick-swatch { width: 24px; height: 24px; border-radius: 7px; }
+#island.pick-list .bt-text small { font-variant-numeric: tabular-nums; }
+/* Coletor de texto (ocr.js): the hint while selecting, the texts taken (Ctrl+Alt+Y) */
+#island.ocr-on.bt-peeking { width: max(calc(var(--nw, 168px) + var(--mic-w, 0px)), 400px); }
+#island.ocr-list.pick-list.bt-peeking { width: max(calc(var(--nw, 168px) + var(--mic-w, 0px)), 360px); }
+#island.ocr-list .bt-row { gap: 8px; }
+.ocr-icon { background: rgba(255, 214, 10, 0.16); color: #ffd60a; }
+.ocr-icon.shot-icon { background: rgba(100, 210, 255, 0.16); color: #64d2ff; } /* Captura de Tela (ocr.js) */
+#island.pick-list .ocr-icon { width: 24px; height: 24px; border-radius: 7px; }
+#island.pick-list .ocr-icon svg { width: 14px; height: 14px; }
+.pick-copy svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pick-copy.done { width: auto; padding: 0 9px; gap: 4px; display: flex; border-radius: 99px; color: #34c759; background: rgba(52, 199, 89, 0.2); font: 600 10.5px/1 var(--font); }
+/* the list can be clicked (the Buds' settings button); hovering it does not open Hawk (core.js) */
+#island.bt-peeking .bt-peek { pointer-events: auto; }
+.bt-set {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+  font: 600 10.5px/1 var(--font);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.bt-set:hover { background: rgba(255, 255, 255, 0.18); }
+.bt-set svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.bt-none { justify-content: center; font-size: 11.5px; color: var(--ink-2); }
+.bt-icon {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+.bt-icon svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.bt-text b { font-size: 12px; font-weight: 700; color: var(--ink); }
+.bt-text small { font-size: 10.5px; color: var(--ink-2); }
+.bt-bat { flex: none; display: flex; align-items: center; gap: 6px; font: 600 11px/1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
+/* a little battery: the fill shows the charge (green, red at 20% or less) */
+.bt-bat i { position: relative; width: 22px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.55); padding: 2px; }
+.bt-bat i::after { content: ""; position: absolute; right: -3px; top: 3.5px; width: 2px; height: 4px; border-radius: 0 1px 1px 0; background: rgba(255, 255, 255, 0.55); }
+.bt-bat b { display: block; height: 100%; border-radius: 1.5px; background: #34c759; }
+.bt-row.low .bt-bat b { background: #ff3b30; }
+.bt-row.low .bt-bat, .bt-row.low .bt-text small { color: #ff5f57; }
+.bt-row.low .bt-icon { background: rgba(255, 59, 48, 0.2); color: #ff5f57; }
+.bt-icon.kvm-icon { background: rgba(10, 132, 255, 0.18); color: #4da3ff; } /* Compartilhamento de Mouse: the mouse is on the other PC (kvm-away.js) */
+/* low battery: red eyes, pulsing, over any other state (hence the repeated class) */
+body:not(.eyes-custom) #island.bt-alert.bt-alert.bt-alert.bt-alert .notch .eye {
+  width: calc(var(--eh) * 0.55);
+  height: var(--eh);
+  border: 0;
+  border-radius: 999px;
+  background: #ff3b30;
+  box-shadow: 0 0 12px 2px rgba(255, 59, 48, 0.75);
+  filter: none;
+  animation: pulse 1s ease-in-out infinite;
+}
+body:not(.eyes-custom) #island.bt-alert.bt-alert.bt-alert.bt-alert .notch .eye::after { opacity: 0.95; }
+#island.bt-alert.bt-alert.bt-alert { --glow: #ff3b30; } /* over the music's and the Temporizador's glow */
+
+/* ---------------- Temporizador (Ctrl+Alt+P, countdown.js) ----------------
+   Running: the notch grows --timer-w to the right only (the same amount of left margin keeps its left edge where
+   it was, since the island is centred) and the countdown shows in that part, in blue. The eyes, logos and music
+   bars keep to the original part (.notch ends where the countdown starts). Not on a side edge. */
+#island.timer-on { --timer-w: 58px; }
+#island.timer-on.timer-long { --timer-w: 74px; }
+#island.expanded { --timer-w: 0px; }
+#island.timer-on.collapsed:not(.dragging) { margin-left: var(--timer-w); }
+#island.timer-on .notch { right: var(--timer-w); }
+.notch-timer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--timer-w, 0px);
+  height: var(--nh, 34px);
+  display: grid;
+  place-items: center;
+  padding-right: 6px;
+  font: 700 13px/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: #4b9bff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+#island.timer-on.collapsed .notch-timer { opacity: 1; transition-delay: 0.2s; }
+body[data-edge="bottom"] .notch-timer { top: auto; bottom: 0; }
+
+/* finished: yellow eyes and "Temporizador finalizado!" under the notch until Hawk is opened. The song / Bluetooth
+   messages still take the space while they show. */
+.timer-msg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  padding-bottom: 6px;
+  font: 700 12px/1 var(--font);
+  color: #ffc53d;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+#island.timer-done.collapsed:not(.peeking):not(.bt-peeking) {
+  width: max(calc(var(--nw, 168px) + var(--mic-w, 0px) + var(--timer-w, 0px)), 220px);
+  height: calc(var(--nh, 34px) + 30px);
+  border-radius: 0 0 22px 22px;
+}
+#island.timer-done.collapsed:not(.peeking):not(.bt-peeking) .notch { inset: 0 0 auto 0; height: var(--nh, 34px); }
+#island.timer-done.collapsed:not(.peeking):not(.bt-peeking) .timer-msg { opacity: 1; transition-delay: 0.18s; }
+body[data-edge="bottom"] #island.timer-done.collapsed { border-radius: 22px 22px 0 0; }
+body[data-edge="bottom"] #island.timer-done.collapsed .notch { inset: auto 0 0 0; }
+body[data-edge="bottom"] .timer-msg { top: 0; bottom: auto; padding: 6px 0 0; }
+/* yellow eyes, pulsing, over the other states (a low Bluetooth battery's red still wins: one class more there) */
+body:not(.eyes-custom) #island.timer-done.timer-done.timer-done .notch .eye {
+  width: calc(var(--eh) * 0.55);
+  height: var(--eh);
+  border: 0;
+  border-radius: 999px;
+  background: #ffc53d;
+  box-shadow: 0 0 12px 2px rgba(255, 197, 61, 0.75);
+  filter: none;
+  animation: pulse 1s ease-in-out infinite;
+}
+body:not(.eyes-custom) #island.timer-done.timer-done.timer-done .notch .eye::after { opacity: 0.95; }
+#island.timer-done.timer-done { --glow: #ffc53d; }
+
+/* ---------------- Expanded panel ---------------- */
+
+.panel {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 10px;
+  opacity: 0;
+  transform: scale(0.96) translateY(-8px);
+  transition: opacity 0.25s ease, transform 0.55s var(--ease);
+  pointer-events: none;
+  isolation: isolate; /* keeps the ::after tint (z-index -1) above the island's black */
+}
+#island.expanded .panel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 0.12s;
+}
+/* closed: nothing of the (invisible) panel takes the mouse. The current screen turns pointer events back on
+   for itself (below), which made the invisible Início catch the clicks meant for the Bluetooth list under
+   the notch (its "Ajustes" button for the Galaxy Buds did nothing). */
+#island:not(.expanded) .panel * { pointer-events: none !important; }
+
+/* the detail screen's state colour (steps bar, tab, finished card) */
+#island[data-detail="working"]   { --d: var(--orange); }
+#island[data-detail="attention"] { --d: var(--amber); }
+#island[data-detail="done"]      { --d: var(--blue); }
+#island[data-detail="seen"]      { --d: var(--green); }
+/* each app's own soft colour behind its screen, so Claude (orange) and Antigravity (blue) tell apart at a glance */
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+#island[data-view="claude"] .panel::after {
+  opacity: 1;
+  background: linear-gradient(160deg, rgba(232, 116, 59, 0.3) 0%, rgba(232, 116, 59, 0.1) 50%, rgba(232, 116, 59, 0.03) 100%);
+}
+#island[data-view="codex"] .panel::after {
+  opacity: 1;
+  background: linear-gradient(160deg, rgba(16, 163, 127, 0.3) 0%, rgba(16, 163, 127, 0.1) 50%, rgba(16, 163, 127, 0.03) 100%);
+}
+#island[data-view="antigravity"] .panel::after {
+  opacity: 1;
+  background: linear-gradient(160deg, rgba(75, 133, 248, 0.32) 0%, rgba(75, 133, 248, 0.11) 50%, rgba(75, 133, 248, 0.03) 100%);
+}
+/* Música: the album's colour (--m, the same as the bars on the notch) */
+#island[data-view="music"] .panel::after {
+  opacity: 1;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--m) 32%, transparent) 0%,
+    color-mix(in srgb, var(--m) 11%, transparent) 50%, color-mix(in srgb, var(--m) 3%, transparent) 100%);
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 24px;
+  font-size: 11px;
+}
+.bar-left { font-weight: 700; font-size: 12px; }
+.bar-left em { font-style: normal; color: var(--orange); }
+/* clock on top, the date smaller under it, both centred */
+.bar-center { color: var(--ink-2); display: flex; flex-direction: column; align-items: center; gap: 0; line-height: 1.1; }
+.bar-center b { color: var(--ink); font-weight: 700; font-size: 12px; }
+#date { font-size: 9.5px; }
+.bar-right { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.bar-mid { flex: 1; display: flex; justify-content: center; align-items: center; }
+
+.icon-btn {
+  width: 26px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--ink-2);
+  transition: background 0.2s, color 0.2s;
+}
+.icon-btn:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+.icon-btn svg { width: 15px; height: 15px; stroke: none; }
+/* Ajustes: outlined gear, turns a little while the settings are open */
+.icon-btn svg.gear { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; transition: rotate 0.5s var(--ease); }
+#island:is([data-view="settings"], [data-view="size"], [data-view="colors"], [data-view="menucolors"], [data-view="eyes"], [data-view="quicktab-pick"]) #menuBtn svg.gear { rotate: 60deg; }
+/* the keyboard button (Atalhos), next to the gear; lit while its screen is open */
+.icon-btn svg.keys-ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#island[data-view="keys"] #keysBtn { background: rgba(255, 255, 255, 0.1); color: var(--ink); }
+
+main { position: relative; flex: 1; margin: 10px 0 8px; }
+
+.view {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.3s ease, transform 0.4s var(--ease);
+  pointer-events: none;
+}
+#island[data-view="home"] .view[data-view="home"],
+#island[data-view="claude"] .view[data-view="claude"],
+#island[data-view="antigravity"] .view[data-view="claude"],
+#island[data-view="codex"] .view[data-view="claude"],
+#island[data-view="music"] .view[data-view="music"],
+#island[data-view="colors"] .view[data-view="colors"],
+#island[data-view="menucolors"] .view[data-view="menucolors"],
+#island[data-view="eyes"] .view[data-view="eyes"],
+#island[data-view="settings"] .view[data-view="settings"],
+#island[data-view="keys"] .view[data-view="keys"],
+#island[data-view="size"] .view[data-view="size"],
+#island[data-view="timer"] .view[data-view="timer"],
+#island[data-view="water"] .view[data-view="water"],
+#island[data-view="sounds"] .view[data-view="sounds"],
+#island[data-view="convert"] .view[data-view="convert"],
+#island[data-view="devkit"] .view[data-view="devkit"],
+#island[data-view="notes"] .view[data-view="notes"],
+#island[data-view="quicktab-pick"] .view[data-view="quicktab-pick"] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.devkit-view { display: flex; flex-direction: column; gap: 8px; }
+.devkit-card:focus-visible, .devkit-card.is-focused {
+  outline: 2px solid color-mix(in srgb, var(--fc, #4b85f8) 80%, #fff);
+  outline-offset: -2px;
+}

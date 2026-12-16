@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'">
+  <title>Hawk · Nova nota</title>
+  <link rel="stylesheet" href="notes.css">
+  <link rel="stylesheet" href="new.css">
+</head>
+<body>
+  <!-- the centred window: a sheet of paper (in the colour the note will get) -->
+  <main class="sheet" id="sheet">
+    <header class="top">
+      <b>Nova nota</b>
+      <button class="x" id="close" aria-label="Fechar (Esc)"><svg viewBox="0 0 24 24"><path class="ink" d="M6 6.5c4 3.6 8 7.6 12 11.2M17.6 6.2C13.4 9.8 9.8 13.6 6.3 17.8"/></svg></button>
+    </header>
+
+    <!-- 1. a reminder: its text -->
+    <section class="step" data-step="lembrete" hidden>
+      <p class="ask">O que você quer lembrar?</p>
+      <!-- the formatting bar (note-editor.js, the same as when editing a note) -->
+      <div class="fmt-bar" id="fmtBar">
+        <button class="pen-ico" type="button" data-cmd="bold" data-tip="Negrito" aria-label="Negrito">
+          <svg viewBox="0 0 24 24"><path class="ink" d="M7.5 4.8c0 4.8-.1 9.6.1 14.4M7.5 4.8c3.2-.2 6.8.1 6.9 3.4 0 2.1-2.2 3.4-6.8 3.5M7.6 11.7c4-.1 7.6.2 7.8 3.7.1 2.5-2.6 3.9-7.8 3.8"/></svg>
+        </button>
+        <button class="pen-ico" type="button" data-cmd="italic" data-tip="Itálico" aria-label="Itálico">
+          <svg viewBox="0 0 24 24"><path class="ink" d="M10.5 5c2.3-.2 4.7-.1 7 .2M6.5 19c2.3-.2 4.7-.1 7 .2M14 5.2c-1.3 4.6-2.7 9.2-4 13.8"/></svg>
+        </button>
+        <button class="pen-ico" type="button" data-cmd="underline" data-tip="Sublinhado" aria-label="Sublinhado">
+          <svg viewBox="0 0 24 24"><path class="ink" d="M7 5.2c-.2 3.8-.1 7.5.4 9.2.7 2.2 2.4 3.2 4.6 3.2 2.3 0 4-1.1 4.6-3.3.5-1.8.6-5.4.4-9.1M5.5 20.2c4.3-.3 8.7-.3 13 .1"/></svg>
+        </button>
+        <button class="pen-ico" type="button" data-cmd="heading" data-tip="Título" aria-label="Título">
+          <svg viewBox="0 0 24 24"><path class="ink" d="M6.4 5c-.1 4.7-.1 9.3.1 14M17.6 5c-.1 4.7-.1 9.3.1 14M6.5 12c3.7-.2 7.4-.2 11 0"/></svg>
+        </button>
+        <button class="pen-ico" type="button" data-cmd="ordered" data-tip="Lista numerada" aria-label="Lista numerada">
+          <svg viewBox="0 0 24 24"><path class="ink" d="M4.2 6.4 5.6 5v5.2M4.3 15.2c.5-.8 1.4-1.1 2.1-.6.8.5.7 1.6-.2 2.5l-2 1.9h2.8M10.5 7.2c3-.2 6-.2 9 .1M10.5 12.2c3-.2 6-.2 9 .1M10.5 17.2c3-.2 6-.2 9 .1"/></svg>
+        </button>
+        <button class="pen-ico" type="button" data-cmd="unordered" data-tip="Lista com marcadores" aria-label="Lista com marcadores">
+          <svg viewBox="0 0 24 24"><circle class="ink" cx="5.4" cy="7.2" r="1.2"/><circle class="ink" cx="5.4" cy="12.2" r="1.2"/><circle class="ink" cx="5.4" cy="17.2" r="1.2"/><path class="ink" d="M10.5 7.2c3-.2 6-.2 9 .1M10.5 12.2c3-.2 6-.2 9 .1M10.5 17.2c3-.2 6-.2 9 .1"/></svg>
+        </button>
+        <button class="pen-ico" type="button" data-cmd="link" data-tip="Link" aria-label="Link">
+          <svg viewBox="0 0 24 24"><path class="ink" d="M10.2 13.8a3.8 3.8 0 0 1 0-5.4l2.2-2.2a3.8 3.8 0 0 1 5.4 5.4l-1.1 1.1M13.8 10.2a3.8 3.8 0 0 1 0 5.4l-2.2 2.2a3.8 3.8 0 0 1-5.4-5.4l1.1-1.1"/></svg>
+        </button>
+      </div>
+
+      <!-- Link: the address, typed right here -->
+      <div class="link-bar" id="linkBar" hidden>
+        <input class="link-input" id="linkUrl" type="url" placeholder="https://…" autocomplete="off" />
+        <button class="pen-ico" id="linkOk" type="button" aria-label="Aplicar link">
+          <svg viewBox="0 0 24 24"><path class="ink" d="M5.2 12.8c1.9 1.9 3.6 3.9 5.1 6 2.8-4.8 5.9-9.3 9.2-13.5"/></svg>
+        </button>
+        <button class="pen-ico" id="linkCancel" type="button" aria-label="Cancelar link">
+          <svg viewBox="0 0 24 24"><path class="ink" d="M6 6.5c4 3.6 8 7.6 12 11.2M17.6 6.2C13.4 9.8 9.8 13.6 6.3 17.8"/></svg>
+        </button>
+      </div>
+      <div id="text" class="lined edit-rich empty" contenteditable="true" spellcheck="true" data-placeholder="Escreva aqui…"></div>
+    </section>
+
+    <!-- 2. a checklist: its items -->
+    <section class="step" data-step="todo" hidden>
+      <p class="ask">Itens da lista</p>
+      <!-- each item is a field to write in; + (or Enter in an item) makes a new one, with the cursor in it -->
+      <ul class="items" id="items"></ul>
+      <button class="pen-btn add-item" id="addItem" type="button">+ item</button>
+    </section>
+
+    <!-- the 8 notes are already in use -->
+    <section class="step full" data-step="full" hidden>
+      <svg viewBox="0 0 48 48"><path class="ink" d="M24 7c-1 9-1 18-.4 25M24 38.5v.6"/><path class="ink" d="M6 41c6-11 12-23 18-33 6.4 10.6 12.5 21.5 18 33-12 .8-24 .8-36 0z"/></svg>
+      <p class="ask">Você já tem 8 notas</p>
+      <p class="hint">É o máximo de notas ao mesmo tempo. Exclua uma (na borda da tela ou guardada no Hawk) antes de criar outra.</p>
+    </section>
+
+    <footer class="bottom">
+      <span class="save-hint" id="saveHint" hidden>Ctrl+Enter para salvar</span>
+      <span class="msg" id="msg"></span>
+      <button class="pen-btn solid" id="save" hidden disabled>Salvar</button>
+      <button class="pen-btn solid" id="ok" hidden>OK</button>
+    </footer>
+  </main>
+
+  <script src="../shared/tauri-bridge.js" data-api="notes"></script>
+  <script src="note-format.js"></script>
+  <script src="note-editor.js"></script>
+  <script src="new.js"></script>
+</body>
+</html>

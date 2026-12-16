@@ -1,0 +1,136 @@
+[package]
+name = "hawk"
+version = "2.1.17"
+edition = "2021"
+description = "Hawk: notch for Windows (Claude Code, Antigravity, music, WhatsApp)"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[target.'cfg(target_os = "linux")'.build-dependencies]
+cc = "1"
+pkg-config = "0.3"
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-updater = "2"
+serde = { version = "1", features = ["derive"] }
+# preserve_order: Claude Code's settings.json keeps its key order when Hawk adds or removes its hooks
+serde_json = { version = "1", features = ["preserve_order"] }
+tiny_http = "0.12"
+tungstenite = { version = "0.24", default-features = false, features = ["handshake"] }
+getrandom = "0.2"
+# Gerenciar Arquivos Celular (src/phone): the local HTTP server of the window (thumbnails, media, the APK),
+# dragging phone files out to Explorer
+axum = { version = "0.7.9", features = ["ws"] }
+tokio = { version = "1", features = ["fs", "io-util", "net", "sync", "time", "macros", "rt-multi-thread"] }
+tokio-util = { version = "0.7.20", features = ["io"] }
+futures-util = "0.3"
+bytes = "1"
+rand = "0.8"
+drag = "2.1.1"
+# the bulk download as one .zip (streamed); hmac/sha2 also sign the Compartilhamento de Mouse link
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+hmac = "0.12"
+sha2 = "0.10"
+# the PC calls the phone (it is the server, the user types its IP): WebSocket client and the /xfer streams, no TLS
+tokio-tungstenite = "0.24"
+reqwest = { version = "0.12", default-features = false, features = ["stream", "json", "rustls-tls"] }
+# Compartilhamento de Mouse (src/kvm): pairing (X25519 + a 6-digit code) and the encrypted link between the PCs
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+chacha20poly1305 = "0.10"
+hkdf = "0.12"
+# Ver tela do PC pareado (src/kvm/screen.rs): each captured frame as JPEG
+jpeg-encoder = "0.6"
+# Compartilhamento de Mouse (src/kvm/link.rs): TCP keepalive on the encrypted session
+socket2 = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+# the virtual files (IDataObject / IStream) of the shared clipboard and the cross-PC drag: #[implement] needs it
+windows-core = "=0.58.0"
+
+[target.'cfg(windows)'.dependencies.windows]
+version = "=0.58.0"
+features = [
+  "Foundation",
+  "Foundation_Collections",
+  "Devices_Bluetooth",
+  "Devices_Enumeration",
+  "Win32_Devices_DeviceAndDriverInstallation",
+  "Win32_Devices_Properties",
+  "Win32_Devices_HumanInterfaceDevice",
+  "Win32_Storage_FileSystem",
+  "Win32_System_IO",
+  "Win32_Security",
+  "Win32_Security_Cryptography",
+  "Win32_System_Registry",
+  "Win32_UI_Accessibility",
+  "Win32_UI_HiDpi",
+  "implement",
+  "Win32_System_Ole",
+  "Win32_System_SystemServices",
+  "Media_Ocr",
+  "Graphics_Imaging",
+  "Globalization",
+  "Win32_System_LibraryLoader",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Shell_Common",
+  "Win32_System_DataExchange",
+  "Win32_System_Memory",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_Networking_WinSock",
+  "Win32_NetworkManagement_IpHelper",
+  "Win32_NetworkManagement_Ndis",
+  "Win32_NetworkManagement_WindowsFirewall",
+  "Win32_NetworkManagement_WiFi",
+  "Media_Control",
+  "Storage_Streams",
+  "ApplicationModel",
+  "UI_Notifications",
+  "UI_Notifications_Management",
+  "Win32_Foundation",
+  "Win32_Media_Audio",
+  "Win32_System_Com",
+  "Win32_System_Diagnostics_ToolHelp",
+  "Win32_System_SystemInformation",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Threading",
+  "Win32_System_WinRT",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Graphics_Dwm",
+  "Win32_Graphics_Gdi",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Graphics_Direct3D",
+  "Win32_Graphics_Direct3D11",
+  "Win32_Media_MediaFoundation",
+  "Win32_UI_Shell",
+]
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"
+gdk = "0.18"
+cairo-rs = "0.18"
+glib = "0.18"
+libc = "0.2"
+zbus = "4"
+ashpd = { version = "0.9", default-features = false, features = ["tokio"] }
+x11rb = { version = "0.13", features = ["randr", "shape", "shm", "xfixes", "xinput", "xtest", "allow-unsafe-code"] }
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust"] }
+dirs = "5"
+libpulse-binding = "2"
+hidapi = { version = "2", default-features = false, features = ["linux-static-hidraw"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "gif", "tiff", "webp"] }
+rfd = { version = "0.15", default-features = false, features = ["gtk3"] }
+if-addrs = "0.13"
+reis = { version = "0.7", features = ["tokio"] }
+evdev = "0.13"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

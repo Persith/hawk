@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'">
+  <title>Hawk · Coletor de Cor</title>
+  <!-- the Coletor de Cor magnifier (src-tauri/src/picker.rs): the pixels around the mouse, big, with the one in the
+       middle outlined; it follows the cursor, never takes the mouse and is left out of screen captures -->
+  <style>
+    html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; user-select: none; }
+    .lens {
+      position: absolute; inset: 4px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      padding: 8px 8px 7px;
+      border-radius: 18px;
+      background: rgba(10, 10, 12, 0.92);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #f5f5f7;
+    }
+    canvas { width: 152px; height: 152px; border-radius: 10px; image-rendering: pixelated; }
+    .info { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .chip { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35); }
+    small { font-weight: 600; color: rgba(245, 245, 247, 0.55); }
+  </style>
+</head>
+<body>
+  <div class="lens">
+    <canvas id="c" width="152" height="152"></canvas>
+    <div class="info"><span class="chip" id="chip"></span><span id="hex">#000000</span><small id="zoom"></small></div>
+  </div>
+  <script src="picker.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+/* Hawk · tema "Lente de Câmera" (hal). Desenho em SVG (viewBox -50..50): "px" num transform do SVG
+   vale 1 unidade do viewBox, então tudo acompanha o tamanho do notch. */
+
+body[data-eyes="hal"] .eye {
+  --ew: min(var(--eh), calc(var(--nw, 168px) * 0.2 - var(--eh) * 0.575));
+  --hal-d: min(var(--ew), var(--eh));
+  --c: var(--user-eye, #c8170d); /* idle: a deep, calm red (or user color) */
+  --hal-a: 33;             /* the shutter's opening (viewBox units from the centre) */
+  --hal-tw: 0deg;          /* the blades' twist */
+}
+body[data-eyes="hal"] .eye[data-r="working"]   { --c: #ff8a3d; }
+body[data-eyes="hal"] .eye[data-r="attention"] { --c: #ffb020; }
+body[data-eyes="hal"] .eye[data-r="done"]      { --c: #4b9bff; --hal-a: 30; --hal-tw: 8deg; }
+body[data-eyes="hal"] .eye[data-r="seen"]      { --c: #34c759; --hal-a: 30; --hal-tw: 8deg; }
+body[data-eyes="hal"] .eye[data-r="whatsapp"]  { --c: #25d366; }
+body[data-eyes="hal"] .eye[data-r="timer"]     { --c: #ffc53d; }
+body[data-eyes="hal"] .eye[data-r="battery"]   { --c: #ff3b30; }
+body[data-eyes="hal"] .eye[data-r="picking"]   { --c: var(--pick); }
+body[data-eyes="hal"] .eye[data-r="scared"]    { --c: #ffd9cf; --hal-a: 44; --hal-tw: -10deg; }
+/* microphone muted: the diaphragm closes to a pinhole. With something urgent on, it leaves the colour readable */
+body[data-eyes="hal"] .eye.muted { --hal-a: 8.5; --hal-tw: 26deg; }
+body[data-eyes="hal"] .eye.muted:is([data-r="attention"], [data-r="whatsapp"], [data-r="timer"], [data-r="battery"]) { --hal-a: 15; }
+body[data-eyes="hal"] .eye.muted:is([data-r="done"], [data-r="seen"]) { --hal-a: 22; }
+body[data-eyes="hal"] .eye.muted[data-r="picking"] { --hal-a: 30; --hal-tw: 0deg; }
+body[data-eyes="hal"] .eye.muted[data-r="scared"] { --hal-a: 44; --hal-tw: -10deg; }
+
+body[data-eyes="hal"] .hal-eye {
+  position: absolute; width: var(--hal-d); height: var(--hal-d);
+  left: calc(50% - var(--hal-d) / 2); top: calc(50% - var(--hal-d) / 2);
+}
+body[data-eyes="hal"] .hal-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+body[data-eyes="hal"] .eye.glow .hal-svg { filter: drop-shadow(0 0 calc(var(--eh) * 0.11) color-mix(in srgb, var(--c) 55%, transparent)); }
+
+/* the body of the lens: metal ring, black mount, dark glass lit a little by the core */
+body[data-eyes="hal"] .hal-bz0 { stop-color: #8a8f98; }
+body[data-eyes="hal"] .hal-bz1 { stop-color: #33363c; }
+body[data-eyes="hal"] .hal-bz2 { stop-color: #0c0d0f; }
+body[data-eyes="hal"] .eye.light .hal-bz0 { stop-color: #ffffff; }
+body[data-eyes="hal"] .eye.light .hal-bz1 { stop-color: #b9bec6; }
+body[data-eyes="hal"] .eye.light .hal-bz2 { stop-color: #6f757e; }
+body[data-eyes="hal"] .hal-mount { fill: #050506; }
+body[data-eyes="hal"] .hal-gl0 { stop-color: color-mix(in srgb, var(--c) 22%, #0a0606); transition: stop-color 0.4s; }
+body[data-eyes="hal"] .hal-gl1 { stop-color: #030303; }
+body[data-eyes="hal"] .hal-rim { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 1.2; }
+
+/* the core: a glow in the state colour with a white-hot centre */
+body[data-eyes="hal"] .hal-co0 { stop-color: color-mix(in srgb, var(--c) 45%, #fff); transition: stop-color 0.4s; }
+body[data-eyes="hal"] .hal-co1 { stop-color: var(--c); transition: stop-color 0.4s; }
+body[data-eyes="hal"] .hal-co2 { stop-color: var(--c); stop-opacity: 0.45; transition: stop-color 0.4s; }
+body[data-eyes="hal"] .hal-co3 { stop-color: var(--c); stop-opacity: 0; }
+body[data-eyes="hal"] .hal-hot { fill: color-mix(in srgb, var(--c) 30%, var(--user-glint, #fff)); transition: fill 0.4s, opacity 0.3s; }
+body[data-eyes="hal"] .hal-core {
+  translate: calc(var(--look-x, 0) * 7px) calc(var(--look-y, 0) * 7px);
+  transition: translate 0.25s ease-out, scale 0.35s ease-out;
+  animation: hal-breathe 4.2s ease-in-out infinite;
+}
+body[data-eyes="hal"] .hal-glow { scale: calc(1 + var(--hal-lvl, 0) * 0.22); transition: scale 0.08s linear; }
+body[data-eyes="hal"] .eye.beat .hal-glow { animation: hal-beat 0.5s ease-out infinite; }
+
+/* the convex glass: a curved shine that slides against the mouse (depth) */
+body[data-eyes="hal"] .hal-reflex { translate: calc(var(--look-x, 0) * -5px) calc(var(--look-y, 0) * -5px); transition: translate 0.25s ease-out; }
+body[data-eyes="hal"] .hal-reflex path { fill: none; stroke: color-mix(in srgb, var(--user-glint, #ffffff) 38%, transparent); stroke-width: 4.5; stroke-linecap: round; }
+body[data-eyes="hal"] .hal-reflex circle { fill: color-mix(in srgb, var(--user-glint, #ffffff) 85%, transparent); }
+
+/* the shutter: 6 blades, each pushed out to --hal-a and twisted by --hal-tw (300 ms, ease-out) */
+body[data-eyes="hal"] .hal-blade {
+  fill: #191b1f; stroke: rgba(255, 255, 255, 0.16); stroke-width: 1;
+  translate: 0 calc(var(--hal-a) * -1px); rotate: var(--hal-tw);
+  transition: translate 0.3s ease-out, rotate 0.3s ease-out;
+  animation: hal-blink 6.2s ease-in-out infinite;
+}
+body[data-eyes="hal"] .hal-blades g:nth-child(even) .hal-blade { fill: #212429; }
+body[data-eyes="hal"] .eye.muted .hal-blade { animation: none; }
+/* the "smile" (done / seen): a lower blade rises under the core, leaving a glowing arc ( ^ ) */
+body[data-eyes="hal"] .hal-smile { fill: #17191d; stroke: rgba(255, 255, 255, 0.14); stroke-width: 1; translate: 0 34px; transition: translate 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+body[data-eyes="hal"] .eye:is([data-r="done"], [data-r="seen"]) .hal-smile { translate: 0 0; }
+body[data-eyes="hal"] .eye:is([data-r="done"], [data-r="seen"]) .hal-core { translate: 0 -9px; scale: 1.2; animation: none; }
+body[data-eyes="hal"] .eye:is([data-r="done"], [data-r="seen"]) .hal-blade { animation: none; }
+
+/* ---------- reactions */
+body[data-eyes="hal"] .eye[data-r="idle"] .hal-core { animation-duration: 5s; }
+body[data-eyes="hal"] .eye[data-r="working"] .hal-core { animation: hal-scan 2.4s ease-in-out infinite; }
+body[data-eyes="hal"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"]) .hal-core { animation: hal-pulse 1s ease-in-out infinite; }
+body[data-eyes="hal"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"]) .hal-blade { animation: none; }
+/* WhatsApp: green, the right lens winks with its shutter */
+body[data-eyes="hal"] .eye[data-r="whatsapp"] .hal-blade { animation: none; }
+body[data-eyes="hal"] .eye[data-r="whatsapp"][data-side="right"]:not(.muted) .hal-blade { animation: hal-wink 2.8s ease-in-out infinite; }
+/* Coletor de Cor: the core becomes a plain disc of exactly that colour */
+body[data-eyes="hal"] .eye[data-r="picking"] .hal-core { animation: none; translate: 0 0; }
+body[data-eyes="hal"] .eye[data-r="picking"] .hal-co0,
+body[data-eyes="hal"] .eye[data-r="picking"] .hal-co1 { stop-color: var(--pick); }
+body[data-eyes="hal"] .eye[data-r="picking"] .hal-co2 { stop-color: var(--pick); }
+body[data-eyes="hal"] .eye[data-r="picking"] .hal-hot { opacity: 0; }
+body[data-eyes="hal"] .eye[data-r="picking"] .hal-glow { scale: 0.95; }
+body[data-eyes="hal"] .eye[data-r="picking"] .hal-blade { animation: none; }
+/* dragged: fear. The diaphragm opens all the way and shakes; the core shrinks to a pale dot that looks around */
+body[data-eyes="hal"] .eye[data-r="scared"] .hal-eye { animation: hal-shake 0.12s linear infinite alternate; }
+body[data-eyes="hal"] .eye[data-r="scared"] .hal-core { scale: 0.42; animation: hal-dart 0.9s ease-in-out infinite; }
+body[data-eyes="hal"] .eye[data-r="scared"] .hal-blade { animation: none; }
+
+/* hidden: everything stops, transitions too */
+body[data-eyes="hal"] .eye.hold *,
+body[data-eyes="hal"] .eye.hold *::before,
+body[data-eyes="hal"] .eye.hold *::after { animation-play-state: paused !important; transition: none !important; }
+body[data-eyes="hal"] .eye.hold { transition: none !important; }
+
+@keyframes hal-breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+@keyframes hal-beat { 0% { scale: 1.2; } 60%, 100% { scale: 1; } }
+@keyframes hal-pulse { 0%, 100% { opacity: 1; scale: 1; } 50% { opacity: 0.35; scale: 0.85; } }
+@keyframes hal-scan { 0%, 100% { translate: -8px 0; } 50% { translate: 8px 0; } }
+@keyframes hal-dart { 0%, 100% { translate: 0 0; } 30% { translate: -17px 4px; } 65% { translate: 17px 4px; } }
+@keyframes hal-shake { from { translate: -2.5% 1.5%; } to { translate: 2.5% -1.5%; } }
+@keyframes hal-blink {
+  0%, 93%, 100% { translate: 0 calc(var(--hal-a) * -1px); rotate: var(--hal-tw); }
+  96% { translate: 0 0; rotate: 28deg; }
+}
+@keyframes hal-wink {
+  0%, 62%, 82%, 100% { translate: 0 calc(var(--hal-a) * -1px); rotate: var(--hal-tw); }
+  70%, 74% { translate: 0 0; rotate: 28deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="hal"] .eye *,
+  body[data-eyes="hal"] .eye *::before,
+  body[data-eyes="hal"] .eye *::after { animation: none !important; }
+}

@@ -1,0 +1,229 @@
+<!doctype html>
+<!-- Animação do MarkItDown para o site (pacotes.html#markitdown), GIF em site/assets/pacotes/markitdown.gif.
+     render(t) desenha o quadro do segundo t; "node gerar.js markdown.html <saida.gif>" tira os quadros com o Chrome e monta o GIF.
+     Abrir no navegador sozinho também funciona: toca em loop. Os textos são os do Hawk (ui/renderer/index.html #cv e ui/markitdown). -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 800px; height: 450px; overflow: hidden; background: #0E0E0E; font-family: "Segoe UI", system-ui, sans-serif; }
+  #stage { position: relative; width: 800px; height: 450px; overflow: hidden; background: #0E0E0E; }
+  .abs { position: absolute; }
+
+  .monitor { left: 110px; top: 18px; width: 580px; height: 346px; border-radius: 14px; background: #15171f;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.10), 0 24px 60px rgba(0,0,0,.55); }
+  .neck { left: 376px; top: 364px; width: 48px; height: 20px; background: linear-gradient(#22252f, #171920); }
+  .foot { left: 326px; top: 382px; width: 148px; height: 10px; border-radius: 6px; background: #22252f; }
+  .screen { left: 122px; top: 30px; width: 556px; height: 322px; border-radius: 4px; overflow: hidden; background: #2457c5; }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: rgba(10,14,30,.72); }
+  .taskbar i { position: absolute; top: 5px; width: 6px; height: 6px; border-radius: 2px; background: rgba(255,255,255,.55); }
+
+  /* Hawk: the notch grows into the panel */
+  .hawk { position: absolute; left: 50%; top: 0; transform: translateX(-50%); background: #000; border-radius: 0 0 14px 14px; overflow: hidden; z-index: 5; }
+  .eyes { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; }
+  .eyes b { width: 4px; height: 6px; border-radius: 2px; background: #fff; }
+  .panel { position: absolute; left: 0; top: 0; width: 380px; height: 176px; padding: 10px 14px; color: #fff; }
+  .phead { display: flex; justify-content: space-between; align-items: center; font-size: 9px; }
+  .phead b { font-size: 10px; }
+  .phead span { color: rgba(255,255,255,.6); }
+  .step { position: absolute; left: 14px; right: 14px; top: 34px; bottom: 12px; }
+  .drop { position: absolute; inset: 0; border: 1.5px dashed rgba(255,255,255,.28); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
+  .drop svg { width: 26px; height: 26px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .drop b { font-size: 11px; }
+  .drop small { font-size: 8px; color: rgba(255,255,255,.55); }
+  .drop.hot { border-color: #4b85f8; background: rgba(75,133,248,.12); }
+  .cfile { font-size: 10px; font-weight: 700; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .ccard { border-radius: 10px; background: #151517; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); padding: 10px; min-height: 84px; }
+  .ccard svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .ccard b { display: block; font-size: 9.5px; margin-top: 6px; }
+  .ccard small { display: block; font-size: 7.5px; color: rgba(255,255,255,.55); margin-top: 3px; }
+  .ccard.hot { box-shadow: inset 0 0 0 1.5px #8b7bff; background: rgba(139,123,255,.14); }
+
+  /* Conversor MarkItDown window */
+  .mdw { position: absolute; left: 118px; top: 46px; width: 320px; height: 210px; background: #18181b; border-radius: 10px; overflow: hidden; z-index: 6;
+    box-shadow: 0 14px 36px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); color: #f4f4f5; }
+  .mdw .bar { height: 26px; display: flex; align-items: center; gap: 7px; padding: 0 10px; font-size: 9.5px; font-weight: 700; }
+  .mdw .logo { width: 16px; height: 16px; border-radius: 5px; background: linear-gradient(135deg, #8b7bff, #5b6cff); font-size: 6.5px; font-weight: 800; display: grid; place-items: center; }
+  .mdw .x { margin-left: auto; color: rgba(255,255,255,.5); font-weight: 400; }
+  .work { position: absolute; left: 0; right: 0; top: 26px; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  .orbit { position: relative; width: 58px; height: 58px; border-radius: 50%; box-shadow: inset 0 0 0 2.5px rgba(255,255,255,.09); }
+  .orbit i { position: absolute; top: -4px; left: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: #4b85f8; box-shadow: 0 0 10px 2px rgba(75,133,248,.6); }
+  .what { font-size: 10px; font-weight: 600; }
+  .wfile { font-size: 8px; color: rgba(244,244,245,.55); }
+  .dim { position: absolute; inset: 26px 0 0 0; background: rgba(0,0,0,.5); }
+  .pop { position: absolute; left: 32px; right: 32px; top: 56px; background: #232329; border-radius: 10px; padding: 12px; box-shadow: 0 12px 28px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); }
+  .pop .hd { display: flex; align-items: center; gap: 7px; font-size: 10px; font-weight: 700; }
+  .ok { width: 20px; height: 20px; border-radius: 50%; background: rgba(50,215,75,.18); display: grid; place-items: center; }
+  .ok i { width: 9px; height: 5px; border-left: 2px solid #32d74b; border-bottom: 2px solid #32d74b; transform: rotate(-45deg) translate(1px,-1px); }
+  .pop p { font-size: 8px; color: rgba(244,244,245,.65); margin-top: 7px; }
+  .pop code { display: block; margin-top: 4px; font: 7.5px Consolas, monospace; color: #c7d2fe; background: rgba(255,255,255,.05); padding: 4px 6px; border-radius: 5px; white-space: nowrap; }
+  .btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+  .btn { font-size: 8px; font-weight: 600; padding: 5px 10px; border-radius: 7px; background: rgba(255,255,255,.1); }
+  .btn.primary { background: #4b85f8; }
+
+  /* Windows Explorer */
+  .exp { position: absolute; background: #1f1f1f; border-radius: 8px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); color: #fff; }
+  .exp .bar { height: 20px; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 8px; background: #2b2b2b; }
+  .exp .bar .fd { width: 10px; height: 8px; border-radius: 2px; background: #f6c445; }
+  .exp .body { padding: 10px; display: flex; gap: 12px; }
+  .item { width: 60px; text-align: center; font-size: 7.5px; color: rgba(255,255,255,.85); padding: 4px 2px; border-radius: 5px; }
+  .item.sel { background: rgba(77,163,255,.25); box-shadow: inset 0 0 0 1px rgba(77,163,255,.6); }
+  .doc { width: 26px; height: 32px; margin: 0 auto 3px; border-radius: 3px; background: #f4f5f8; position: relative; }
+  .doc span { position: absolute; left: 3px; bottom: 4px; font-size: 5.5px; font-weight: 800; color: #fff; padding: 1px 2px; border-radius: 2px; }
+  .doc.md { background: #2b2d3a; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+  .doc.md::before { content: "# —\A —— \A ———"; white-space: pre; position: absolute; left: 4px; top: 4px; font: 5px/1.5 Consolas, monospace; color: #a5b4fc; }
+  .tag { display: inline-block; margin-top: 2px; font-size: 6px; font-weight: 800; padding: 0 3px; border-radius: 2px; background: rgba(139,123,255,.35); }
+
+  .ghost { width: 60px; text-align: center; opacity: .85; z-index: 8; }
+  .cursor { width: 16px; height: 22px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.6)); transform-origin: 0 0; z-index: 10; }
+  .ripple { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); transform: translate(-50%, -50%); z-index: 9; }
+  .caption { left: 0; right: 0; top: 412px; text-align: center; font-size: 15px; font-weight: 700; color: #fff; }
+  .caption span { color: #8b7bff; margin-right: 8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs monitor"></div><div class="abs neck"></div><div class="abs foot"></div>
+  <div class="abs screen" id="screen">
+    <div class="exp" style="left:24px;top:150px;width:250px;height:130px">
+      <div class="bar"><span class="fd"></span>Downloads</div>
+      <div class="body">
+        <div class="item" id="pdf"><div class="doc"><span style="background:#e5484d">PDF</span></div>relatorio.pdf</div>
+        <div class="item"><div class="doc"><span style="background:#2b579a">DOC</span></div>proposta.docx</div>
+        <div class="item"><div class="doc"><span style="background:#21a366">XLS</span></div>planilha.xlsx</div>
+      </div>
+    </div>
+    <div class="exp" id="folder" style="left:286px;top:150px;width:246px;height:130px;opacity:0">
+      <div class="bar"><span class="fd"></span>MDs do Hawk</div>
+      <div class="body">
+        <div class="item" id="mdfile"><div class="doc md"></div>relatorio.md<br><span class="tag">MD</span></div>
+      </div>
+    </div>
+    <div class="mdw" id="mdw" style="opacity:0">
+      <div class="bar"><span class="logo">MD</span>Conversor MarkItDown<span class="x">✕</span></div>
+      <div class="work"><div class="orbit" id="orbit"><i></i></div><div class="what" id="what">Começando</div><div class="wfile">relatorio.pdf</div></div>
+      <div class="dim" id="dim" style="opacity:0"></div>
+      <div class="pop" id="pop" style="opacity:0">
+        <div class="hd"><span class="ok"><i></i></span>Conversão concluída</div>
+        <p>O arquivo .md foi salvo em:</p>
+        <code>Documentos\MDs do Hawk\relatorio.md</code>
+        <div class="btns"><span class="btn" id="openDir">Abrir pasta</span><span class="btn primary">OK</span></div>
+      </div>
+    </div>
+    <div class="hawk" id="hawk">
+      <div class="eyes" id="eyes"><b></b><b></b></div>
+      <div class="panel" id="panel">
+        <div class="phead"><b>Conversão de arquivos</b><span>14:15</span></div>
+        <div class="step" id="sShelf"><div class="drop" id="drop">
+          <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          <b>Jogue o arquivo aqui para convertê-lo</b><small>ou clique para escolher um arquivo</small></div></div>
+        <div class="step" id="sChoose">
+          <div class="cfile">relatorio.pdf</div>
+          <div class="two">
+            <div class="ccard"><svg viewBox="0 0 24 24"><path d="M4 7h11M11 3l4 4-4 4M20 17H9M13 13l-4 4 4 4"/></svg><b>Converter para outros formatos</b><small>Imagem, vídeo, áudio, PDF, documento e mais</small></div>
+            <div class="ccard" id="mdCard"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 15V9l2.5 3L12 9v6M16 9v6m-2-2 2 2 2-2"/></svg><b>Converter para MarkItDown (.md)</b><small>Texto em Markdown, para IAs e anotações</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="taskbar"><i style="left:262px"></i><i style="left:274px"></i><i style="left:286px"></i></div>
+  </div>
+  <div class="abs ghost" id="ghost"><div class="doc"><span style="background:#e5484d">PDF</span></div></div>
+  <div class="abs ripple" id="ripple" style="opacity:0"></div>
+  <svg class="abs cursor" id="cursor" viewBox="0 0 16 22"><path d="M1 1v17l4.6-4.3 3 6.6 3-1.4-3-6.4H15z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+  <div class="abs caption" id="caption"></div>
+</div>
+
+<script>
+const DUR = 14;
+// cursor keyframes [t, x, y] (page coordinates); the screen starts at (122, 30). Targets are filled from the layout.
+let PATH = null;
+const ease = (k) => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const $ = (id) => document.getElementById(id);
+function centerOf(id) {
+  const el = $(id); const d = el.style.display; const o = el.closest('#mdw') ? $('mdw').style.opacity : null;
+  const b = el.getBoundingClientRect(); return [Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2)];
+}
+function buildPath() {
+  render(0.2, true); const pdf = centerOf('pdf');
+  render(4.0, true); const card = centerOf('mdCard');
+  render(8.5, true); const dir = centerOf('openDir');
+  PATH = [[0, 560, 330], [0.7, pdf[0], pdf[1] - 4], [1.0, pdf[0], pdf[1] - 4], [2.6, 400, 116], [3.0, 400, 116],
+    [3.6, 400, 116], [4.2, card[0], card[1]], [4.5, card[0], card[1]], [5.2, 560, 300], [8.3, 560, 300],
+    [8.9, dir[0], dir[1]], [9.3, dir[0], dir[1]], [10.2, 600, 296], [14, 600, 296]];
+}
+function cursorAt(t) {
+  for (let i = 1; i < PATH.length; i++) {
+    const a = PATH[i - 1], b = PATH[i];
+    if (t <= b[0]) { const k = ease(span(t, a[0], b[0])); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  }
+  const l = PATH[PATH.length - 1]; return [l[1], l[2]];
+}
+const STEPS = [[0, 3.0, '1', 'Arraste um documento até o Hawk'], [3.0, 4.6, '2', 'Escolha Converter para MarkItDown'],
+  [4.6, 9.3, '3', 'O MarkItDown transforma em texto Markdown'], [9.3, 14, '4', 'O .md fica pronto para mandar para a sua IA']];
+const WHAT = [[4.9, 'Começando'], [5.7, 'Lendo o PDF'], [6.7, 'Extraindo o texto e as tabelas'], [7.5, 'Salvando relatorio.md']];
+
+function render(t, layoutOnly) {
+  const st = STEPS.find((s) => t >= s[0] && t < s[1]) || STEPS[STEPS.length - 1];
+  $('caption').innerHTML = `<span>${st[2]}</span>${st[3]}`;
+
+  const open = t < 1.1 ? 0 : t < 1.45 ? span(t, 1.1, 1.45) : t < 4.55 ? 1 : 1 - span(t, 4.55, 4.9);
+  const hawk = $('hawk');
+  hawk.style.width = `${70 + (380 - 70) * open}px`;
+  hawk.style.height = `${15 + (176 - 15) * open}px`;
+  $('panel').style.opacity = clamp((open - 0.5) / 0.5, 0, 1);
+  $('eyes').style.opacity = 1 - open;
+  $('sShelf').style.display = t < 3.1 ? '' : 'none';
+  $('sChoose').style.display = t >= 3.1 ? '' : 'none';
+  $('drop').className = 'drop' + (t >= 2.4 && t < 3.1 ? ' hot' : '');
+  $('mdCard').className = 'ccard' + (t >= 4.25 ? ' hot' : '');
+
+  // the MarkItDown window: working, then the popup
+  const win = t < 4.8 ? 0 : t < 5.1 ? span(t, 4.8, 5.1) : t < 9.25 ? 1 : 1 - span(t, 9.25, 9.55);
+  $('mdw').style.opacity = layoutOnly && t >= 8 ? 1 : win;
+  $('mdw').style.transform = `scale(${0.96 + 0.04 * win})`;
+  $('orbit').style.transform = `rotate(${t * 330}deg)`;
+  const w = [...WHAT].reverse().find((x) => t >= x[0]);
+  $('what').textContent = w ? w[1] : 'Começando';
+  const pop = span(t, 8.0, 8.3);
+  $('dim').style.opacity = pop; $('pop').style.opacity = layoutOnly && t >= 8 ? 1 : pop;
+  $('openDir').style.filter = t > 9.0 && t < 9.25 ? 'brightness(1.4)' : '';
+
+  const fold = span(t, 9.5, 9.9);
+  $('folder').style.opacity = fold;
+  $('folder').style.transform = `scale(${0.94 + 0.06 * fold})`;
+  $('mdfile').className = 'item' + (t >= 10.0 ? ' sel' : '');
+  $('pdf').className = 'item' + (t >= 0.8 && t < 3.0 ? ' sel' : '');
+  if (layoutOnly) return;
+
+  const dragging = t >= 1.0 && t < 3.0;
+  const [cx, cy] = cursorAt(t);
+  $('ghost').style.opacity = dragging ? 0.85 : 0;
+  $('ghost').style.left = `${cx - 4}px`; $('ghost').style.top = `${cy + 8}px`;
+  $('cursor').style.left = `${cx}px`; $('cursor').style.top = `${cy}px`;
+  const clicks = [0.95, 4.3, 9.1];
+  const press = dragging || clicks.some((c) => t > c - 0.05 && t < c + 0.15);
+  $('cursor').style.transform = `scale(${press ? 0.86 : 1})`;
+  const ck = [3.0, 4.3, 9.1].find((c) => t >= c && t < c + 0.45);
+  $('ripple').style.opacity = ck !== undefined ? 1 - span(t, ck, ck + 0.45) : 0;
+  if (ck !== undefined) {
+    const [rx, ry] = cursorAt(ck);
+    $('ripple').style.left = `${rx}px`; $('ripple').style.top = `${ry}px`;
+    $('ripple').style.transform = `translate(-50%, -50%) scale(${0.5 + span(t, ck, ck + 0.45)})`;
+  }
+}
+buildPath();
+window.render = render;
+window.DUR = DUR;
+if (!window.__frames) {
+  const t0 = performance.now();
+  const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+  loop();
+}
+</script>
+</body>
+</html>

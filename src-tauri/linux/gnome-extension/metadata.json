@@ -1,0 +1,8 @@
+{
+  "uuid": "hawk@assistentehawk.com.br",
+  "name": "Hawk Shell Helper",
+  "description": "Mantém o notch e as notas do Hawk sempre no topo e posicionados no GNOME Wayland.",
+  "shell-version": ["45", "46", "47", "48", "49"],
+  "version": 1,
+  "url": "https://assistentehawk.com.br"
+}

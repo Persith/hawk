@@ -1,0 +1,6 @@
+# Permissões de compatibilidade do Hawk (Compartilhamento de Teclado e Mouse: mouse/teclado em compositors sem portais)
+# Apenas incluído como recurso para uso opcional do usuário ao ativar o Modo de compatibilidade.
+KERNEL=="uinput", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHPAD}=="1", TAG+="uaccess"

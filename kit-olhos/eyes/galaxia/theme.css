@@ -1,0 +1,47 @@
+/* Hawk · tema "Galáxia" (galaxia). Nebulosa com estrelas girando e a pupila escura (igual ao site). */
+
+body[data-eyes="galaxia"] .eye {
+  --ew: min(calc(var(--eh) * 1.3), calc(var(--nw, 168px) * 0.2 - var(--eh) * 0.4));
+  height: var(--ew);
+}
+body[data-eyes="galaxia"] .gx-eye { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; animation: galaxia-blink 6s infinite; }
+body[data-eyes="galaxia"] .gx-iris {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 120, 220, 0.85), transparent 55%),
+    radial-gradient(circle at 72% 68%, rgba(70, 150, 255, 0.9), transparent 60%),
+    radial-gradient(circle, #5b2bd6 0%, #23105e 75%);
+}
+body[data-eyes="galaxia"] .eye.glow .gx-eye { box-shadow: 0 0 calc(var(--eh) * 0.4) rgba(150, 100, 255, 0.75); }
+body[data-eyes="galaxia"] .gx-stars {
+  position: absolute; inset: -30%;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 70% 20%, #fff, transparent 70%),
+    radial-gradient(1px 1px at 80% 70%, #cfe0ff, transparent 70%),
+    radial-gradient(1.4px 1.4px at 35% 80%, #fff, transparent 70%),
+    radial-gradient(1px 1px at 55% 50%, #ffd6f5, transparent 70%);
+  animation: galaxia-spin 9s linear infinite;
+}
+body[data-eyes="galaxia"] .eye[data-side="right"] .gx-stars { animation-direction: reverse; }
+body[data-eyes="galaxia"] .gx-p {
+  position: absolute; left: 32%; top: 32%; width: 36%; height: 36%; border-radius: 50%;
+  background: #05020f;
+  box-shadow: 0 0 0 calc(var(--eh) * 0.07) rgba(255, 255, 255, 0.12);
+  translate: var(--gx-t, 0 0);
+  transition: translate 0.12s linear, scale 0.3s;
+}
+/* the iris takes the alert colour for a moment */
+body[data-eyes="galaxia"] .eye:is([data-r="attention"], [data-r="timer"]) .gx-iris { filter: hue-rotate(150deg) saturate(1.3); }
+body[data-eyes="galaxia"] .eye:is([data-r="done"], [data-r="seen"], [data-r="whatsapp"]) .gx-iris { filter: hue-rotate(-60deg); }
+body[data-eyes="galaxia"] .eye[data-r="battery"] .gx-iris { filter: hue-rotate(100deg) saturate(1.5); }
+body[data-eyes="galaxia"] .eye[data-r="scared"] .gx-p { scale: 0.55; }
+
+@keyframes galaxia-spin { to { transform: rotate(360deg); } }
+@keyframes galaxia-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+body[data-eyes="galaxia"] .eye.hold *,
+body[data-eyes="galaxia"] .eye.hold { animation-play-state: paused !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="galaxia"] .eye * { animation: none !important; }
+}

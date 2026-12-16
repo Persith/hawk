@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sempre no topo no Linux · Hawk</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="onboarding.css">
+</head>
+<body>
+  <div class="win">
+    <header class="top">
+      <div class="top-title">
+        <span class="dot"></span>
+        <span>Deixar o Hawk sempre no topo</span>
+      </div>
+      <div class="win-controls">
+        <button id="btnMin" class="win-btn" type="button" title="Minimizar" aria-label="Minimizar">
+          <svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg>
+        </button>
+        <button id="btnClose" class="win-btn close" type="button" title="Fechar" aria-label="Fechar">
+          <svg viewBox="0 0 12 12"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="body">
+      <section class="card">
+        <div class="env-line" id="envDetected">Detectando ambiente Linux…</div>
+        <div class="status-row">
+          <span class="badge" id="verifyBadge">Verificando…</span>
+          <span class="reason" id="verifyReason"></span>
+          <button id="btnVerify" class="btn secondary" type="button">Verificar agora</button>
+        </div>
+      </section>
+
+      <section class="card" id="secGnome" hidden>
+        <h2>Passos para o GNOME no Wayland</h2>
+        <div class="step">
+          <div>
+            <strong>1. Instalar a extensão do Hawk</strong>
+            <p>Copia a extensão oficial para o GNOME Shell 45+ e habilita no sistema.</p>
+          </div>
+          <button id="btnGnomeInstall" class="btn primary" type="button">Instalar a extensão do Hawk</button>
+        </div>
+        <div class="step">
+          <div>
+            <strong>2. Sair e entrar de novo na sessão</strong>
+            <p>No Wayland, o GNOME só ativa uma extensão recém-instalada após reiniciar a sessão.</p>
+          </div>
+          <button id="btnGnomeLogout" class="btn secondary" type="button">Sair e entrar de novo</button>
+        </div>
+        <div class="step">
+          <div>
+            <strong>3. Gerenciador de extensões / Bandeja</strong>
+            <p>Confira a extensão ou instale o suporte a ícone na bandeja (extensão 615).</p>
+          </div>
+          <div class="btn-group">
+            <button id="btnGnomeExtApp" class="btn secondary" type="button">Abrir gerenciador</button>
+            <button id="btnGnomeTray" class="btn secondary" type="button">Ícone na bandeja</button>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <strong>Alternativa sem extensão</strong>
+            <p>Usa modo compatível pelo XWayland (fica sempre no topo automaticamente).</p>
+          </div>
+          <button id="btnGnomeXwayland" class="btn secondary" type="button">Usar modo compatível (XWayland)</button>
+        </div>
+      </section>
+
+      <section class="card" id="secKde" hidden>
+        <h2>Passos para o KDE Plasma</h2>
+        <div class="step">
+          <div>
+            <strong>Regra de janela no KWin</strong>
+            <p>Caso o layer-shell falhe, cria a regra em <code>~/.config/kwinrulesrc</code> e recarrega o KWin.</p>
+          </div>
+          <div class="btn-group">
+            <button id="btnKdeRule" class="btn primary" type="button">Criar regra automaticamente</button>
+            <button id="btnKdeOpen" class="btn secondary" type="button">Abrir Regras de Janela</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" id="secX11" hidden>
+        <h2>Ambiente X11</h2>
+        <div class="step">
+          <div>
+            <strong>Janela sempre no topo</strong>
+            <p>Se algum gerenciador bloquear, ligue "Sempre no topo" nas configurações de janelas.</p>
+          </div>
+          <button id="btnX11Wm" class="btn secondary" type="button">Abrir configurações de janelas</button>
+        </div>
+      </section>
+
+      <section class="card" id="secWlroots" hidden>
+        <h2>Sway / Hyprland sem layer-shell</h2>
+        <p class="small">Cole no arquivo de configuração (<code id="wlConfigPath">~/.config/sway/config</code>):</p>
+        <div class="code-box">
+          <code id="wlRuleSnippet">for_window [app_id="hawk"] floating enable, sticky enable</code>
+          <button id="btnCopyWl" class="btn secondary" type="button">Copiar</button>
+        </div>
+      </section>
+
+      <section class="card" id="secWaylandKeys" hidden>
+        <h2>Atalhos globais no Wayland</h2>
+        <div class="step" id="gnomeKeysRow" hidden>
+          <div>
+            <strong>Criar atalhos no GNOME</strong>
+            <p>Grava atalhos personalizados em <code>gsettings</code> chamando <code>hawk --acao &lt;acao&gt;</code>.</p>
+          </div>
+          <button id="btnInstallGnomeKeys" class="btn primary" type="button">Criar os atalhos no GNOME</button>
+        </div>
+        <div id="manualKeysBox" hidden>
+          <p class="small">Adicione esses comandos nos atalhos do seu ambiente:</p>
+          <pre class="cmds" id="manualKeysText"></pre>
+          <button id="btnCopyKeys" class="btn secondary" type="button">Copiar comandos</button>
+        </div>
+      </section>
+
+      <section class="card" id="secUdev" hidden>
+        <h2>Permissões dos dongles USB (2.4 GHz)</h2>
+        <p class="small">
+          Receptores Logitech, Attack Shark e JBL Quantum precisam de permissão <code>uaccess</code> no <code>hidraw</code> para mostrar a bateria sem root (<code>/etc/udev/rules.d/70-hawk.rules</code>).
+        </p>
+        <div class="btn-row">
+          <button id="btnUdevInstall" class="btn primary" type="button">Instalar permissões (pede a senha)</button>
+        </div>
+      </section>
+
+      <section class="card" id="secWaylandShot" hidden>
+        <h2>Captura de tela, Cor e Texto no Wayland</h2>
+        <p class="small">
+          Ao usar Captura de Tela, Coletor de Cor ou Coletor de Texto pela primeira vez no Wayland, o GNOME ou KDE pode abrir uma janela do sistema pedindo confirmação do portal Screenshot.
+        </p>
+      </section>
+
+      <section class="card confirm-card">
+        <div>
+          <strong>Teste visual</strong>
+          <p>Abra qualquer janela maximizada: o notch continua por cima?</p>
+        </div>
+        <div class="btn-group">
+          <button id="btnConfirmYes" class="btn primary" type="button">Sim</button>
+          <button id="btnConfirmNo" class="btn secondary" type="button">Não</button>
+        </div>
+      </section>
+
+      <div class="feedback" id="feedback" hidden></div>
+    </main>
+  </div>
+
+  <script src="../shared/tauri-bridge.js" data-api="onboarding-linux"></script>
+  <script src="onboarding.js"></script>
+</body>
+</html>

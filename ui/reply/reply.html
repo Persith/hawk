@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Hawk · Responder</title>
+  <link rel="stylesheet" href="reply.css">
+  <link rel="stylesheet" href="../shared/spell.css">
+</head>
+<body>
+  <header class="top">
+    <img class="logo" src="../renderer/icons/claude.svg" alt="">
+    <div class="title">
+      <b id="project">Claude</b>
+      <span id="prompt" class="ellipsis"></span>
+    </div>
+    <button class="close" id="close" aria-label="Fechar">
+      <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+
+  <main class="answer" id="answer" tabindex="0"></main>
+
+  <form class="composer" id="form">
+    <textarea id="input" rows="3" spellcheck="true" lang="pt-BR" placeholder="Próxima tarefa para o Claude…"></textarea>
+    <div class="row">
+      <span class="hint" id="hint">Ctrl+Enter envia · Esc fecha</span>
+      <button type="submit" class="send" id="send">Enviar</button>
+    </div>
+  </form>
+
+  <script src="../shared/tauri-bridge.js" data-api="reply"></script>
+  <script src="../shared/spell.js"></script>
+  <script src="reply.js"></script>
+</body>
+</html>

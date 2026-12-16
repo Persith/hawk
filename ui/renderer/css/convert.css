@@ -1,0 +1,109 @@
+/* ---------------- Conversão de arquivos (convert.js, conv-settings.js) ---------------- */
+
+/* the screen: one step at a time, filling the panel */
+.view[data-view="convert"] { display: flex; }
+.cv { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+/* (no shrinking: the panel measures the step at its full height and grows to show all of it, core.js TALL_VIEWS) */
+.cv-step { flex: none; display: flex; flex-direction: column; }
+.cv-step[hidden] { display: none; }
+
+/* the shelf: a dashed drop zone */
+.cv-drop {
+  min-height: 168px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border-radius: 18px; border: 2px dashed rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.03);
+  color: var(--ink-2); transition: border-color 0.2s, background 0.2s;
+}
+.cv-drop:hover { border-color: rgba(75, 133, 248, 0.7); background: rgba(75, 133, 248, 0.08); color: var(--ink); }
+.cv-drop svg { width: 34px; height: 34px; fill: none; stroke: #4b85f8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: cv-bob 1.6s ease-in-out infinite; }
+.cv-drop b { font-size: 15px; color: var(--ink); }
+.cv-drop small { font-size: 11px; color: var(--ink-3); }
+@keyframes cv-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+
+/* MarkItDown or other formats: two big cards */
+.cv-choose { gap: 10px; justify-content: center; }
+.cv-file { font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; animation: cv-in 0.35s var(--ease) both; }
+.cv-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px; text-align: left;
+  border-radius: 16px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+.cv-card:hover { background: rgba(75, 133, 248, 0.12); box-shadow: inset 0 0 0 1px rgba(75, 133, 248, 0.6); }
+.cv-card:active { transform: scale(0.98); }
+.cv-card svg { width: 22px; height: 22px; fill: none; stroke: #4b85f8; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cv-card:nth-child(2) svg { stroke: #8b6cf6; }
+.cv-card b { font-size: 13px; color: var(--ink); }
+.cv-card small { font-size: 11px; color: var(--ink-3); }
+.cv-two .cv-card:nth-child(2) { animation: cv-in 0.35s var(--ease) 0.06s both; }
+@keyframes cv-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* loading / working / done / error / blocked / need: centred message */
+.cv-msg { align-items: center; justify-content: center; text-align: center; gap: 7px; min-height: 150px; }
+.cv-msg b { font-size: 14px; color: var(--ink); }
+.cv-msg small { max-width: 520px; font-size: 11.5px; line-height: 1.45; color: var(--ink-2); }
+.cv-spin { width: 28px; height: 28px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, 0.12); border-top-color: #4b85f8; animation: cv-spin 0.8s linear infinite; }
+@keyframes cv-spin { to { transform: rotate(360deg); } }
+.cv-ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; animation: cv-pop 0.35s var(--ease) both; }
+.cv-ico svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cv-ico.ok { color: #34c759; background: rgba(52, 199, 89, 0.16); }
+.cv-ico.bad { color: #ff5f57; background: rgba(255, 95, 87, 0.16); }
+.cv-ico.warn { color: #ffb020; background: rgba(255, 176, 32, 0.16); }
+@keyframes cv-pop { from { transform: scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.cv-btns { display: flex; gap: 8px; margin-top: 6px; }
+.cv-btn { height: 32px; padding: 0 16px; border-radius: 10px; font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, 0.08); color: var(--ink); transition: background 0.2s; }
+.cv-btn:hover { background: rgba(255, 255, 255, 0.14); }
+.cv-btn.primary { background: #4b85f8; color: #fff; }
+.cv-btn.primary:hover { background: #5b93ff; }
+
+/* the formats: the file on top, then a grid per group */
+.cv-formats { gap: 8px; }
+.cv-head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.cv-head .cv-file { color: var(--ink); font-weight: 600; font-size: 12.5px; }
+.cv-head small { flex: none; font-size: 11px; color: var(--ink-3); }
+.cv-groups { display: flex; flex-direction: column; gap: 8px; }
+.cv-group h5 { margin: 0 0 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.02em; color: var(--ink-3); }
+.cv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
+.cv-fmt {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; height: 38px; padding: 0 6px;
+  border-radius: 10px; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  transition: background 0.15s, box-shadow 0.15s, transform 0.12s;
+  animation: cv-in 0.3s var(--ease) both;
+}
+.cv-fmt b { font-size: 12px; color: var(--ink); }
+.cv-fmt small { font-size: 8.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cv-fmt:hover { background: rgba(75, 133, 248, 0.16); box-shadow: inset 0 0 0 1px rgba(75, 133, 248, 0.7); }
+.cv-fmt:active { transform: scale(0.96); }
+.cv-fmt.locked b { color: var(--ink-3); }
+.cv-fmt.locked:hover { background: rgba(255, 176, 32, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 176, 32, 0.5); }
+
+/* ---------------- Ajustes > Sistema: the folder and the engines ---------------- */
+.conv-box { gap: 9px; }
+.conv-sub { margin: 0; padding: 0; }
+.conv-folder { display: flex; align-items: center; gap: 8px; }
+.conv-folder small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.conv-eng-title { font-size: 11.5px; font-weight: 600; color: var(--ink); }
+.conv-eng-title small { font-weight: 400; margin-left: 4px; }
+.conv-engines { display: flex; flex-direction: column; gap: 6px; }
+.conv-eng {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: box-shadow 0.3s;
+}
+/* "Instalar Extensão" led here: the engine needed, outlined */
+.conv-eng.hl { box-shadow: inset 0 0 0 2px #ffb020, 0 0 14px rgba(255, 176, 32, 0.35); animation: conv-hl 1.2s ease-in-out 3; }
+@keyframes conv-hl { 50% { box-shadow: inset 0 0 0 2px #ffb020, 0 0 4px rgba(255, 176, 32, 0.1); } }
+.conv-eng-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.conv-eng-text b { font-size: 11.5px; color: var(--ink); }
+.conv-eng-text small { font-size: 10px; color: var(--ink-3); }
+.conv-eng-text .conv-err { color: #ff8a84; }
+.conv-eng-side { flex: none; display: flex; align-items: center; gap: 8px; }
+.conv-eng-side .size-open { height: 26px; }
+.conv-eng-side .size-open.primary { background: #4b85f8; color: #fff; }
+.conv-eng-side .size-open.danger { background: transparent; color: #ff8a84; box-shadow: inset 0 0 0 1px rgba(255, 95, 87, 0.45); }
+.conv-eng-run { width: 140px; display: flex; flex-direction: column; gap: 3px; }
+.conv-eng-run small { font-size: 9.5px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.conv-ok { font-size: 10.5px; color: #34c759; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-drop svg, .cv-two, .cv-two .cv-card, .cv-fmt, .cv-ico, .conv-eng.hl { animation: none; }
+}

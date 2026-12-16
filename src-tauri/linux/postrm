@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+  remove|purge|upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
+    if command -v udevadm >/dev/null 2>&1; then
+      udevadm control --reload-rules >/dev/null 2>&1 || true
+      udevadm trigger --subsystem-match=hidraw >/dev/null 2>&1 || true
+    fi
+    ;;
+esac
+
+# Não apaga dados ou configurações da pasta pessoal do usuário no purge.

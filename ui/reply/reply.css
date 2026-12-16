@@ -1,0 +1,126 @@
+:root {
+  --font: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", Consolas, monospace;
+  --ink: #f5f5f7;
+  --ink-2: rgba(245, 245, 247, 0.62);
+  --ink-3: rgba(245, 245, 247, 0.38);
+  --line: rgba(255, 255, 255, 0.08);
+  --bg: #0b0b0d;
+  --orange: #ff7a3d;
+  --green: #2fd47a;
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+  border: 1px solid var(--line);
+  border-radius: 12px; /* the window is cut to the same rounded shape (src-tauri/src/window.rs) */
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* title bar: the whole strip drags the window */
+.top {
+  -webkit-app-region: drag;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.logo { width: 20px; height: 20px; border-radius: 6px; }
+.title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.title b { font-size: 13px; }
+.title span { font-size: 11px; color: var(--ink-3); }
+.close {
+  -webkit-app-region: no-drag;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--ink-2);
+}
+.close:hover { background: rgba(255, 255, 255, 0.08); color: var(--ink); }
+.close svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; fill: none; }
+
+/* Claude's answer */
+.answer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+  line-height: 1.55;
+  color: rgba(245, 245, 247, 0.86);
+  user-select: text;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+.answer p { margin: 0 0 8px; }
+.answer h2, .answer h3, .answer h4, .answer h5 { font-size: 13px; color: var(--ink); margin: 14px 0 6px; }
+.answer h2 { font-size: 15px; }
+.answer ul, .answer ol { padding-left: 20px; margin: 0 0 8px; }
+.answer li { margin: 2px 0; }
+.answer code {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffc7b4;
+}
+.answer pre {
+  margin: 4px 0 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px var(--line);
+  overflow-x: auto;
+}
+.answer pre code { padding: 0; background: none; color: var(--ink); white-space: pre; }
+.answer u { text-decoration-color: var(--ink-3); }
+
+/* spelling suggestions: ../shared/spell.css */
+
+/* next task */
+.composer { padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+textarea {
+  display: block;
+  width: 100%;
+  resize: none;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 0;
+  outline: none;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.45;
+  transition: box-shadow 0.2s;
+}
+textarea:focus { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orange) 70%, transparent); }
+textarea:disabled { opacity: 0.6; }
+textarea::placeholder { color: var(--ink-3); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.hint { font-size: 11px; color: var(--ink-3); }
+.send {
+  height: 30px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--orange);
+  color: #1a0b03;
+  font-weight: 600;
+  transition: filter 0.2s, opacity 0.2s;
+}
+.send:hover { filter: brightness(1.08); }
+.send:disabled { opacity: 0.35; cursor: default; filter: none; }
+.logo[src$="claude.svg"] { border-radius: 0; } /* the official star reaches its edges */

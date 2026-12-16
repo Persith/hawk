@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Hawk</title>
+  <!-- styles split by part of the panel, in cascade order -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/island.css">
+  <link rel="stylesheet" href="css/tiles.css">
+  <link rel="stylesheet" href="css/detail.css">
+  <link rel="stylesheet" href="css/tabs.css">
+  <link rel="stylesheet" href="css/settings.css">
+  <link rel="stylesheet" href="css/cards.css">
+  <link rel="stylesheet" href="css/timer.css">
+  <link rel="stylesheet" href="css/ambient.css">
+  <link rel="stylesheet" href="css/water.css">
+  <link rel="stylesheet" href="css/update.css">
+  <link rel="stylesheet" href="css/convert.css">
+  <link rel="stylesheet" href="css/notes.css">
+  <link rel="stylesheet" href="css/eyes.css">
+  <link rel="stylesheet" href="css/clock-mode.css">
+  <link rel="stylesheet" href="css/themed-notch.css">
+  <!-- the eye styles (eyes/, from kit-olhos): each one's look; the list is eyes/temas.js -->
+  <link rel="stylesheet" href="eyes/padrao/theme.css">
+  <link rel="stylesheet" href="eyes/cyber/theme.css">
+  <link rel="stylesheet" href="eyes/hal/theme.css">
+  <link rel="stylesheet" href="eyes/led/theme.css">
+  <link rel="stylesheet" href="eyes/eink/theme.css">
+  <link rel="stylesheet" href="eyes/gato/theme.css">
+  <link rel="stylesheet" href="eyes/dragao/theme.css">
+  <link rel="stylesheet" href="eyes/coruja/theme.css">
+  <link rel="stylesheet" href="eyes/etereo/theme.css">
+  <link rel="stylesheet" href="eyes/googly/theme.css">
+  <link rel="stylesheet" href="eyes/galaxia/theme.css">
+  <link rel="stylesheet" href="eyes/equalizer/theme.css">
+</head>
+<body>
+  <div id="stage">
+    <!-- dragged by the eyes, Hawk hangs from the mouse on this rope (drag.js, css/island.css) -->
+    <div id="rope" aria-hidden="true"></div>
+    <div id="island" class="collapsed" data-claude="idle">
+      <div class="notch" id="notch" title="Ctrl+Alt+H">
+        <span class="eye"></span><span class="eye"></span>
+        <span class="notch-clock" id="notchClock" aria-hidden="true"></span>
+        <span class="eq notch-eq"><i></i><i></i><i></i><i></i></span>
+        <!-- Ctrl+Alt+M: the microphone is muted (between the right eye and the music bars) -->
+        <span class="notch-mic mic-off" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path class="arc" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="cut" d="M4 3.5l16 17"/></svg></span>
+        <span class="notch-icon notch-claude" aria-hidden="true"><img src="icons/claude.svg" alt=""></span>
+        <span class="notch-icon notch-wa" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.41 1.38Q11.44 1.19 12.59 1.22Q13.75 1.25 14.59 1.44Q15.44 1.63 16.34 2Q17.25 2.38 17.28 2.44Q17.31 2.5 17.84 2.78Q18.38 3.06 18.75 3.41Q19.13 3.75 19.19 3.75Q19.25 3.75 19.78 4.28Q20.31 4.81 20.31 4.88Q20.31 4.94 20.66 5.31Q21 5.69 21.53 6.66Q22.06 7.63 22.38 8.66Q22.69 9.69 22.78 10.38Q22.88 11.06 22.88 11.75Q22.88 12.44 22.69 13.56Q22.5 14.69 22.22 15.47Q21.94 16.25 21.66 16.81Q21.38 17.38 21.31 17.41Q21.25 17.44 21.03 17.84Q20.81 18.25 20.63 18.44Q20.44 18.63 20.44 18.69Q20.44 18.75 20.25 18.91Q20.06 19.06 20.06 19.13Q20.06 19.19 19.34 19.84Q18.63 20.5 18.56 20.5Q18.5 20.5 18.16 20.78Q17.81 21.06 17.22 21.38Q16.63 21.69 15.59 22.03Q14.56 22.38 14 22.47Q13.44 22.56 12.31 22.56Q11.19 22.56 10.5 22.44Q9.81 22.31 9.19 22.13Q8.56 21.94 7.94 21.63Q7.31 21.31 7.22 21.31Q7.13 21.31 4.31 22.22Q1.5 23.13 1.44 22.84Q1.38 22.56 2.28 19.94Q3.19 17.31 2.84 16.59Q2.5 15.88 2.25 15.09Q2 14.31 1.88 13.59Q1.75 12.88 1.75 11.78Q1.75 10.69 1.94 9.72Q2.13 8.75 2.44 7.94Q2.75 7.13 3.22 6.34Q3.69 5.56 4.41 4.75Q5.13 3.94 5.19 3.94Q5.25 3.94 5.41 3.75Q5.56 3.56 5.63 3.56Q5.69 3.56 5.78 3.44Q5.88 3.31 5.94 3.31Q6 3.31 6.34 3.03Q6.69 2.75 7.34 2.41Q8 2.06 8.69 1.81Q9.38 1.56 10.41 1.38ZM12.91 3.5Q12.06 3.44 11.28 3.53Q10.5 3.63 9.78 3.84Q9.06 4.06 8.44 4.38Q7.81 4.69 7.78 4.75Q7.75 4.81 7.41 5Q7.06 5.19 6.97 5.31Q6.88 5.44 6.81 5.44Q6.75 5.44 6.16 6.03Q5.56 6.63 5.56 6.69Q5.56 6.75 5.47 6.81Q5.38 6.88 5.38 6.94Q5.38 7 5.28 7.06Q5.19 7.13 5.03 7.44Q4.88 7.75 4.81 7.78Q4.75 7.81 4.44 8.5Q4.13 9.19 3.94 10.19Q3.75 11.19 3.78 12.06Q3.81 12.94 4 13.75Q4.19 14.56 4.56 15.38Q4.94 16.19 5.16 16.47Q5.38 16.75 5.38 16.91Q5.38 17.06 4.91 18.44Q4.44 19.81 6.03 19.34Q7.63 18.88 7.75 19Q7.88 19.13 8.44 19.41Q9 19.69 9.88 19.94Q10.75 20.19 11.22 20.25Q11.69 20.31 12.28 20.31Q12.88 20.31 13.53 20.22Q14.19 20.13 15.03 19.84Q15.88 19.56 16.53 19.19Q17.19 18.81 17.84 18.25Q18.5 17.69 18.5 17.63Q18.5 17.56 18.72 17.38Q18.94 17.19 18.94 17.13Q18.94 17.06 19.03 17Q19.13 16.94 19.13 16.88Q19.13 16.81 19.22 16.75Q19.31 16.69 19.47 16.38Q19.63 16.06 19.69 16.03Q19.75 16 20.13 15.13Q20.5 14.25 20.66 13.47Q20.81 12.69 20.81 11.75Q20.81 10.81 20.66 10.06Q20.5 9.31 20.19 8.59Q19.88 7.88 19.81 7.84Q19.75 7.81 19.72 7.69Q19.69 7.56 19.41 7.22Q19.13 6.88 19.13 6.81Q19.13 6.75 18.97 6.63Q18.81 6.5 18.81 6.44Q18.81 6.38 18.13 5.75Q17.44 5.13 16.56 4.63Q15.69 4.13 14.72 3.84Q13.75 3.56 12.91 3.5ZM7.94 6.97Q8.38 6.56 9 6.56Q9.63 6.56 9.75 6.66Q9.88 6.75 10 7Q10.13 7.25 10.47 8.19Q10.81 9.13 10.81 9.44Q10.81 9.75 10.66 10.06Q10.5 10.38 10.22 10.69Q9.94 11 10.22 11.47Q10.5 11.94 10.75 12.19Q11 12.44 11 12.5Q11 12.56 11.56 13.06Q12.13 13.56 12.81 13.94Q13.5 14.31 13.63 14.31Q13.75 14.31 14.34 13.66Q14.94 13 15.22 13.03Q15.5 13.06 16.34 13.5Q17.19 13.94 17.53 14.19Q17.88 14.44 17.84 14.81Q17.81 15.19 17.63 15.69Q17.44 16.19 17.25 16.44Q17.06 16.69 16.63 16.94Q16.19 17.19 15.81 17.28Q15.44 17.38 14.94 17.34Q14.44 17.31 13.66 17.03Q12.88 16.75 12.09 16.34Q11.31 15.94 10.97 15.63Q10.63 15.31 10.56 15.31Q10.5 15.31 9.91 14.72Q9.31 14.13 9.31 14.06Q9.31 14 8.97 13.63Q8.63 13.25 8.63 13.19Q8.63 13.13 8.25 12.63Q7.88 12.13 7.81 11.94Q7.75 11.75 7.69 11.72Q7.63 11.69 7.34 10.97Q7.06 10.25 7 9.91Q6.94 9.56 6.94 9.22Q6.94 8.88 7.03 8.47Q7.13 8.06 7.31 7.72Q7.5 7.38 7.94 6.97Z"/></svg></span>
+      </div>
+
+      <!-- "Mostrar música ao trocar": under the closed notch for a few seconds after the song changes (music.js) -->
+      <!-- Temporizador (Ctrl+Alt+P): the countdown in the part the notch grew to the right, and the "finalizado"
+           message under it (countdown.js) -->
+      <span class="notch-timer" id="notchTimer" aria-live="off"></span>
+      <div class="timer-msg" aria-live="polite">Temporizador finalizado!</div>
+      <!-- Bluetooth devices under the closed notch: one just connected, Ctrl+Alt+B (all), low battery (devices.js) -->
+      <div class="bt-peek" id="btPeek" aria-live="polite"></div>
+      <!-- Lembrete de Água (water.js): time to drink, the notch grows a little and fills with water -->
+      <div class="water" id="water" aria-live="polite">
+        <div class="water-fill"><svg class="wave w1" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 T 250 10 T 300 10 T 350 10 T 400 10 V 20 H 0 Z"/></svg><svg class="wave w2" viewBox="0 0 400 20" preserveAspectRatio="none"><path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 T 250 10 T 300 10 T 350 10 T 400 10 V 20 H 0 Z"/></svg></div>
+        <div class="water-msg">
+          <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.4 6.5 8.2 6.5 11.6a6.5 6.5 0 0 1-13 0C5.5 10.7 8.4 6.9 12 2.5z"/></svg>Hora de beber água!</b>
+          <div class="water-actions"><button class="water-btn primary" id="waterDrank">Bebi água</button><button class="water-btn" id="waterToday">Cancelar por hoje</button></div>
+        </div>
+      </div>
+      <div class="peek" id="peek" aria-live="polite">
+        <span class="peek-art" id="peekArt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13" fill="none" stroke-width="2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+        <span class="peek-text"><b class="ellipsis" id="peekTitle"></b><small class="ellipsis" id="peekArtist"></small></span>
+        <span class="play-btn bar-play peek-state" id="peekState" aria-hidden="true"></span>
+        <!-- only when opened by Ctrl+Alt+, / . : the playing app's volume, live -->
+        <span class="peek-vol" id="peekVol">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          <i><b id="peekVolFill"></b></i>
+          <em id="peekVolPct"></em>
+        </span>
+      </div>
+
+      <div class="panel">
+        <header class="bar">
+          <div class="bar-left">
+            <span id="barTitle"></span>
+            <!-- on Início (compact or full menu): find a screen or function by name (Ctrl+F); full-menu.js -->
+            <label class="fm-search" id="fmSearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+              <input id="fmSearchInput" type="text" placeholder="Buscar" spellcheck="false" autocomplete="off" aria-label="Buscar uma tela ou função">
+              <kbd class="key">Ctrl+F</kbd>
+            </label>
+            <!-- Lembrete de Água due while the panel is open: it shows once the panel closes (water.js) -->
+            <span class="water-wait" title="Hora de beber água: o aviso aparece quando você fechar o Hawk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.4 6.5 8.2 6.5 11.6a6.5 6.5 0 0 1-13 0C5.5 10.7 8.4 6.9 12 2.5z"/></svg></span>
+          </div>
+          <div class="bar-center">
+            <b id="clock"></b><span id="date"></span>
+          </div>
+          <div class="bar-right">
+            <!-- while a track is loaded (panel opened by mouse or Ctrl+Alt+T): prev / play-pause / next (A / S / D work too, no hints shown) -->
+            <!-- media controls + bars sit centred between the clock and the gear -->
+            <span class="bar-mid">
+            <!-- Ctrl+Alt+M: the microphone is muted (between the date and the music controls) -->
+            <span class="bar-mic mic-off" title="Microfone mudo (Ctrl+Alt+M)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path class="arc" d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/><path class="cut" d="M4 3.5l16 17"/></svg></span>
+            <span class="bar-media" id="barMedia">
+              <button class="bar-btn" data-media="prev" aria-label="Anterior (A)"><svg viewBox="0 0 24 24"><path d="M7 6v12M18 6l-6 6 6 6"/></svg></button>
+              <button class="play-btn bar-play" id="barPlay" data-media="toggle" aria-label="Tocar ou pausar (S)"></button>
+              <button class="bar-btn" data-media="next" aria-label="Próxima (D)"><svg viewBox="0 0 24 24"><path d="M17 6v12M6 6l6 6-6 6"/></svg></button>
+              <span class="bar-sep"></span>
+            </span>
+            <span class="eq tiny" id="barEq"><i></i><i></i><i></i><i></i></span>
+            </span>
+            <button class="icon-btn" id="keysBtn" aria-label="Atalhos do teclado" title="Atalhos do teclado">
+              <svg class="keys-ico" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+            </button>
+            <button class="icon-btn" id="menuBtn" aria-label="Ajustes">
+              <svg class="gear" viewBox="0 0 24 24"><path d="M10.3 2.6a1.7 1.7 0 0 1 3.4 0l.1.9a1.7 1.7 0 0 0 2.5 1.1l.8-.5a1.7 1.7 0 0 1 2.4 2.4l-.5.8a1.7 1.7 0 0 0 1.1 2.5l.9.1a1.7 1.7 0 0 1 0 3.4l-.9.1a1.7 1.7 0 0 0-1.1 2.5l.5.8a1.7 1.7 0 0 1-2.4 2.4l-.8-.5a1.7 1.7 0 0 0-2.5 1.1l-.1.9a1.7 1.7 0 0 1-3.4 0l-.1-.9a1.7 1.7 0 0 0-2.5-1.1l-.8.5a1.7 1.7 0 0 1-2.4-2.4l.5-.8a1.7 1.7 0 0 0-1.1-2.5l-.9-.1a1.7 1.7 0 0 1 0-3.4l.9-.1a1.7 1.7 0 0 0 1.1-2.5l-.5-.8a1.7 1.7 0 0 1 2.4-2.4l.8.5a1.7 1.7 0 0 0 2.5-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <main>
+          <!-- HOME -->
+          <section class="view" data-view="home">
+            <div class="tiles">
+              <button class="tile claude-tile" id="claudeTile" data-goto="claude">
+                <span class="tile-label">Claude Code</span>
+                <span class="tile-badge ring" id="claudeRing">
+                  <svg viewBox="0 0 40 40" class="spin"><circle cx="20" cy="20" r="16"/></svg>
+                  <img class="tile-icon" src="icons/claude.svg" alt="">
+                </span>
+                <span class="tile-big" id="claudeBig">0</span>
+                <span class="tile-sub ellipsis" id="claudeSub">tarefas hoje</span>
+                <!-- only on the big card: the steps (Ler / Editar / Executar / Pronto) -->
+                <span class="tile-phases" id="claudePhases" hidden><i></i><i></i><i></i><i></i></span>
+              </button>
+
+              <button class="tile ag-tile" id="agTile" data-state="idle" data-goto="antigravity">
+                <span class="tile-label">Antigravity</span>
+                <span class="tile-badge ring">
+                  <svg viewBox="0 0 40 40" class="spin"><circle cx="20" cy="20" r="16"/></svg>
+                  <img class="tile-icon" src="icons/antigravity.png" alt="">
+                </span>
+                <span class="tile-big" id="agBig">0</span>
+                <span class="tile-sub ellipsis" id="agSub">tarefas hoje</span>
+                <span class="tile-phases" id="agPhases" hidden><i></i><i></i><i></i><i></i></span>
+              </button>
+
+              <!-- GPT Codex (gpt-card.js): Codex through its hooks + the ChatGPT app; opens the agent detail screen -->
+              <button class="tile gpt-tile" id="gptTile" data-state="idle" data-goto="codex">
+                <span class="tile-label">GPT Codex</span>
+                <span class="tile-badge ring">
+                  <svg viewBox="0 0 40 40" class="spin"><circle cx="20" cy="20" r="16"/></svg>
+                  <img class="tile-icon" src="icons/chatgpt.svg" alt="">
+                </span>
+                <span class="tile-big" id="gptBig">0</span>
+                <span class="tile-sub ellipsis" id="gptSub">tarefas hoje</span>
+                <span class="tile-phases" id="gptPhases" hidden><i></i><i></i><i></i><i></i></span>
+              </button>
+
+              <button class="tile music-tile" id="musicTile" data-goto="music">
+                <!-- the cover fills the card; a dark fade on the text side keeps the title readable on any cover -->
+                <span class="tile-art" id="tileArt"></span>
+                <!-- small card only: the Música tab's note, black on its blue -->
+                <span class="music-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke-width="2"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+                <span class="tile-label">Música</span>
+                <span class="tile-big ellipsis" id="musicBig">Sem música</span>
+                <span class="tile-sub ellipsis" id="musicSub">Toque algo</span>
+                <span class="play-btn" id="tilePlay" data-media="toggle" role="button" aria-label="Tocar ou pausar"></span>
+              </button>
+
+              <button class="tile wa-tile" id="waTile" data-wa>
+                <span class="tile-label">WhatsApp</span>
+                <span class="wa-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.41 1.38Q11.44 1.19 12.59 1.22Q13.75 1.25 14.59 1.44Q15.44 1.63 16.34 2Q17.25 2.38 17.28 2.44Q17.31 2.5 17.84 2.78Q18.38 3.06 18.75 3.41Q19.13 3.75 19.19 3.75Q19.25 3.75 19.78 4.28Q20.31 4.81 20.31 4.88Q20.31 4.94 20.66 5.31Q21 5.69 21.53 6.66Q22.06 7.63 22.38 8.66Q22.69 9.69 22.78 10.38Q22.88 11.06 22.88 11.75Q22.88 12.44 22.69 13.56Q22.5 14.69 22.22 15.47Q21.94 16.25 21.66 16.81Q21.38 17.38 21.31 17.41Q21.25 17.44 21.03 17.84Q20.81 18.25 20.63 18.44Q20.44 18.63 20.44 18.69Q20.44 18.75 20.25 18.91Q20.06 19.06 20.06 19.13Q20.06 19.19 19.34 19.84Q18.63 20.5 18.56 20.5Q18.5 20.5 18.16 20.78Q17.81 21.06 17.22 21.38Q16.63 21.69 15.59 22.03Q14.56 22.38 14 22.47Q13.44 22.56 12.31 22.56Q11.19 22.56 10.5 22.44Q9.81 22.31 9.19 22.13Q8.56 21.94 7.94 21.63Q7.31 21.31 7.22 21.31Q7.13 21.31 4.31 22.22Q1.5 23.13 1.44 22.84Q1.38 22.56 2.28 19.94Q3.19 17.31 2.84 16.59Q2.5 15.88 2.25 15.09Q2 14.31 1.88 13.59Q1.75 12.88 1.75 11.78Q1.75 10.69 1.94 9.72Q2.13 8.75 2.44 7.94Q2.75 7.13 3.22 6.34Q3.69 5.56 4.41 4.75Q5.13 3.94 5.19 3.94Q5.25 3.94 5.41 3.75Q5.56 3.56 5.63 3.56Q5.69 3.56 5.78 3.44Q5.88 3.31 5.94 3.31Q6 3.31 6.34 3.03Q6.69 2.75 7.34 2.41Q8 2.06 8.69 1.81Q9.38 1.56 10.41 1.38ZM12.91 3.5Q12.06 3.44 11.28 3.53Q10.5 3.63 9.78 3.84Q9.06 4.06 8.44 4.38Q7.81 4.69 7.78 4.75Q7.75 4.81 7.41 5Q7.06 5.19 6.97 5.31Q6.88 5.44 6.81 5.44Q6.75 5.44 6.16 6.03Q5.56 6.63 5.56 6.69Q5.56 6.75 5.47 6.81Q5.38 6.88 5.38 6.94Q5.38 7 5.28 7.06Q5.19 7.13 5.03 7.44Q4.88 7.75 4.81 7.78Q4.75 7.81 4.44 8.5Q4.13 9.19 3.94 10.19Q3.75 11.19 3.78 12.06Q3.81 12.94 4 13.75Q4.19 14.56 4.56 15.38Q4.94 16.19 5.16 16.47Q5.38 16.75 5.38 16.91Q5.38 17.06 4.91 18.44Q4.44 19.81 6.03 19.34Q7.63 18.88 7.75 19Q7.88 19.13 8.44 19.41Q9 19.69 9.88 19.94Q10.75 20.19 11.22 20.25Q11.69 20.31 12.28 20.31Q12.88 20.31 13.53 20.22Q14.19 20.13 15.03 19.84Q15.88 19.56 16.53 19.19Q17.19 18.81 17.84 18.25Q18.5 17.69 18.5 17.63Q18.5 17.56 18.72 17.38Q18.94 17.19 18.94 17.13Q18.94 17.06 19.03 17Q19.13 16.94 19.13 16.88Q19.13 16.81 19.22 16.75Q19.31 16.69 19.47 16.38Q19.63 16.06 19.69 16.03Q19.75 16 20.13 15.13Q20.5 14.25 20.66 13.47Q20.81 12.69 20.81 11.75Q20.81 10.81 20.66 10.06Q20.5 9.31 20.19 8.59Q19.88 7.88 19.81 7.84Q19.75 7.81 19.72 7.69Q19.69 7.56 19.41 7.22Q19.13 6.88 19.13 6.81Q19.13 6.75 18.97 6.63Q18.81 6.5 18.81 6.44Q18.81 6.38 18.13 5.75Q17.44 5.13 16.56 4.63Q15.69 4.13 14.72 3.84Q13.75 3.56 12.91 3.5ZM7.94 6.97Q8.38 6.56 9 6.56Q9.63 6.56 9.75 6.66Q9.88 6.75 10 7Q10.13 7.25 10.47 8.19Q10.81 9.13 10.81 9.44Q10.81 9.75 10.66 10.06Q10.5 10.38 10.22 10.69Q9.94 11 10.22 11.47Q10.5 11.94 10.75 12.19Q11 12.44 11 12.5Q11 12.56 11.56 13.06Q12.13 13.56 12.81 13.94Q13.5 14.31 13.63 14.31Q13.75 14.31 14.34 13.66Q14.94 13 15.22 13.03Q15.5 13.06 16.34 13.5Q17.19 13.94 17.53 14.19Q17.88 14.44 17.84 14.81Q17.81 15.19 17.63 15.69Q17.44 16.19 17.25 16.44Q17.06 16.69 16.63 16.94Q16.19 17.19 15.81 17.28Q15.44 17.38 14.94 17.34Q14.44 17.31 13.66 17.03Q12.88 16.75 12.09 16.34Q11.31 15.94 10.97 15.63Q10.63 15.31 10.56 15.31Q10.5 15.31 9.91 14.72Q9.31 14.13 9.31 14.06Q9.31 14 8.97 13.63Q8.63 13.25 8.63 13.19Q8.63 13.13 8.25 12.63Q7.88 12.13 7.81 11.94Q7.75 11.75 7.69 11.72Q7.63 11.69 7.34 10.97Q7.06 10.25 7 9.91Q6.94 9.56 6.94 9.22Q6.94 8.88 7.03 8.47Q7.13 8.06 7.31 7.72Q7.5 7.38 7.94 6.97Z"/></svg><b class="wa-count" id="waCount">0</b></span>
+                <span class="tile-big" id="waBig">Escrever</span>
+                <span class="tile-sub ellipsis" id="waSub">nenhum contato ainda</span>
+              </button>
+
+              <!-- Extra cards, shown when fewer than 4 of the cards above are on (home.js) -->
+              <button class="tile util-tile timer-tile" id="timerTile" hidden>
+                <span class="tile-label">Temporizador</span>
+                <span class="util-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><rect class="fill" x="9.5" y="1.5" width="5" height="3" rx="1"/><path class="fill" d="M17.6 5.6l1.4-1.4 1.6 1.6-1.4 1.4z"/><circle class="fill" cx="12" cy="13.5" r="8.5"/><path class="cut" d="M12 13.5V9M12 13.5l3 2"/></svg></span>
+                <span class="tile-big" id="timerBig"></span>
+                <span class="tile-sub ellipsis" id="timerSub">Pronto para contar</span>
+              </button>
+
+              <button class="tile util-tile notes-tile" id="notesTile" hidden>
+                <span class="tile-label">Notas e A Fazer</span>
+                <span class="util-badge stroke" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 15h4"/></svg></span>
+                <span class="tile-big" id="notesBig"></span>
+                <span class="tile-sub ellipsis" id="notesSub">Suas notas</span>
+              </button>
+
+              <button class="tile util-tile water-tile" id="waterTile" hidden>
+                <span class="tile-label">Lembrete de Água</span>
+                <span class="util-badge stroke" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5c3.6 4.4 6.5 8.2 6.5 11.6a6.5 6.5 0 0 1-13 0C5.5 10.7 8.4 6.9 12 2.5z"/></svg></span>
+                <span class="tile-big" id="waterBig"></span>
+                <span class="tile-sub ellipsis" id="waterSub">A cada 1 h</span>
+              </button>
+            </div>
+            <!-- "Ativar modo completo do menu" (Ajustes > Sistema): every screen and function as a card, instead of
+                 the cards above (full-menu.js) -->
+            <div class="fm" id="fullMenu"></div>
+          </section>
+
+          <!-- CLAUDE -->
+          <section class="view" data-view="claude">
+            <!-- "Foco": the 4 steps on top, the timer large, what it is doing, the detail in a box (asking: the
+                 request with its buttons). Finished (.finished): the timer on the left, the answer on the right. -->
+            <div class="claude-detail" id="cdView">
+              <div class="phases" id="phases">
+                <div class="phase" data-phase="read"><i></i><span>Ler</span></div>
+                <div class="phase" data-phase="edit"><i></i><span>Editar</span></div>
+                <div class="phase" data-phase="run"><i></i><span>Executar</span></div>
+                <div class="phase" data-phase="done"><i></i><span>Pronto</span></div>
+              </div>
+              <div class="cd-who">
+                <div class="project"><img class="proj-icon" id="cdIcon" src="icons/claude.svg" alt=""><span id="cdProject" class="ellipsis">nenhuma sessão ainda</span></div>
+                <div class="sessions" id="cdSessions"></div>
+              </div>
+              <div class="cd-timer" id="cdTimer">0:00</div>
+              <div class="cd-status" id="cdStatus">Aguardando o Claude</div>
+              <div class="cd-card" id="cdCard">
+                <div class="cd-card-head"><span class="chip" id="cdChip">—</span><span id="cdFile" class="ellipsis"></span><span class="cd-note" id="cdNote"></span></div>
+                <div class="cd-card-body" id="cdBody">Envie um pedido no Claude Code e ele aparece aqui.</div>
+                <div class="cd-actions" id="cdActions" hidden>
+                  <button class="cd-btn allow" data-permission="allow">Permitir</button>
+                  <button class="cd-btn deny" data-permission="deny">Negar</button>
+                  <button class="cd-btn" data-permission="terminal" title="Deixa o Claude perguntar no terminal">Terminal</button>
+                </div>
+                <div class="cd-question" id="cdQuestion" hidden>
+                  <div class="cd-options" id="cdOptions"></div>
+                  <div class="cd-actions">
+                    <button class="cd-btn allow" id="cdQOk" hidden>Enviar</button>
+                    <button class="cd-btn" id="cdQTerminal" title="Deixa o Claude perguntar no terminal">Terminal</button>
+                  </div>
+                </div>
+                <div class="cd-actions" id="cdReply" hidden>
+                  <button class="cd-btn reply" id="cdReplyBtn"><kbd class="key">K</kbd>Ver resposta</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- AJUSTES (settings-view.js): grid of cards (.fm-card) + one sub-screen per card with "Voltar" -->
+          <section class="view" data-view="settings">
+            <div class="settings" id="settingsRoot">
+              <div class="set-home-head" id="setHomeHead" hidden>
+                <button class="wt-back" id="setHomeBack" title="Voltar" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Voltar</span></button>
+              </div>
+              <div class="set-home" id="setHome"></div>
+              <div class="set-sub" id="setSub" hidden>
+                <div class="set-sub-head">
+                  <button class="wt-back" id="setSubBack" title="Voltar (Esc)" aria-label="Voltar (Esc)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Voltar</span></button>
+                  <span class="set-sub-title" id="setSubTitle"></span>
+                </div>
+
+                <!-- Geral -->
+                <div class="set-pane" data-pane="geral" hidden>
+                  <div class="set-group">
+                    <label class="set-row"><span>Abrir sempre no modo completo<small>Desligado, o Início mostra os cards em destaque, com a busca e a aba Apps (G) para ver tudo quando quiser. Ligado, abre sempre com todas as telas e funções em cards</small></span><input type="checkbox" class="switch" role="switch" data-setting="fullMenu"></label>
+                    <label class="set-row"><span id="autostartLabel">Iniciar com o Windows</span><input type="checkbox" class="switch" role="switch" data-setting="autostart"></label>
+                    <label class="set-row"><span>Olhos seguem o mouse</span><input type="checkbox" class="switch" role="switch" data-setting="followMouse"></label>
+                    <label class="set-row"><span>Modo gamer<small>Em jogos e apps em tela cheia, o Hawk fica atrás deles e volta ao topo quando você sai da tela cheia</small></span><input type="checkbox" class="switch" role="switch" data-setting="gameMode"></label>
+                    <div class="set-row" id="linuxGameModeWarn" hidden>
+                      <span><small>No GNOME, funciona melhor com a extensão do Hawk ativa (apps Wayland nativos em tela cheia podem não ser detectados sem ela).</small></span>
+                    </div>
+                  </div>
+                  <div class="set-group" id="linuxSysGroup" hidden>
+                    <div class="set-row size-row" id="linuxOnTopRow">
+                      <span>Sempre no topo no Linux<small id="linuxOnTopSub">Verificar compatibilidade do notch no seu desktop</small></span>
+                      <button type="button" class="size-open" id="linuxOnbBtn">Abrir guia</button>
+                    </div>
+                    <div class="set-row" id="linuxSecretWarn" hidden>
+                      <span>Armazenamento local ativo<small>Serviço de chaveiro (Secret Service) indisponível nesta sessão; credenciais protegidas em arquivo local 0600.</small></span>
+                    </div>
+                  </div>
+                  <div class="set-hint" data-shortcut-for="toggle"></div>
+                  <div class="set-actions">
+                    <button class="set-btn" data-app="reload">Recarregar</button>
+                    <button class="set-btn danger" data-app="quit">Sair do Hawk</button>
+                  </div>
+                </div>
+
+                <!-- Personalizar o Hawk -->
+                <div class="set-pane" data-pane="personalizar" hidden>
+                  <div class="set-group">
+                    <div class="set-row size-row">
+                      <span>Cores do Hawk<small>Cores do Hawk, dos olhos, do brilho e da borda</small></span>
+                      <span class="cust-dots" id="custDots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                      <button class="size-open" id="custOpen">Ajustar</button>
+                    </div>
+                    <div class="set-row size-row">
+                      <span>Cores do menu<small id="menuCustNow">Fundo e cor do texto do painel aberto</small></span>
+                      <span class="cust-dots" id="menuCustDots" aria-hidden="true"><i></i><i></i></span>
+                      <button class="size-open" id="menuCustOpen">Ajustar</button>
+                    </div>
+                    <label class="set-row"><span>Modo Relógio<small>Mostra o relógio no lugar dos olhos</small></span><input type="checkbox" class="switch" role="switch" data-setting="clockMode"></label>
+                    <div class="set-row size-row clock-eye-row" id="eyesStyleRow">
+                      <span>Alterar estilo dos olhos do Hawk<small id="eyesNow">Padrão</small><small class="clock-mode-hint">Desligue o Modo Relógio em Personalizar o Hawk para usar os olhos</small></span>
+                      <button class="size-open" id="eyesOpen">Alterar</button>
+                    </div>
+                    <div class="set-row size-row clock-size-row" id="sizeRow">
+                      <span>Tamanho do Hawk<small id="sizeNow">168 × 34 px (padrão)</small><small class="clock-mode-hint">Com o Modo Relógio ligado, o notch tem tamanho fixo.</small></span>
+                      <button class="size-open" id="sizeOpen">Ajustar</button>
+                    </div>
+                    <label class="set-row"><span>Luz em volta</span><input type="checkbox" class="switch" role="switch" data-setting="glow"></label>
+                  </div>
+                </div>
+
+                <!-- Personalizar atalhos do menu rápido -->
+                <div class="set-pane" data-pane="quicktabs" hidden>
+                  <div class="set-group" id="quickTabsList"></div>
+                  <div class="set-actions">
+                    <button class="set-btn" id="quickTabsReset">Restaurar padrão</button>
+                  </div>
+                </div>
+
+                <!-- Claude Code -->
+                <div class="set-pane" data-pane="claude" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Claude Code<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="claude"></label>
+                    <label class="set-row"><span>Conectar ao Claude Code<small>Card do Claude via hooks</small></span><input type="checkbox" class="switch" role="switch" data-setting="claude"></label>
+                    <label class="set-row"><span>Aprovar pelo Hawk<small>Permitir ou negar pedidos do Claude no painel</small></span><input type="checkbox" class="switch" role="switch" data-setting="approvals"></label>
+                    <label class="set-row"><span>Responder pelo Hawk<small>Botão Responder quando o Claude termina (espera até 5 min)</small></span><input type="checkbox" class="switch" role="switch" data-setting="replies"></label>
+                  </div>
+                </div>
+
+                <!-- Antigravity -->
+                <div class="set-pane" data-pane="antigravity" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Antigravity<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="antigravity"></label>
+                    <label class="set-row"><span>Conectar ao Antigravity<small>Card do Antigravity pelo histórico local do agente (experimental)</small></span><input type="checkbox" class="switch" role="switch" data-setting="antigravity"></label>
+                    <label class="set-row ag-sub"><span>Ver resposta pelo Hawk<small>Botão Ver resposta quando o Antigravity termina. Aprovar e responder não dá: o Antigravity não aceita comandos de fora</small></span><input type="checkbox" class="switch" role="switch" data-setting="agReplies"></label>
+                  </div>
+                </div>
+
+                <!-- GPT Codex (service id "chatgpt"): Codex through its hooks (codex.rs) + the ChatGPT app (chatgpt.rs) -->
+                <div class="set-pane" data-pane="chatgpt" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar GPT Codex<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="chatgpt"></label>
+                    <label class="set-row"><span>Conectar ao Codex<small>Card do Codex (app e linha de comando) via hooks. Depois de ligar, confie nos hooks do Hawk uma vez (passos abaixo)</small></span><input type="checkbox" class="switch" role="switch" data-setting="codex"></label>
+                    <!-- trust tutorial + "Testar conexão" (gpt-card.js, codex.rs test()) -->
+                    <div class="codex-help" id="codexHelp">
+                      <div class="codex-help-title">Confiar nos hooks do Hawk (uma vez)</div>
+                      <ol class="codex-steps">
+                        <li>Ligue <b>Conectar ao Codex</b> acima.</li>
+                        <li>Abra o <span data-win-shell>PowerShell</span> e rode o Codex no modo terminal:
+                          <span class="codex-cmd"><code id="codexCmd">codex</code><button type="button" class="set-hint-link" id="codexCmdCopy">Copiar</button></span>
+                        </li>
+                        <li>Dentro dele, digite <code>/hooks</code> e aperte Enter.</li>
+                        <li>Aperte <kbd class="key">t</kbd> para confiar em todos os hooks (<i>trust all</i>). Depois saia com <code>/quit</code>.</li>
+                        <li>Clique em <b>Testar conexão</b>.</li>
+                      </ol>
+                      <div class="codex-test-row">
+                        <button type="button" class="set-btn" id="codexTestBtn">Testar conexão</button>
+                        <span class="codex-test-msg" id="codexTestMsg"></span>
+                      </div>
+                      <small class="codex-help-note">O teste abre o Codex escondido por alguns segundos; o Hawk barra a mensagem de teste antes de ela chegar ao modelo, então não gasta o seu plano. Se o Hawk mudar de porta, confie de novo.</small>
+                    </div>
+                    <label class="set-row"><span>Aprovar pelo Hawk<small>Permitir ou negar pedidos do Codex no painel</small></span><input type="checkbox" class="switch" role="switch" data-setting="codexApprovals"></label>
+                    <label class="set-row" id="chatgptAppRow"><span>Acompanhar o app ChatGPT<small>Avisa quando o app ChatGPT do Windows termina uma resposta (só observa a janela, sem conta nem senha)</small></span><input type="checkbox" class="switch" role="switch" data-setting="chatgpt"></label>
+                    <div class="set-row" id="linuxGptNote" hidden>
+                      <span>App ChatGPT Desktop<small>O monitoramento da janela do app ChatGPT está disponível apenas no Windows. O Codex via hooks/terminal funciona normalmente no Linux.</small></span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- WhatsApp -->
+                <div class="set-pane" data-pane="whatsapp" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar WhatsApp<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="whatsapp"></label>
+                    <label class="set-row"><span>Card do WhatsApp<small>Mensagens recebidas, responder e escrever para contatos</small></span><input type="checkbox" class="switch" role="switch" data-setting="whatsapp"></label>
+                    <label class="set-row wa-sub"><span>Enviar em segundo plano<small>Pelo WhatsApp Desktop, sem abrir a janela dele</small></span><input type="checkbox" class="switch" role="switch" data-setting="waBackground"></label>
+                    <div class="wa-ai-box" id="waAiBox">
+                      <div class="wa-ai-head">
+                        <b>Sugestões com a sua IA</b>
+                        <span class="wa-ai-badge" id="waAiBadge" hidden>Conectado ✓</span>
+                      </div>
+                      <!-- which AI writes them (settings-view.js syncWaAiUi; wa_suggest.rs): the tutorial of the one picked -->
+                      <div class="wa-ai-label">Escolha a IA que vai escrever as sugestões:</div>
+                      <div class="wa-ai-pick" id="waAiPick" role="radiogroup" aria-label="IA das sugestões">
+                        <button type="button" class="wa-ai-opt" data-ai="claude" role="radio"><img src="icons/claude.svg" alt=""><span>Claude</span></button>
+                        <button type="button" class="wa-ai-opt" data-ai="codex" role="radio"><span class="wa-ai-ico gpt"><img src="icons/chatgpt.svg" alt=""></span><span>Codex</span></button>
+                        <button type="button" class="wa-ai-opt" data-ai="gemini" role="radio"><img src="icons/gemini.svg" alt=""><span>Gemini</span></button>
+                      </div>
+                      <ol class="wa-ai-steps" data-ai-steps="claude" hidden>
+                        <li>As sugestões usam o <b>Claude Code</b> do seu PC, com a sua própria conta do Claude. O Hawk não manda suas conversas para nenhum outro lugar além do Claude.</li>
+                        <li><span>Instale o Claude Code</span> <button class="size-open wa-setup-btn" data-url="https://code.claude.com/docs/en/setup" type="button">Instalar Claude Code</button></li>
+                        <li>Abra o terminal, rode <code>claude</code> e entre na sua conta uma vez.</li>
+                        <li>Clique em <b>Testar conexão</b>.</li>
+                      </ol>
+                      <ol class="wa-ai-steps" data-ai-steps="codex" hidden>
+                        <li>As sugestões usam o <b>Codex</b> do seu PC, com a sua conta do ChatGPT (funciona no plano grátis, dentro do limite dele). O Hawk não manda suas conversas para nenhum outro lugar além da OpenAI.</li>
+                        <li><span>Instale o app do Codex</span> <button class="size-open wa-setup-btn" data-url="https://chatgpt.com/codex" type="button">Baixar Codex</button></li>
+                        <li>Abra o Codex e entre com a sua conta do ChatGPT uma vez.</li>
+                        <li>Clique em <b>Testar conexão</b>. Cada sugestão leva uns 5 segundos e não fica no histórico do Codex.</li>
+                      </ol>
+                      <ol class="wa-ai-steps" data-ai-steps="gemini" hidden>
+                        <li>As sugestões usam o <b>Gemini CLI</b>, com a sua conta Google (grátis, dentro do limite diário). O Hawk não manda suas conversas para nenhum outro lugar além do Google.</li>
+                        <li>Com o <b>Node.js</b> instalado, rode no <span data-win-shell>PowerShell</span>:
+                          <span class="wa-ai-cmd"><code>npm install -g @google/gemini-cli</code><button type="button" class="set-hint-link" data-copy="npm install -g @google/gemini-cli">Copiar</button></span>
+                          <button class="size-open wa-setup-btn" data-url="https://geminicli.com/docs/get-started/" type="button">Ver instruções</button>
+                        </li>
+                        <li>Rode <code>gemini</code> no terminal e entre com a sua conta Google uma vez.</li>
+                        <li>Clique em <b>Testar conexão</b>.</li>
+                      </ol>
+                      <div class="wa-ai-actions">
+                        <button class="size-open primary" id="waAiTestBtn" type="button">Testar conexão</button>
+                        <button class="set-hint-link" id="waAiRetestBtn" type="button" hidden>Testar de novo</button>
+                        <small class="wa-ai-status" id="waAiStatus" role="status" hidden></small>
+                      </div>
+                    </div>
+                    <label class="set-row wa-sub wa-ai-gated"><span>Sugestões do <span id="waAiName">Claude</span><small class="wa-ai-desc">Prepara uma resposta quando chega mensagem (usa o seu plano)</small><small class="wa-ai-lock-hint">Teste a conexão para liberar.</small></span><input type="checkbox" class="switch" role="switch" data-setting="waSuggest"></label>
+                    <label class="set-row wa-sub wa-ai-gated"><span>Sugestão para todos<small class="wa-ai-desc">Desligado: só para os contatos marcados com sugestão automática</small><small class="wa-ai-lock-hint">Teste a conexão para liberar.</small></span><input type="checkbox" class="switch" role="switch" data-setting="waSuggestAll"></label>
+                  </div>
+                </div>
+
+                <!-- Música -->
+                <div class="set-pane" data-pane="music" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Música<small>Liga ou desliga o card, os controles e os atalhos de música</small></span><input type="checkbox" class="switch" role="switch" data-service="music"></label>
+                    <label class="set-row"><span>Animação da música</span><input type="checkbox" class="switch" role="switch" data-setting="musicAnim"></label>
+                    <label class="set-row"><span>Mostrar música ao trocar<small>Ao voltar, dar play ou passar, o Hawk cresce um pouco e mostra a música e o artista</small></span><input type="checkbox" class="switch" role="switch" data-setting="musicPeek"></label>
+                  </div>
+                  <div class="set-hint" data-shortcut-for="music"></div>
+                </div>
+
+                <!-- Sons Ambientes -->
+                <div class="set-pane" data-pane="ambient" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Sons Ambientes<small>Chuva, trovões, ondas do mar, cafeteria e lareira em segundo plano</small></span><input type="checkbox" class="switch" role="switch" data-service="ambient"></label>
+                    <div class="set-row size-row"><span>Sons Ambientes<small id="setAmbientSub">Escolha um som ambiente para ouvir</small></span><button class="size-open" data-open-service="ambient">Abrir</button></div>
+                  </div>
+                </div>
+
+                <!-- Temporizador -->
+                <div class="set-pane" data-pane="timer" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Temporizador<small>Contagem regressiva no notch com alerta ao terminar</small></span><input type="checkbox" class="switch" role="switch" data-service="timer"></label>
+                    <div class="set-row size-row"><span>Temporizador<small>Definir horas, minutos e segundos</small></span><button class="size-open" data-open-service="timer">Abrir</button></div>
+                  </div>
+                  <div class="set-hint" data-shortcut-for="timer"></div>
+                </div>
+
+                <!-- Lembrete de Água -->
+                <div class="set-pane" data-pane="water" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Lembrete de Água<small>Lembra você de beber água no intervalo escolhido</small></span><input type="checkbox" class="switch" role="switch" data-service="water"></label>
+                    <div class="set-row size-row"><span>Intervalo dos lembretes<small id="setWaterSub">Desativado</small></span><button class="size-open" data-open-service="water">Configurar</button></div>
+                  </div>
+                </div>
+
+                <!-- Notas e A Fazer -->
+                <div class="set-pane" data-pane="notes" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Notas e A Fazer<small>Lembretes e listas em papel na borda direita da tela ou guardados no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="notes"></label>
+                    <div class="set-row size-row"><span>Nova nota<small>Criar um Lembrete ou lista A Fazer</small></span><button class="size-open" data-open-service="notes">Criar nota</button></div>
+                  </div>
+                  <div class="set-hint" data-shortcut-for="notes"></div>
+                </div>
+
+                <!-- Captura de Tela -->
+                <div class="set-pane" data-pane="shot" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Captura de Tela<small>Recorta parte da tela para anotar, copiar ou salvar como PNG</small></span><input type="checkbox" class="switch" role="switch" data-service="shot"></label>
+                    <div class="set-row size-row"><span>Nova captura<small>Selecionar uma área da tela agora</small></span><button class="size-open" data-open-service="shot">Capturar</button></div>
+                  </div>
+                  <div class="set-hint" data-shortcut-for="shot"></div>
+                </div>
+
+                <!-- Coletor de Cor -->
+                <div class="set-pane" data-pane="picker" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Coletor de Cor<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="picker"></label>
+                    <label class="set-row"><span>Coletor de Cor<small>Pega a cor de qualquer ponto da tela com lupa e guarda as últimas 8 cores</small></span><input type="checkbox" class="switch" role="switch" data-setting="colorPicker"></label>
+                  </div>
+                  <div class="set-hint" data-shortcut-for="picker"></div>
+                </div>
+
+                <!-- Coletor de Texto -->
+                <div class="set-pane" data-pane="ocr" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Coletor de Texto<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="ocr"></label>
+                    <label class="set-row"><span>Coletor de texto<small>Arraste sobre qualquer parte da tela e o texto vai para a área de transferência</small></span><input type="checkbox" class="switch" role="switch" data-setting="textGrab"></label>
+                  </div>
+                  <div class="set-hint" data-shortcut-for="ocr"></div>
+                  <div class="md-box" id="linuxOcrMissing" hidden>
+                    <p>O OCR no Linux usa o <b>Tesseract</b> com idioma português (<code>por+eng</code>).</p>
+                    <small id="linuxOcrCmd"></small>
+                    <div class="md-btns">
+                      <button class="size-open" id="linuxOcrCopy" type="button">Copiar comando</button>
+                      <button class="size-open primary" id="linuxOcrInstall" type="button">Instalar (pede senha)</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Conversão de Arquivos -->
+                <div class="set-pane" data-pane="convert" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Conversão de Arquivos<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="convert"></label>
+                    <label class="set-row"><span>Conversão de arquivos em tempo real<small>Solte um arquivo no Hawk e escolha o formato: imagens, vídeo, áudio, documentos, planilhas, apresentações, 3D e CAD, tudo offline no seu PC</small></span><input type="checkbox" class="switch" role="switch" id="convSwitch"></label>
+                    <div class="md-box" id="convFolderBox" hidden>
+                      <p>Para ligar, escolha onde os arquivos convertidos vão ser salvos:</p>
+                      <div class="md-btns"><button class="size-open" id="convCreate">Criar pasta "Arquivos convertidos"</button><button class="size-open" id="convChoose">Selecionar pasta</button></div>
+                      <small>A primeira opção cria a pasta <b>Documentos\Arquivos convertidos</b>. Em "Selecionar pasta" você escolhe outra.</small>
+                    </div>
+                    <div class="md-box conv-box" id="convBox" hidden>
+                      <label class="set-row conv-sub" id="convGlobalRow"><span>Abrir ao arrastar um arquivo em qualquer lugar<small id="convGlobalNote">Ligado: o Hawk abre assim que você começa a arrastar um arquivo no Windows. Desligado: só quando o arquivo passa por cima do Hawk</small></span><input type="checkbox" class="switch" role="switch" data-setting="convertGlobal"></label>
+                      <div class="conv-folder"><small id="convFolderText"></small><button class="size-open" id="convChange">Trocar pasta</button></div>
+                      <p class="conv-eng-title">Extensões de conversão <small>baixadas só quando você quiser; funcionam sem internet</small></p>
+                      <div class="conv-engines" id="convEngines"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Conversor MarkItDown -->
+                <div class="set-pane" data-pane="markitdown" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Conversor MarkItDown<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="markitdown"></label>
+                    <label class="set-row"><span>Conversor MarkItDown<small>A aba O converte PDF, Word, PowerPoint, Excel, imagens, áudio, HTML e mais em .md</small></span><input type="checkbox" class="switch" role="switch" id="mdSwitch"></label>
+                    <div class="md-box" id="mdFolderBox" hidden>
+                      <p>Para ligar, escolha onde os arquivos .md vão ser salvos:</p>
+                      <div class="md-btns"><button class="size-open" id="mdCreate">Criar pasta do Hawk</button><button class="size-open" id="mdChoose">Selecionar pasta</button></div>
+                      <small>"Criar pasta do Hawk" cria a pasta <b>Documentos\MDs do Hawk</b>, e todos os .md gerados vão ser salvos nela. Em "Selecionar pasta" você escolhe outra.</small>
+                    </div>
+                    <div class="md-box" id="mdStatus" hidden>
+                      <div class="md-progress" id="mdProgress" hidden><i id="mdBar"></i></div>
+                      <small id="mdText"></small>
+                      <div class="md-btns" id="mdReadyBtns" hidden><button class="size-open" id="mdChange">Trocar pasta</button></div>
+                      <div id="mdVenvBox" hidden>
+                        <small id="mdVenvCmd"></small>
+                        <div class="md-btns">
+                          <button class="size-open" id="mdVenvCopy" type="button">Copiar comando</button>
+                          <button class="size-open primary" id="mdVenvInstall" type="button">Instalar python3-venv (pede senha)</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Kit Desenvolvedor -->
+                <div class="set-pane" data-pane="devkit" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Kit Desenvolvedor<small>Geradores de dados de teste (CPF, CNPJ, placa, SUS, cartão), contador, comparador e leitor de QR Code</small></span><input type="checkbox" class="switch" role="switch" data-service="devkit"></label>
+                    <div class="set-row size-row"><span>Kit Desenvolvedor<small>Abrir a janela do Kit Desenvolvedor</small></span><button class="size-open" data-open-service="devkit">Abrir</button></div>
+                  </div>
+                </div>
+
+                <!-- Bluetooth e Dispositivos -->
+                <div class="set-pane" data-pane="devices" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Bluetooth e Dispositivos<small>Microfone mudo no notch, dispositivos Bluetooth, dongles 2.4 GHz, alertas de bateria e Galaxy Buds</small></span><input type="checkbox" class="switch" role="switch" data-service="devices"></label>
+                    <div class="set-row size-row"><span>Dispositivos conectados<small>Ver dispositivos Bluetooth e dongles com bateria</small></span><button class="size-open" data-open-service="devices">Mostrar</button></div>
+                  </div>
+                  <div class="set-hint" data-shortcut-for="devices"></div>
+                </div>
+
+                <!-- Gerenciar Arquivos Celular -->
+                <div class="set-pane" data-pane="phone" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Gerenciar Arquivos Celular<small>Fotos, vídeos, APKs e arquivos do Android pelo Wi-Fi, com QR Code e reconexão em 1 clique</small></span><input type="checkbox" class="switch" role="switch" data-service="phone"></label>
+                    <div class="set-row size-row"><span>Gerenciar Arquivos Celular<small>Abrir a janela do gerenciador de arquivos</small></span><button class="size-open" data-open-service="phone">Abrir</button></div>
+                  </div>
+                </div>
+
+                <!-- Compartilhamento de Mouse -->
+                <div class="set-pane" data-pane="kvm" hidden>
+                  <div class="set-group">
+                    <label class="set-row set-master"><span>Ativar Compartilhamento de Teclado e Mouse<small>Liga ou desliga o serviço por completo no Hawk</small></span><input type="checkbox" class="switch" role="switch" data-service="kvm"></label>
+                    <div class="set-row size-row"><span>Compartilhamento de Teclado e Mouse<small>Configurar pareamento, borda do monitor e área de transferência entre PCs</small></span><button class="size-open" data-open-service="kvm">Abrir janela</button></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ATALHOS (keyboard button next to the gear): every keyboard shortcut and what it does -->
+          <section class="view" data-view="keys">
+            <div class="keys-list" id="keysList">
+              <!-- "Editar atalhos": click a shortcut, press the new combination (shortcuts-view.js) -->
+              <div class="keys-edit-bar">
+                <button class="wt-back keys-back" id="keysBack" hidden title="Voltar" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Voltar</span></button>
+                <button class="set-btn" id="keysEdit">Editar atalhos</button>
+                <button class="set-btn" id="keysReset" hidden>Restaurar todos</button>
+              </div>
+              <p class="keys-msg" id="keysMsg" hidden></p>
+              <div class="set-group" id="linuxKeysWarn" hidden>
+                <div class="set-row size-row">
+                  <span>Atalhos globais no Wayland<small id="linuxKeysWarnText">No Wayland sem suporte ao portal GlobalShortcuts, configure os atalhos pelo ambiente gráfico chamando hawk --acao.</small></span>
+                  <button type="button" class="size-open" id="linuxGnomeKeysBtn" hidden>Configurar no GNOME</button>
+                </div>
+                <div class="set-row" id="linuxKeysStatusRow" hidden><small id="linuxKeysStatus"></small></div>
+              </div>
+              <!-- swap confirmation modal when a combination belongs to a disabled service -->
+              <div class="keys-swap-modal" id="keysSwapModal" hidden role="dialog" aria-modal="true">
+                <div class="keys-swap-card">
+                  <p id="keysSwapText"></p>
+                  <div class="keys-swap-btns">
+                    <button class="set-btn" id="keysSwapCancel">Cancelar</button>
+                    <button class="set-btn primary" id="keysSwapConfirm">Trocar</button>
+                  </div>
+                </div>
+              </div>
+              <!-- categories as titles outside; under each, one card per service (css/settings.css .set-group) -->
+              <h3 class="keys-cat">De qualquer lugar, sem abrir o Hawk</h3>
+              <!-- the global shortcuts, one card per service, built from the saved ones (shortcuts-view.js) -->
+              <div class="keys-cards" id="keysGlobal"></div>
+              <h3 class="keys-cat" id="keysToggleHead">Com o painel aberto pelo Ctrl+Alt+H</h3>
+              <section class="set-group" id="keysQuickTabsDynamic"></section>
+              <section class="set-group">
+                <div class="key-row"><span class="key-combo"><kbd class="key">G</kbd></span><span>Apps: mostra todas as telas e funções (de novo, volta aos cards em destaque)</span></div>
+              </section>
+              <h3 class="keys-cat">Com o painel aberto (mouse ou teclado)</h3>
+              <section class="set-group" data-key-service="music">
+                <div class="key-row"><span class="key-combo"><kbd class="key">A</kbd><kbd class="key">S</kbd><kbd class="key">D</kbd></span><span>Música: anterior, tocar ou pausar, próxima</span></div>
+                <div class="key-row"><span class="key-combo"><kbd class="key">K</kbd><kbd class="key">L</kbd></span><span>Na tela da Música: abaixa e aumenta o volume</span></div>
+              </section>
+              <section class="set-group" data-key-service="claude,antigravity">
+                <div class="key-row"><span class="key-combo"><kbd class="key">K</kbd></span><span>Na tela do Claude ou do Antigravity: Ver resposta</span></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- TAMANHO (opened from Ajustes): live real-size preview of the closed notch + two sliders -->
+          <section class="view" data-view="size">
+            <div class="size-stage">
+              <div class="size-preview" id="sizePreview">
+                <span class="eye"></span><span class="eye"></span>
+                <span class="notch-clock" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="size-sliders">
+              <p class="clock-mode-hint" id="sizeClockHint">Com o Modo Relógio ligado, o notch tem tamanho fixo.</p>
+              <label class="size-slider" id="sizeWRow">
+                <span>Horizontal</span>
+                <input class="range dot" id="sizeW" type="range" min="100" max="320" step="1" aria-label="Tamanho horizontal">
+                <b id="sizeWVal">168 px</b>
+              </label>
+              <label class="size-slider" id="sizeHRow">
+                <span>Vertical</span>
+                <input class="range dot" id="sizeH" type="range" min="24" max="60" step="1" aria-label="Tamanho vertical">
+                <b id="sizeHVal">34 px</b>
+              </label>
+              <label class="size-slider" id="sizePropRow" hidden>
+                <span>Tamanho</span>
+                <input class="range dot" id="sizeScale" type="range" min="24" max="60" step="1" aria-label="Tamanho proporcional">
+                <b id="sizeScaleVal">100%</b>
+              </label>
+            </div>
+            <div class="size-actions">
+              <button class="set-btn" id="sizeDefault">Padrão</button>
+              <button class="set-btn" id="sizeCancel">Cancelar</button>
+              <button class="set-btn primary" id="sizeApply">Aplicar</button>
+            </div>
+          </section>
+
+          <!-- ESTILO DOS OLHOS (opened from Ajustes, eyes-view.js): the notch at its real size with the style picked
+               below, live; saved only on Aplicar -->
+          <section class="view" data-view="eyes">
+            <div class="eyes-pick">
+              <div class="size-stage eyes-stage">
+                <div class="size-preview eyes-pv" id="eyesPreview"><span class="eye"></span><span class="eye"></span></div>
+              </div>
+              <div class="eyes-list" id="eyesList" role="radiogroup" aria-label="Estilo dos olhos"></div>
+              <div class="size-actions">
+                <button class="set-btn" id="eyesCancel">Cancelar</button>
+                <button class="set-btn primary" id="eyesApply">Aplicar</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- PERSONALIZAR (opened from Ajustes): every colour at once on a live preview; saved only on Aplicar -->
+          <section class="view" data-view="colors">
+            <div class="cust">
+              <div class="cust-stage" id="custPreview">
+                <div class="size-preview cust-notch"><span class="eye"></span><span class="eye"></span><span class="notch-clock" aria-hidden="true"></span></div>
+              </div>
+              <!-- swatches filled in by settings-view.js; the first one is the default, + opens the colour picker -->
+              <div class="set-row color-row"><span>Cor do Hawk</span><div class="swatches" data-color="panelColor"></div></div>
+              <div class="set-row color-row clock-eye-row" id="eyeColorRow" data-eye-color><span>Cor dos olhos<small class="eyes-own">O estilo de olhos escolhido tem cores próprias</small><small class="clock-mode-hint">Desligue o Modo Relógio em Personalizar o Hawk para usar os olhos</small></span><div class="swatches" data-color="eyeColor"></div></div>
+              <div class="set-row color-row clock-eye-row" id="glintColorRow" data-eye-glint><span>Brilho dos olhos<small class="glint-sub">O pontinho de reflexo</small><small class="eyes-own">O estilo de olhos escolhido não possui reflexo</small><small class="clock-mode-hint">Desligue o Modo Relógio em Personalizar o Hawk para usar os olhos</small></span><div class="swatches" data-color="glintColor"></div></div>
+              <div class="set-row color-row"><span>Cor da borda<small>Linha fina em volta</small></span><div class="swatches" data-color="borderColor"></div></div>
+              <div class="size-actions">
+                <button class="set-btn" id="custDefault">Padrão</button>
+                <button class="set-btn" id="custCancel">Cancelar</button>
+                <button class="set-btn primary" id="custApply">Aplicar</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- CORES DO MENU (opened from Ajustes > Personalizar): live preview of the open menu background & text colour -->
+          <section class="view" data-view="menucolors">
+            <div class="cust menu-cust">
+              <div class="cust-stage menu-cust-stage" id="menuCustPreview">
+                <div class="menu-pv-panel">
+                  <div class="menu-pv-bar">
+                    <b>Hawk</b>
+                    <span>12:00</span>
+                    <small>Ajustes</small>
+                  </div>
+                  <div class="menu-pv-cards">
+                    <div class="menu-pv-card">
+                      <b>Claude Code</b>
+                      <small>Sessão ativa</small>
+                    </div>
+                    <div class="menu-pv-card">
+                      <b>Música</b>
+                      <small>Tocando agora</small>
+                    </div>
+                    <div class="menu-pv-card">
+                      <b>Ajustes</b>
+                      <small>Preferências</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="set-row color-row"><span>Fundo do menu<small>Cor do painel aberto</small></span><div class="swatches" data-color="menuColor"></div></div>
+              <div class="set-row color-row"><span>Cor do texto<small>Títulos, textos e ícones do menu</small></span><div class="swatches" data-color="menuTextColor"></div></div>
+              <div class="size-actions">
+                <button class="set-btn" id="menuCustDefault">Restaurar padrão</button>
+                <button class="set-btn" id="menuCustCancel">Cancelar</button>
+                <button class="set-btn primary" id="menuCustApply">Aplicar</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- MUSIC -->
+          <section class="view" data-view="music">
+            <!-- "Onda": the track on top, a waveform to click / drag through it, the controls centred below and
+                 the volume in a pill on the right. Each control shows its key (A / S / D, K / L for the volume). -->
+            <div class="music-detail">
+              <div class="md-head">
+                <div class="md-art" id="mdArt"></div>
+                <div class="md-info">
+                  <div class="md-title ellipsis" id="mdTitle">—</div>
+                  <div class="md-artist ellipsis" id="mdArtist"></div>
+                </div>
+                <span class="md-app" id="mdApp">Nada tocando</span>
+              </div>
+              <div class="md-timeline off" id="mdTimeline">
+                <div class="md-wave" id="mdWave" role="slider" aria-label="Posição da música"></div>
+                <div class="md-times"><span id="mdPos">0:00</span><span id="mdDur">0:00</span></div>
+              </div>
+              <div class="md-controls">
+                <!-- the music shortcuts that work with Hawk closed (src-tauri/src/main.rs), mirroring the volume pill -->
+                <span class="md-global" title="Funcionam de qualquer lugar, com o Hawk fechado">
+                  <span class="md-global-label">Sem abrir o Hawk</span>
+                  <span class="md-vol-keys" id="mdKeysMusic"><kbd class="key">Ctrl+Alt</kbd>+<kbd class="key">J</kbd>volta<kbd class="key">K</kbd>pausa<kbd class="key">L</kbd>passa</span>
+                  <span class="md-vol-keys" id="mdKeysVol"><kbd class="key">Ctrl+Alt</kbd>+<kbd class="key">,</kbd>vol −<kbd class="key">.</kbd>vol +</span>
+                </span>
+                <span class="md-mid">
+                  <span class="md-ctl">
+                    <button class="icon-btn" data-media="prev" aria-label="Anterior">
+                      <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+                    </button>
+                    <kbd class="key">A</kbd>
+                  </span>
+                  <span class="md-ctl">
+                    <button class="play-btn big" id="mdPlay" data-media="toggle" aria-label="Tocar ou pausar"></button>
+                    <kbd class="key">S</kbd>
+                  </span>
+                  <span class="md-ctl">
+                    <button class="icon-btn" data-media="next" aria-label="Próxima">
+                      <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+                    </button>
+                    <kbd class="key">D</kbd>
+                  </span>
+                </span>
+                <!-- volume: a pill with the slider and its keys inside -->
+                <span class="md-vol-ctl">
+                  <label class="md-volume">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7l-1.4-1.4a3 3 0 0 0 0-4.2zM18.4 6a8.5 8.5 0 0 1 0 12L17 16.6a6.5 6.5 0 0 0 0-9.2z"/></svg>
+                    <input class="range" id="mdVol" type="range" min="0" max="1" step="0.01" value="0" aria-label="Volume">
+                  </label>
+                  <span class="md-vol-keys"><kbd class="key">K</kbd>−<kbd class="key">L</kbd>+</span>
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <!-- CONVERSÃO DE ARQUIVOS (convert.js): drop a file, pick the format; one step shows at a time -->
+          <section class="view" data-view="convert">
+            <div class="cv" id="cv">
+              <div class="cv-step cv-shelf" data-step="shelf">
+                <button class="cv-drop" id="cvDrop">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+                  <b>Jogue o arquivo aqui para convertê-lo</b>
+                  <small>ou clique para escolher um arquivo</small>
+                </button>
+              </div>
+              <div class="cv-step cv-choose" data-step="choose" hidden>
+                <p class="cv-file" id="cvChooseFile"></p>
+                <div class="cv-two">
+                  <button class="cv-card" id="cvOther"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h11M11 3l4 4-4 4M20 17H9M13 13l-4 4 4 4"/></svg><b>Converter para outros formatos</b><small>Imagem, vídeo, áudio, PDF, documento e mais</small></button>
+                  <button class="cv-card" id="cvMd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 15V9l2.5 3L12 9v6M16 9v6m-2-2 2 2 2-2"/></svg><b>Converter para MarkItDown (.md)</b><small>Texto em Markdown, para IAs e anotações</small></button>
+                </div>
+              </div>
+              <div class="cv-step cv-msg" data-step="loading" hidden>
+                <span class="cv-spin"></span><b>Analisando o arquivo</b><small>Lendo o começo dele para saber o tipo de verdade</small>
+              </div>
+              <div class="cv-step cv-msg" data-step="blocked" hidden>
+                <span class="cv-ico bad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></span>
+                <b>Não é possível converter este tipo de arquivo</b><small id="cvBlockedText"></small>
+                <div class="cv-btns"><button class="cv-btn primary" data-act="close">OK</button></div>
+              </div>
+              <div class="cv-step cv-msg" data-step="need" hidden>
+                <span class="cv-ico warn"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></svg></span>
+                <b>Dá para converter, mas falta uma extensão</b><small id="cvNeedText"></small>
+                <div class="cv-btns"><button class="cv-btn" data-act="close">OK</button><button class="cv-btn primary" id="cvInstall">Instalar Extensão</button></div>
+              </div>
+              <div class="cv-step cv-formats" data-step="formats" hidden>
+                <div class="cv-head"><span class="cv-file" id="cvFile"></span><small id="cvKind"></small></div>
+                <div class="cv-groups" id="cvGroups"></div>
+              </div>
+              <div class="cv-step cv-msg" data-step="working" hidden>
+                <span class="cv-spin"></span><b id="cvWorkTitle">Convertendo</b><small id="cvWorkMsg"></small>
+              </div>
+              <div class="cv-step cv-msg" data-step="done" hidden>
+                <span class="cv-ico ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+                <b>Pronto! Arquivo convertido</b><small id="cvDoneText"></small>
+                <div class="cv-btns"><button class="cv-btn" data-act="close">OK</button><button class="cv-btn primary" id="cvReveal">Abrir pasta dos arquivos convertidos</button></div>
+              </div>
+              <div class="cv-step cv-msg" data-step="error" hidden>
+                <span class="cv-ico bad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg></span>
+                <b>Não deu para converter</b><small id="cvErrorText"></small>
+                <div class="cv-btns"><button class="cv-btn" data-act="close">OK</button><button class="cv-btn primary" id="cvRetry">Tentar novamente</button></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- LEMBRETE DE ÁGUA (full menu card; water.js): how often, pause for today, turn off -->
+          <section class="view" data-view="water">
+            <div class="wt">
+              <div class="wt-head">
+                <button class="wt-back" id="waterBack" aria-label="Voltar (Esc)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <span class="wt-drop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 4.4 6.5 8.2 6.5 11.6a6.5 6.5 0 0 1-13 0C5.5 10.7 8.4 6.9 12 2.5z"/></svg></span>
+                <div class="wt-title"><b>De quanto em quanto tempo devo te lembrar de beber água?</b><small id="waterStatus">Desativado</small></div>
+              </div>
+              <div class="wt-options" id="waterOptions">
+                <button class="wt-opt" data-every="1800">A cada 30 minutos</button>
+                <button class="wt-opt" data-every="3600">A cada 1 hora</button>
+                <button class="wt-opt" data-every="7200">A cada 2 horas</button>
+              </div>
+              <div class="wt-cancel" id="waterCancel" hidden>
+                <button class="wt-btn" id="waterPause">Pausar por hoje</button>
+                <button class="wt-btn danger" id="waterOff">Desativar lembretes</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- SONS AMBIENTES (full menu's card; ambient.js): pick a sound, then a timer or "continuously" -->
+          <section class="view" data-view="sounds">
+            <div class="snd">
+              <div class="wt-head">
+                <button class="wt-back" id="sndBack" aria-label="Voltar (Esc)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <span class="snd-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 1 16 0"/><rect x="3" y="13" width="4.5" height="7" rx="1.8"/><rect x="16.5" y="13" width="4.5" height="7" rx="1.8"/></svg></span>
+                <div class="wt-title"><b id="sndTitle"></b></div>
+                <button class="snd-stop" id="sndStop" hidden>Parar o som</button>
+              </div>
+              <div class="snd-step" data-step="pick"><div class="snd-cards" id="sndCards"></div></div>
+              <div class="snd-step" data-step="mode" hidden>
+                <div class="snd-modes">
+                  <button class="snd-mode" id="sndTimer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M10 2.5h4"/></svg><b>Definir temporizador</b><small>Parar automaticamente após o tempo escolhido</small></button>
+                  <button class="snd-mode" id="sndLoop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-1a5 5 0 0 1 5-5h11"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v1a5 5 0 0 1-5 5H4"/></svg><b>Tocar continuamente</b><small>Ouvir em loop até você desligar</small></button>
+                </div>
+              </div>
+              <div class="snd-step snd-timer" data-step="timer" hidden>
+                <div class="tm-picker">
+                  <div class="tm-labels"><span>Horas</span><span>Minutos</span><span>Segundos</span></div>
+                  <div class="tm-wheels">
+                    <div class="wheel" data-max="99" data-value="0" tabindex="0" role="spinbutton" aria-label="Horas"></div>
+                    <span class="tm-colon">:</span>
+                    <div class="wheel" data-max="59" data-value="30" tabindex="0" role="spinbutton" aria-label="Minutos"></div>
+                    <span class="tm-colon">:</span>
+                    <div class="wheel" data-max="59" data-value="0" tabindex="0" role="spinbutton" aria-label="Segundos"></div>
+                  </div>
+                </div>
+                <div class="tm-side">
+                  <button class="tm-btn primary" id="sndStart">Iniciar <kbd class="key">Enter</kbd></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TEMPORIZADOR (P, Ctrl+Alt+P; timer-view.js): hours / minutes / seconds on three wheels (drag, scroll or
+               the arrow keys), Iniciar (Enter) and Cancelar; the countdown then shows on the closed notch -->
+          <section class="view" data-view="timer">
+            <div class="tm">
+              <!-- how to set the time (timer-view.js): the only two ways -->
+              <div class="tm-tips">
+                <b>Como ajustar o tempo</b>
+                <p><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 7v3"/></svg><span>Mouse em cima do número e gire a roda: para cima sobe, para baixo desce</span></p>
+                <p><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3l12 9-5.2 1.1L15.5 20l-2.6 1.1-2.7-6.8L6 18z"/></svg><span>Clique no número e use <kbd class="key">W</kbd><kbd class="key">↑</kbd> para subir, <kbd class="key">S</kbd><kbd class="key">↓</kbd> para descer</span></p>
+              </div>
+              <div class="tm-picker">
+                <div class="tm-labels"><span>Horas</span><span>Minutos</span><span>Segundos</span></div>
+                <div class="tm-wheels">
+                  <div class="wheel" data-max="99" data-value="0" tabindex="0" role="spinbutton" aria-label="Horas"></div>
+                  <span class="tm-colon">:</span>
+                  <div class="wheel" data-max="59" data-value="10" tabindex="0" role="spinbutton" aria-label="Minutos"></div>
+                  <span class="tm-colon">:</span>
+                  <div class="wheel" data-max="59" data-value="0" tabindex="0" role="spinbutton" aria-label="Segundos"></div>
+                </div>
+              </div>
+              <div class="tm-side">
+                <!-- a countdown already running (Iniciar replaces it) -->
+                <div class="tm-running" id="tmRunning" hidden><span>Restam</span><b id="tmLeft"></b><button class="tm-stop" id="tmStop">Parar</button></div>
+                <button class="tm-btn primary" id="tmStart">Iniciar <kbd class="key">Enter</kbd></button>
+                <button class="tm-btn" id="tmCancel">Cancelar</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Unapplied customization confirmation modal -->
+          <div class="keys-swap-modal cust-unsaved-modal" id="custUnsavedModal" hidden role="dialog" aria-modal="true">
+            <div class="keys-swap-card">
+              <p id="custUnsavedText">Você não aplicou a personalização. Deseja salvar as alterações?</p>
+              <div class="keys-swap-btns">
+                <button class="set-btn" id="custUnsavedDiscard" type="button">Cancelar alterações</button>
+                <button class="set-btn primary" id="custUnsavedSave" type="button">Salvar</button>
+              </div>
+            </div>
+          </div>
+          <!-- KIT DESENVOLVEDOR (devkit-view.js): one card per tool; clicking opens that tool's window -->
+          <section class="view" data-view="devkit">
+            <div class="devkit-view" id="devkitView">
+              <div class="fm-grid devkit-grid" id="devkitGrid"></div>
+            </div>
+          </section>
+          <!-- NOVA NOTA (notes-pins.js): choose Lembrete (N) or A Fazer (M), or show 8-note limit -->
+          <section class="view" data-view="notes">
+            <div class="notes-pick" id="notesPick">
+              <div class="notes-kinds" id="notesKinds">
+                <button class="notes-kind" type="button" data-note-kind="lembrete" style="--nc: #85A4E6">
+                  <span class="notes-kind-top">
+                    <span class="notes-kind-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 15h4"/></svg></span>
+                    <kbd class="key">N</kbd>
+                  </span>
+                  <span class="notes-kind-text"><b>Lembrete</b><small>Um texto rápido para não esquecer</small></span>
+                </button>
+                <button class="notes-kind" type="button" data-note-kind="todo" style="--nc: #D8B006">
+                  <span class="notes-kind-top">
+                    <span class="notes-kind-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="5" height="5" rx="1.2"/><path d="M5.5 7.5 6.8 8.8 9 6"/><path d="M12 7.5h8"/><rect x="4" y="14" width="5" height="5" rx="1.2"/><path d="M12 16.5h8"/></svg></span>
+                    <kbd class="key">M</kbd>
+                  </span>
+                  <span class="notes-kind-text"><b>A Fazer</b><small>Uma lista de itens para ir marcando</small></span>
+                </button>
+              </div>
+              <div class="notes-full" id="notesFullNotice" hidden>
+                <span class="notes-full-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><path d="M10.3 3.9 2.6 17.5A1.8 1.8 0 0 0 4.2 20h15.6a1.8 1.8 0 0 0 1.6-2.5L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+                <b>Você já tem 8 notas</b>
+                <small>É o máximo de notas ao mesmo tempo. Exclua uma (na borda da tela ou guardada no Hawk) antes de criar outra.</small>
+                <button class="set-btn" id="notesFullBack" type="button">Voltar</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TROCAR ATALHO DO MENU RÁPIDO (quick-tabs.js): search + service miniature cards -->
+          <section class="view" data-view="quicktab-pick">
+            <div class="qt-pick-view" id="qtPickView">
+              <div class="qt-pick-head">
+                <button class="wt-back qt-pick-back" id="qtPickBack" type="button" title="Voltar (Esc)" aria-label="Voltar (Esc)">
+                  <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Voltar</span>
+                </button>
+                <label class="qt-pick-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                  <input type="text" id="qtPickSearch" placeholder="Pesquisar serviço..." autocomplete="off" spellcheck="false" aria-label="Pesquisar serviço">
+                </label>
+              </div>
+              <div class="qt-pick-grid" id="qtPickGrid" role="listbox" aria-label="Serviços disponíveis"></div>
+              <p class="qt-pick-empty" id="qtPickEmpty" hidden>Nenhum serviço encontrado</p>
+            </div>
+          </section>
+        </main>
+
+        <!-- each tab shows its key (they work after Ctrl+Alt+H); the 6 quick tabs (T..P) are rendered by quick-tabs.js -->
+        <nav class="tabs">
+          <button class="tab" data-goto="home">
+            <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Início</span><kbd class="key">R</kbd>
+          </button>
+          <!-- compact mode: every screen and function (the full menu) for this opening; full-menu.js -->
+          <button class="tab" id="appsTab" title="Apps: todas as telas e funções">
+            <svg viewBox="0 0 24 24"><g fill="none" stroke-width="2.2"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></g></svg><span>Apps</span><kbd class="key">G</kbd>
+          </button>
+          <span class="tabs-hint" id="tabsHint"><kbd class="key">Ctrl+Alt+H</kbd> Abre e Fecha</span>
+        </nav>
+      </div>
+    </div>
+    <!-- Notas e A Fazer put away on the Hawk: tiny papers pinned on the notch's left side (notes-pins.js, css/notes.css) -->
+    <div class="note-pins" id="notePins" hidden role="button" aria-label="Notas guardadas"></div>
+    <!-- Sons Ambientes playing (ambient.js): a mini player to the right of the closed notch -->
+    <div class="ambient-mini" id="ambientMini" hidden>
+      <button class="amb-btn" id="ambPlay" aria-label="Pausar ou tocar"></button>
+      <span class="amb-name" id="ambName"></span>
+      <span class="amb-time" id="ambTime" hidden></span>
+      <button class="amb-btn amb-vol" id="ambVolBtn" title="Volume" aria-label="Volume" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+      <!-- the volume, under the player while open (above it at the bottom of the screen) -->
+      <div class="amb-vol-pop" id="ambVol" hidden>
+        <input type="range" id="ambVolRange" min="0" max="100" step="1" value="40" aria-label="Volume do som ambiente">
+        <b id="ambVolPct">40%</b>
+      </div>
+      <button class="amb-btn amb-x" id="ambClose" title="Parar" aria-label="Parar o som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    </div>
+  </div>
+  <canvas id="sampler" width="12" height="12" hidden></canvas>
+  <script src="../shared/tauri-bridge.js" data-api="hawk"></script>
+  <script src="claude-state.js"></script>
+  <!-- the eye styles: the core, the list, then each style (it registers itself) -->
+  <script src="eyes/eyes-core.js"></script>
+  <script src="eyes/temas.js"></script>
+  <script src="eyes/padrao/theme.js"></script>
+  <script src="eyes/cyber/theme.js"></script>
+  <script src="eyes/hal/theme.js"></script>
+  <script src="eyes/led/theme.js"></script>
+  <script src="eyes/eink/theme.js"></script>
+  <script src="eyes/gato/theme.js"></script>
+  <script src="eyes/dragao/theme.js"></script>
+  <script src="eyes/coruja/theme.js"></script>
+  <script src="eyes/etereo/theme.js"></script>
+  <script src="eyes/googly/theme.js"></script>
+  <script src="eyes/galaxia/theme.js"></script>
+  <script src="eyes/equalizer/theme.js"></script>
+  <!-- the panel's code, in this order: plain scripts that share one global scope (no bundler).
+       demo.js first (core.js may need its fake api); boot.js last (the first render runs there). -->
+  <script src="demo.js"></script>
+  <script src="core.js"></script>
+  <script src="home.js"></script>
+  <script src="wa-card.js"></script>
+  <script src="drag.js"></script>
+  <script src="settings-view.js"></script>
+  <script src="shortcuts-view.js"></script>
+  <script src="md-settings.js"></script>
+  <script src="claude-card.js"></script>
+  <script src="ag-card.js"></script>
+  <script src="gpt-card.js"></script>
+  <script src="music.js"></script>
+<script src="devices.js"></script>
+<script src="picker.js"></script>
+<script src="ocr.js"></script>
+<script src="kvm-away.js"></script>
+<script src="full-menu.js"></script>
+<script src="countdown.js"></script>
+<script src="timer-view.js"></script>
+<script src="ambient.js"></script>
+<script src="water.js"></script>
+<script src="update.js"></script>
+<script src="conv-settings.js"></script>
+<script src="convert.js"></script>
+<script src="notes-pins.js"></script>
+<script src="eyes-view.js"></script>
+<script src="devkit-view.js"></script>
+<script src="quick-tabs.js"></script>
+  <script src="boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Hawk",
+  "version": "2.1.17",
+  "identifier": "local.hawk",
+  "build": {
+    "frontendDist": "../ui",
+    "beforeBundleCommand": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/manifest.ps1"
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDQ2N0Y5NTA2QTM4RTQ2RkUKUldUK1JvNmpCcFYvUmluRDhPSkN6YTBiTWlodElBM2c3dWpLUWN2VjB2ZEg3R3l6Y2NYUjRDbXQK",
+      "endpoints": ["https://github.com/Persith/hawk-releases/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
+    }
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [],
+    "security": { "csp": null }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.png", "icons/icon.ico"],
+    "resources": { "WebView2Loader.dll": "WebView2Loader.dll", "../android/HawkArquivos.apk": "HawkArquivos.apk" },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "languages": ["PortugueseBR", "English"],
+        "displayLanguageSelector": false
+      }
+    }
+  }
+}

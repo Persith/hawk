@@ -1,0 +1,81 @@
+/* the centred "Nova nota" window: one sheet of paper, in the colour the new note will get */
+body { display: flex; } /* the sheet fills the whole window: nothing transparent around it */
+.sheet {
+  --c: #85A4E6;
+  position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px 18px 16px;
+  background: var(--c);
+  box-shadow: inset 0 0 40px rgba(255, 255, 255, 0.18);
+  transform-origin: 100% 50%;
+}
+/* a corner turned over, top right */
+.sheet::after {
+  content: ""; position: absolute; top: 0; right: 0; width: 26px; height: 26px;
+  background: linear-gradient(225deg, rgba(0, 0, 0, 0.0) 50%, rgba(0, 0, 0, 0.16) 50%, rgba(255, 255, 255, 0.35) 100%);
+  border-bottom-left-radius: 6px;
+}
+.top { display: flex; align-items: center; justify-content: space-between; cursor: grab; }
+.top b { font-size: 30px; font-weight: 700; }
+.x { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
+.x:hover { background: rgba(0, 0, 0, 0.08); }
+.x svg { width: 24px; height: 24px; }
+.step { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; animation: step-in 0.25s ease-out; }
+.step[hidden] { display: none; }
+@keyframes step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ask { font-size: 24px; font-weight: 600; }
+.hint { font-size: 20px; line-height: 1.15; color: var(--ink-2); }
+
+/* the two kinds */
+.kinds { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.kind {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px; min-width: 0; text-align: center;
+  background: rgba(255, 255, 255, 0.22); transition: transform 0.15s ease-out, background 0.15s;
+}
+.kind:hover { background: rgba(255, 255, 255, 0.45); transform: rotate(-1.2deg) translateY(-2px); }
+.kind:nth-child(2):hover { transform: rotate(1.2deg) translateY(-2px); }
+.kind svg { width: 54px; height: 54px; }
+.kind b { font-size: 28px; }
+.kind small { font-size: 18px; color: var(--ink-2); }
+
+/* the reminder's text: plain paper (no lines), formatted as it is written (note-editor.js) */
+.lined { flex: 1; min-height: 0; border: 0; outline: none; padding: 2px 4px; font-size: 24px; line-height: 30px; }
+.lined.empty::before { content: attr(data-placeholder); color: rgba(0, 0, 0, 0.4); pointer-events: none; }
+.add input::placeholder { color: rgba(0, 0, 0, 0.4); }
+
+/* the checklist's items */
+.add { display: flex; gap: 8px; align-items: center; }
+.add input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 23px; padding: 2px 4px; border-bottom: 2px solid var(--ink); border-radius: 0 0 4px 8px; }
+.add .pen-btn { width: 38px; height: 34px; padding: 0; font-size: 28px; }
+.items { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 4px; overflow: auto; flex: 1; min-height: 0; }
+.items li { display: flex; align-items: center; gap: 8px; font-size: 23px; line-height: 1.1; animation: step-in 0.2s ease-out; }
+.items li input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 23px; padding: 0 2px; border-bottom: 2px solid rgba(0, 0, 0, 0.45); border-radius: 0 0 4px 8px; }
+.items li input::placeholder { color: rgba(0, 0, 0, 0.4); }
+.add-item { align-self: flex-start; font-size: 20px; padding: 2px 12px 3px; }
+.items li .dot { width: 20px; height: 20px; flex: none; }
+.items li button { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; opacity: 0.6; }
+.items li button:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); }
+.items li button svg { width: 18px; height: 18px; }
+
+.full { align-items: center; justify-content: center; text-align: center; }
+.full svg { width: 64px; height: 64px; }
+
+.bottom { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.save-hint { font-size: 16px; color: var(--ink-2); white-space: nowrap; }
+.save-hint[hidden] { display: none; }
+.msg { flex: 1; font-size: 19px; color: #7a1a14; }
+
+/* the scrollbar in the note's style: black thumb and arrows, nothing behind them */
+.lined::-webkit-scrollbar, .items::-webkit-scrollbar { width: 9px; background: transparent; }
+.lined::-webkit-scrollbar-track, .items::-webkit-scrollbar-track { background: transparent; }
+.lined::-webkit-scrollbar-thumb, .items::-webkit-scrollbar-thumb { background: #111; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+.lined::-webkit-scrollbar-button:single-button, .items::-webkit-scrollbar-button:single-button { display: block; height: 10px; background: transparent no-repeat center / 8px 6px; }
+.lined::-webkit-scrollbar-button:single-button:vertical:decrement, .items::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6'%3E%3Cpath d='M4 0 8 6H0z' fill='%23111'/%3E%3C/svg%3E"); }
+.lined::-webkit-scrollbar-button:single-button:vertical:increment, .items::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6'%3E%3Cpath d='M0 0h8L4 6z' fill='%23111'/%3E%3C/svg%3E"); }
+.lined::-webkit-scrollbar-corner, .items::-webkit-scrollbar-corner { background: transparent; }
+
+/* "Salvar": the sheet rolls up small and goes off to the right edge (then the note's window takes over) */
+.sheet.rolling { animation: roll-away 0.5s cubic-bezier(0.55, 0, 0.75, 0.2) forwards; }
+@keyframes roll-away {
+  0% { transform: none; border-radius: 0; }
+  45% { transform: scale(0.35, 0.8) rotate(-4deg); border-radius: 40px 10px 10px 40px; }
+  100% { transform: translateX(120%) scale(0.12, 0.3); border-radius: 50% 10px 10px 50%; opacity: 0; }
+}

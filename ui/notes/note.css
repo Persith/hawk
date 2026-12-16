@@ -1,0 +1,124 @@
+/* a note on the screen's right edge (its window is exactly this size; src-tauri/src/notes.rs places it) */
+body { --c: #85A4E6; display: flex; justify-content: flex-end; align-items: flex-start; } /* (not stretched: the window takes the note's own height) */
+
+/* ---- mini: a small paper, square with only its left corners slightly rounded, flush with the screen's edge;
+   the pen ← close to the edge */
+.roll {
+  position: relative; width: 24px; height: 30px; margin-left: auto; padding-right: 1px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 45%), var(--c);
+  border-radius: 4px 0 0 4px;
+  display: flex; align-items: center; justify-content: flex-end; cursor: pointer;
+  animation: roll-in 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.roll .arrow { width: 20px; height: 20px; }
+.roll:hover { filter: brightness(1.08); }
+@keyframes roll-in { from { transform: translateX(24px); } to { transform: none; } }
+body.open .roll { display: none; }
+body.mini .paper { display: none; }
+
+/* ---- open: the paper with its content and the pen buttons; fills the window width */
+.paper {
+  position: relative; width: 100vw; height: 100vh; margin-left: auto; padding: 8px 12px 10px 14px;
+  background: var(--c);
+  border-radius: 4px 0 0 4px;
+  box-shadow: inset 0 0 36px rgba(255, 255, 255, 0.16);
+  display: flex; flex-direction: column; gap: 6px;
+  transform-origin: 100% 50%;
+  animation: unroll 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes unroll { from { transform: scaleX(0.15); opacity: 0.6; } to { transform: none; opacity: 1; } }
+.grip {
+  flex: none; display: flex; align-items: center; gap: 6px; cursor: grab; padding: 2px 0 4px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.55); border-radius: 0 0 6px 10px;
+}
+.grip b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the actions, icons only, right of the title: small enough not to make the top taller */
+.tools { flex: none; display: flex; align-items: center; gap: 1px; }
+.tools[hidden] { display: none; }
+/* the name of an action, after a short rest of the mouse on it */
+.tip {
+  position: fixed; z-index: 5; padding: 2px 8px 3px; font-size: 17px; line-height: 1.1; white-space: nowrap; pointer-events: none;
+  color: #fff; background: #1b1b1b; border-radius: 8px 5px 9px 4px; animation: tip-in 0.12s ease-out;
+}
+@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* resize edges: left (width), bottom-left corner (both), bottom (height) */
+.resize { position: absolute; left: 12px; right: 0; bottom: 0; height: 5px; cursor: ns-resize; z-index: 2; }
+.resize-w { position: absolute; left: 0; top: 0; bottom: 12px; width: 6px; cursor: ew-resize; z-index: 2; }
+.resize-both { position: absolute; left: 0; bottom: 0; width: 12px; height: 12px; cursor: nesw-resize; z-index: 3; }
+body.mini .resize, body.mini .resize-w, body.mini .resize-both { display: none; }
+body.resizing, body.resizing * { cursor: ns-resize !important; }
+body.resizing-w, body.resizing-w * { cursor: ew-resize !important; }
+body.resizing-both, body.resizing-both * { cursor: nesw-resize !important; }
+
+.grip:active { cursor: grabbing; }
+.grip b { font-size: 26px; font-weight: 700; }
+/* the content scrolls when the note reaches its maximum height (note.js sets it on .paper) */
+.content { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: hidden; padding-right: 2px; }
+/* only when something is really hidden below (note.js): the scrollbar and its arrows */
+.content.scrolls { overflow-y: auto; }
+.content[hidden] { display: none; }
+
+.text { font-size: 23px; line-height: 1.15; overflow-wrap: anywhere; user-select: text; }
+.text:empty, .list:empty { display: none; }
+
+.list, .edit-items { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.list li { display: flex; align-items: flex-start; gap: 8px; font-size: 22px; line-height: 1.1; }
+.list li label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.list li span { overflow-wrap: anywhere; transition: opacity 0.2s; }
+/* done: struck through in pen */
+.list li.done span { opacity: 0.55; text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* the scrollbar in the note's style: black thumb and arrows, nothing behind them */
+.content::-webkit-scrollbar, .lined::-webkit-scrollbar { width: 9px; background: transparent; }
+.content::-webkit-scrollbar-track, .lined::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb, .lined::-webkit-scrollbar-thumb { background: #111; border-radius: 6px; border: 2px solid transparent; background-clip: padding-box; }
+.content::-webkit-scrollbar-button:single-button, .lined::-webkit-scrollbar-button:single-button { display: block; height: 10px; background: transparent no-repeat center / 8px 6px; }
+.content::-webkit-scrollbar-button:single-button:vertical:decrement, .lined::-webkit-scrollbar-button:single-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6'%3E%3Cpath d='M4 0 8 6H0z' fill='%23111'/%3E%3C/svg%3E"); }
+.content::-webkit-scrollbar-button:single-button:vertical:increment, .lined::-webkit-scrollbar-button:single-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 6'%3E%3Cpath d='M0 0h8L4 6z' fill='%23111'/%3E%3C/svg%3E"); }
+.content::-webkit-scrollbar-corner, .lined::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---- editing */
+.editing { gap: 6px; }
+.lined {
+  width: 100%; resize: none; border: 0; outline: none; padding: 0 2px; font-size: 22px; line-height: 27px; min-height: 108px;
+  flex: 1 1 108px; /* fills the note's height (a note made taller by its edge gives the text all of it) */
+}
+.edit-items li { display: flex; align-items: center; gap: 6px; }
+.edit-items input {
+  flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font-size: 21px; padding: 0 2px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.55); border-radius: 0 0 4px 8px;
+}
+.edit-items button { width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; opacity: 0.65; }
+.edit-items button:hover { opacity: 1; background: rgba(0, 0, 0, 0.08); }
+.edit-items button svg { width: 16px; height: 16px; }
+.add-item { align-self: flex-start; flex: none; }
+.edit-items input::placeholder { color: rgba(0, 0, 0, 0.45); }
+
+.actions { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; }
+.actions .msg { flex: 1; font-size: 17px; color: #7a1a14; }
+.actions .msg:empty { display: none; }
+.save-hint { margin-right: auto; font-size: 15px; color: var(--ink-2); white-space: nowrap; }
+#editActions { justify-content: flex-end; }
+/* Cancelar and Salvar together, on one line, at the right (the hint and a message wrap above them if narrow) */
+.actions .btns { flex: none; display: flex; gap: 6px; margin-left: auto; }
+.pen-btn.small { font-size: 18px; padding: 2px 9px 3px; gap: 4px; }
+.pen-btn.small svg { width: 18px; height: 18px; }
+.pen-btn.danger .ink { stroke: #b3261e; }
+.ask { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 2px dashed rgba(0, 0, 0, 0.6); border-radius: 12px 8px 14px 6px; background: rgba(255, 255, 255, 0.3); animation: ask-in 0.2s ease-out; }
+.ask p { font-size: 21px; line-height: 1.1; }
+.ask .row { display: flex; gap: 8px; justify-content: flex-end; }
+@keyframes ask-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- Guardar no Hawk: the paper shrinks to a tiny strip and leaves */
+body.pinning .paper { animation: to-pin 0.4s cubic-bezier(0.55, 0, 0.75, 0.2) forwards; }
+@keyframes to-pin { to { transform: translateX(-30%) scale(0.06, 0.15); opacity: 0; } }
+
+/* ---- Excluir: the paper falls apart; its pieces (note.js) scatter a little and fade, right where it was */
+.shards { position: fixed; inset: 0; pointer-events: none; }
+.shard {
+  position: absolute; background: var(--c);
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.2);
+  animation: shard-go 0.65s cubic-bezier(0.3, 0, 0.7, 1) var(--d, 0s) forwards;
+}
+@keyframes shard-go { to { transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(0.85); opacity: 0; } }

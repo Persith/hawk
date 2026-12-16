@@ -1,0 +1,27 @@
+/* spelling suggestions, shown above a clicked misspelled word (src/shared/spell.js) */
+.spell-pop {
+  position: fixed;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 360px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #1a1a1f;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.55);
+  font-size: 12px;
+}
+.spell-pop[hidden] { display: none; }
+.spell-pop span { padding: 0 4px; font-size: 11px; color: rgba(245, 245, 247, 0.38); }
+.spell-pop button {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f5f5f7;
+  font-weight: 600;
+  transition: background 0.15s;
+}
+.spell-pop button:hover { background: var(--spell-accent, rgba(255, 122, 61, 0.35)); }

@@ -1,0 +1,287 @@
+/* ---------------- Claude / Antigravity screen ---------------- */
+/* "Foco" (working, asking, idle): one centred column. The 4 steps as a bar on top (in the state colour),
+   project + sessions, the timer large ("Sua vez" when it waits for you), what it is doing, and the detail
+   in a box at the bottom (asking: the request with Permitir / Negar / Terminal on the right). */
+.claude-detail {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.claude-detail .phases { width: 100%; }
+.cd-who { margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 100%; min-width: 0; }
+.project { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; min-width: 0; }
+.proj-icon { width: 18px; height: 18px; border-radius: 5px; object-fit: contain; }
+.cd-timer {
+  margin-top: 2px;
+  font-size: 50px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.cd-timer.word { font-size: 38px; letter-spacing: -0.02em; color: var(--amber); }
+.cd-status { font-size: 12px; color: var(--ink-2); margin-top: 3px; }
+
+.cd-card {
+  margin-top: auto;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  min-height: 36px;
+  border-radius: 11px;
+  text-align: left;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.cd-card-head { flex: none; max-width: 38%; display: flex; align-items: center; gap: 6px; font-weight: 600; min-width: 0; }
+.cd-card-head #cdFile { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-note { color: var(--ink-3); font-weight: 400; font-size: 10px; white-space: nowrap; }
+.chip {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+}
+.cd-card-body {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-2);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-all;
+  font-family: var(--font);
+}
+.cd-card-body.code { font-family: "Cascadia Code", Consolas, monospace; font-size: 10.5px; color: #ffb4a0; }
+
+/* permission request held by Hawk: the command plus Permitir / Negar / Terminal, amber */
+.cd-card.asking { background: rgba(255, 176, 32, 0.08); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber) 50%, transparent); }
+.cd-card.asking .cd-card-body.code { color: #ffe0a3; }
+.cd-actions { flex: none; display: flex; gap: 5px; }
+.cd-actions[hidden] { display: none; }
+.cd-btn {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--ink-2);
+  transition: background 0.15s ease-out, color 0.15s ease-out, transform 0.12s ease-out;
+}
+.cd-btn:hover { background: rgba(255, 255, 255, 0.14); color: var(--ink); }
+.cd-btn:active { transform: scale(0.97); }
+.cd-btn.allow { background: var(--green); color: #04140b; }
+.cd-btn.allow:hover { background: color-mix(in srgb, var(--green) 85%, white); color: #04140b; }
+.cd-btn.deny { color: #ff8a8a; }
+
+/* AskUserQuestion: the question, its alternatives (2 per row) and Enviar / Terminal. It needs the room:
+   the timer and the status line step aside while it shows. */
+.claude-detail.q .phases,
+.claude-detail.q .cd-timer,
+.claude-detail.q .cd-status { display: none; }
+.claude-detail.q .cd-who { margin-top: 0; }
+.claude-detail.q .cd-card { margin-top: 8px; }
+.claude-detail.q .cd-card { flex-direction: column; align-items: stretch; gap: 0; padding: 8px 10px; }
+.claude-detail.q .cd-card-head { max-width: none; }
+.claude-detail.q .cd-card-body { flex: none; }
+.cd-card-body.question { margin-top: 5px; color: var(--ink); -webkit-line-clamp: 2; word-break: normal; }
+.cd-question[hidden] { display: none; }
+.cd-options { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 7px; }
+.cd-opt {
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 8px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1px var(--line);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 0.2s;
+}
+.cd-opt:hover { background: rgba(255, 255, 255, 0.14); }
+.cd-opt.on { background: color-mix(in srgb, var(--green) 30%, transparent); box-shadow: inset 0 0 0 1px var(--green); }
+.cd-question .cd-actions { margin-top: 5px; }
+.cd-question .cd-btn { flex: 1; }
+.cd-btn:disabled { opacity: 0.4; cursor: default; }
+
+/* finished: open the answer window (K) */
+.cd-btn.reply { display: flex; align-items: center; justify-content: center; gap: 6px; background: color-mix(in srgb, var(--blue) 30%, transparent); color: var(--ink); }
+.cd-btn.reply:hover { background: color-mix(in srgb, var(--blue) 45%, transparent); }
+.cd-btn.reply .key { color: var(--ink-2); }
+
+/* Finished ("Linha do tempo" layout): who / sessions / timer / "Pronto em …" on the left, the answer on the
+   right in a card of the state colour: what you asked, the start of the answer, Ver resposta. */
+.claude-detail.finished {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+  column-gap: 14px;
+  align-items: start;
+  text-align: left;
+}
+.claude-detail.finished .phases { display: none; }
+.claude-detail.finished .cd-who { grid-column: 1; grid-row: 1; margin: 0; flex-direction: column; align-items: flex-start; gap: 7px; }
+.claude-detail.finished .cd-who .sessions { flex-wrap: wrap; overflow: visible; }
+.claude-detail.finished .cd-timer { grid-column: 1; grid-row: 3; font-size: 46px; color: var(--ink); }
+.claude-detail.finished .cd-status { grid-column: 1; grid-row: 4; margin-top: 4px; font-size: 11px; color: var(--d, var(--blue)); }
+.claude-detail.finished .cd-card {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  align-self: end;
+  display: block;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--d, var(--blue)) 9%, rgba(0, 0, 0, 0.35));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--d, var(--blue)) 45%, transparent);
+}
+.claude-detail.finished .cd-card-head { max-width: none; font-size: 12px; }
+.claude-detail.finished .cd-card-head #cdFile { color: var(--ink-3); font-weight: 400; }
+.claude-detail.finished .cd-card-body { margin-top: 6px; font-size: 11.5px; line-height: 1.45; -webkit-line-clamp: 3; word-break: normal; }
+.claude-detail.finished .cd-actions { margin-top: 9px; }
+
+/* one pill per session when more than one is open; the dot takes the session's state colour */
+.sessions { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.sessions[hidden] { display: none; }
+.sess {
+  --s: rgba(255, 255, 255, 0.3);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 96px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 10px;
+  font-size: 10px;
+  color: var(--ink-3);
+  background: rgba(255, 255, 255, 0.05);
+  transition: background 0.2s, color 0.2s;
+}
+.sess:hover { color: var(--ink); }
+.sess.on { background: rgba(255, 255, 255, 0.12); color: var(--ink); }
+.sess span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sess i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--s); }
+.sess[data-state="working"]   { --s: var(--orange); }
+.sess[data-state="attention"] { --s: var(--amber); }
+.sess[data-state="attention"] i { animation: pulse 1s ease-in-out infinite; }
+.sess[data-state="done"]      { --s: var(--blue); }
+.sess[data-state="seen"]      { --s: var(--green); }
+
+/* the 4 steps: a bar each, its name under it; done steps in the state colour, the current one sweeping */
+.phases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.phase { font-size: 9.5px; color: var(--ink-3); }
+.phase i {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  margin-bottom: 4px;
+  overflow: hidden;
+  position: relative;
+}
+.phase.lit { color: var(--ink-2); }
+.phase.lit i { background: var(--d, rgba(255, 255, 255, 0.9)); }
+#island[data-detail="idle"] .phase.lit i { background: rgba(255, 255, 255, 0.55); }
+.phase.now i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  animation: sweep 1.2s linear infinite;
+}
+@keyframes sweep { from { translate: -100% 0; } to { translate: 100% 0; } }
+
+/* ---------------- Music screen ("Onda") ---------------- */
+/* the track on top, a waveform you click / drag to jump (played part in the album colour), the controls
+   centred below with their keys, the volume in a pill on the right */
+.music-detail { height: 100%; display: flex; flex-direction: column; }
+.md-head { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.md-art {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--m) 80%, black) center / cover no-repeat;
+  box-shadow: 0 6px 16px -6px var(--m);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--ink-2);
+}
+.md-info { flex: 1; min-width: 0; }
+.md-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.md-artist { font-size: 11.5px; color: var(--ink-2); margin-top: 1px; }
+.md-app { flex: none; padding: 3px 8px; border-radius: 7px; font-size: 10px; font-weight: 600; color: var(--ink-2); background: rgba(255, 255, 255, 0.07); white-space: nowrap; }
+
+.md-timeline { margin-top: 9px; font-size: 10px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.md-timeline.off { visibility: hidden; } /* no timeline from this app: keep the layout still */
+.md-wave { height: 40px; display: flex; align-items: center; gap: 2px; cursor: pointer; touch-action: none; }
+.md-wave.no-seek { cursor: default; }
+.md-wave i { flex: 1; min-width: 1px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); transition: background 0.12s ease-out; }
+.md-wave i.on { background: var(--m); }
+.md-wave:not(.no-seek):hover i.on { background: color-mix(in srgb, var(--m) 82%, white); }
+.md-times { display: flex; justify-content: space-between; margin-top: 2px; }
+
+.md-controls { margin-top: auto; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding-bottom: 14px; }
+.md-mid { display: flex; align-items: center; gap: 12px; }
+.md-controls .icon-btn { width: 32px; height: 32px; color: var(--ink); }
+.md-controls .icon-btn svg { width: 18px; height: 18px; }
+.play-btn.big { position: static; width: 40px; height: 40px; }
+.play-btn.big::before { transform: scale(1.2); }
+/* every control sits in a 40px box (the play button's size), so all the keys line up under them */
+.md-ctl { position: relative; height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.md-ctl > .key { position: absolute; top: 44px; font-size: 8.5px; padding: 1.5px 4px; }
+/* volume: a pill with the speaker, the slider and K − L + inside */
+.md-vol-ctl { justify-self: end; display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.07); }
+.md-volume { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.md-volume svg { width: 15px; height: 15px; stroke: none; flex: none; }
+.md-volume .range { flex: none; width: 64px; }
+.md-vol-keys { display: flex; align-items: center; gap: 3px; font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+.md-vol-keys .key { font-size: 8.5px; padding: 1.5px 4px; }
+.md-vol-keys .key + .key { margin-left: 5px; }
+/* left of the controls: the Ctrl+Alt+J / K / L hint, in the same kind of pill as the volume */
+.md-global { justify-self: start; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); }
+.md-global-label { font-size: 9px; color: var(--ink-3); letter-spacing: 0.02em; }
+.md-global .md-vol-keys { gap: 3px; color: var(--ink-2); }
+.md-global .md-vol-keys .key:not(:first-child) { margin-left: 5px; }
+
+/* sliders (volume, Ajustes → Tamanho): native range inputs, white fill up to --p */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  margin: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff var(--p, 0%), rgba(255, 255, 255, 0.18) var(--p, 0%));
+  cursor: pointer;
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.range:hover::-webkit-slider-thumb,
+.range:focus-visible::-webkit-slider-thumb,
+.range:active::-webkit-slider-thumb { opacity: 1; }
+.range:disabled { cursor: default; }
+/* the key lights up for a moment when pressed */
+.key.hit { animation: key-hit 0.35s ease-out; }
+@keyframes key-hit { from { color: var(--ink); background: rgba(255, 255, 255, 0.25); } }

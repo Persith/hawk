@@ -1,0 +1,169 @@
+<!doctype html>
+<!-- Animações dos cards do das IAs para o site (recursos.html#claude, #antigravity, #chatgpt): ia.html#claude, #ag ou #gpt.
+     O notch é o painel de verdade (ui/renderer, modo ?gif da demo.js, servido pelo preview "painel-demo" em localhost:5179),
+     comandado por postMessage; a cena desenha o monitor, a janela do agente, o cursor e a legenda.
+     Gravação em tempo real: "node gerar.js ia.html#claude <saida.gif>" (o painel anima sozinho). Dados fictícios. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 800px; height: 450px; overflow: hidden; background: #0E0E0E; font-family: "Segoe UI", system-ui, sans-serif; }
+  #stage { position: relative; width: 800px; height: 450px; overflow: hidden; background: #0E0E0E; }
+  .abs { position: absolute; }
+  .monitor { left: 110px; top: 18px; width: 580px; height: 346px; border-radius: 14px; background: #15171f;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.10), 0 24px 60px rgba(0,0,0,.55); }
+  .neck { left: 376px; top: 364px; width: 48px; height: 20px; background: linear-gradient(#22252f, #171920); }
+  .foot { left: 326px; top: 382px; width: 148px; height: 10px; border-radius: 6px; background: #22252f; }
+  .screen { left: 122px; top: 30px; width: 556px; height: 322px; border-radius: 4px; overflow: hidden; background: #2457c5; }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: rgba(10,14,30,.72); }
+  .taskbar i { position: absolute; top: 5px; width: 6px; height: 6px; border-radius: 2px; background: rgba(255,255,255,.55); }
+  /* the real panel: 604 css px wide, scaled into the screen */
+  #hawk { position: absolute; left: 6px; top: 0; width: 680px; height: 300px; border: 0; transform: scale(.8); transform-origin: 0 0; background: transparent; z-index: 5; }
+
+  .app { position: absolute; left: 24px; right: 24px; bottom: 22px; height: 68px; background: #0c0c0f; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); }
+  .app .bar { height: 18px; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 7.5px; color: rgba(255,255,255,.7); background: #1b1b20; }
+  .app .bar b { width: 8px; height: 8px; border-radius: 2px; }
+  .app pre { padding: 4px 10px; font: 7.5px/1.45 Consolas, monospace; color: #d4d4d8; white-space: pre-wrap; }
+  .app pre .p { color: #fb923c; } .app pre .ok { color: #4ade80; } .app pre .dim { color: #71717a; } .app pre .y { color: #facc15; }
+
+  .cursor { width: 16px; height: 22px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.6)); transform-origin: 0 0; z-index: 10; }
+  .ripple { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); transform: translate(-50%, -50%); z-index: 9; }
+  .caption { left: 0; right: 0; top: 412px; text-align: center; font-size: 15px; font-weight: 700; color: #fff; }
+  .caption span { margin-right: 8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs monitor"></div><div class="abs neck"></div><div class="abs foot"></div>
+  <div class="abs screen">
+    <div class="app"><div class="bar"><b id="appIcon"></b><span id="appTitle"></span></div><pre id="log"></pre></div>
+    <iframe id="hawk" src="http://localhost:5179/renderer/index.html?gif"></iframe>
+    <div class="taskbar"><i style="left:262px"></i><i style="left:274px"></i><i style="left:286px"></i></div>
+  </div>
+  <div class="abs ripple" id="ripple" style="opacity:0"></div>
+  <svg class="abs cursor" id="cursor" viewBox="0 0 16 22"><path d="M1 1v17l4.6-4.3 3 6.6 3-1.4-3-6.4H15z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+  <div class="abs caption" id="caption"></div>
+</div>
+<script>
+// panel coordinates (css px inside the 604-wide iframe) -> page: screen origin (122, 30), iframe at left 21, scale .85
+const pg = (x, y) => [122 + 6 + x * 0.8, 30 + y * 0.8]; // x, y inside the iframe (left 6, scale .8)
+// where the cursor aims: the panel reports its buttons' real places ({measure} in demo.js); these are only the start values
+const T = { NOTCH: pg(340, 10), ALLOW: pg(386, 207), REPLY: pg(395, 203) };
+window.addEventListener('message', (e) => {
+  const d = e.data || {};
+  if (d.measured) T[d.measured] = d.measured === 'NOTCH' ? pg(d.x, 10) : pg(d.x, d.y);
+});
+const S = { session_id: 'demo2', cwd: 'C:/code/api-pagamentos' };
+
+const AGENTS = {
+  claude: {
+    color: '#fb923c', icon: '#d97757', title: 'Terminal — claude', chan: 'claude', view: 'claude', dur: 16.5,
+    steps: [[0, 6.4, '1', 'Abra o card e acompanhe as fases e o tempo'], [6.4, 10.2, '2', 'Aprove ou recuse a ação direto no notch'],
+      [10.2, 99, '3', 'Aviso quando termina, com a resposta']],
+    events: [
+      [0.3, { hook_event_name: 'UserPromptSubmit', prompt: 'Corrija o total do checkout para aplicar o imposto' }],
+      [2.2, { hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { file_path: 'src/checkout.ts' } }],
+      [3.8, { hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: 'src/checkout.ts', new_string: 'const total = sum(items) * (1 + VAT)' } }],
+      [5.6, { hook_event_name: 'PermissionRequest', tool_name: 'Bash', hawk_request_id: 1, tool_input: { command: 'npm test -- checkout' } }],
+      [7.7, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'npm test -- checkout' } }],
+      [10.2, { hook_event_name: 'Stop', last_assistant_message: 'Pronto! O total agora soma o imposto do jeito certo. Os 48 testes passam.' }],
+    ],
+    log: [[0.3, '<span class="p">&gt;</span> Corrija o total do checkout para aplicar o imposto'], [2.2, '<span class="dim">●</span> Read src/checkout.ts'],
+      [3.8, '<span class="dim">●</span> Edit src/checkout.ts'], [5.6, '<span class="y">?</span> Permitir rodar: npm test -- checkout'],
+      [7.7, '<span class="dim">●</span> Bash npm test -- checkout'], [10.2, '<span class="ok">✓</span> Pronto! Os 48 testes passam.']],
+    path: [[0, 560, 330], [1.0, 560, 330], [1.8, 'NOTCH'], [2.1, 'NOTCH'], [2.8, 640, 330], [6.3, 640, 330], [7.1, 'ALLOW'], [7.6, 'ALLOW'],
+      [8.4, 640, 330], [11.6, 640, 330], [12.4, 'REPLY'], [16.5, 'REPLY']],
+    clicks: [[1.95, { view: 'claude', expand: true }], [7.35, { click: '[data-permission="allow"]' }]],
+  },
+  ag: {
+    color: '#60a5fa', icon: '#4b85f8', title: 'Antigravity — agente', chan: 'ag', view: 'antigravity', dur: 13,
+    steps: [[0, 7.6, '1', 'Acompanhe as fases e o tempo do Antigravity'], [7.6, 99, '2', 'Aviso quando termina, com Ver resposta']],
+    events: [
+      [0.3, { hook_event_name: 'UserPromptSubmit', prompt: 'Ajuste o layout da página de pedidos' }],
+      [2.3, { hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { file_path: 'src/pedidos.css' } }],
+      [4.0, { hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: 'src/pedidos.css', new_string: '.grid { gap: 16px }' } }],
+      [5.8, { hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'npm run build' } }],
+      [7.6, { hook_event_name: 'Stop', last_assistant_message: 'Ajustes no layout concluídos e verificados no navegador.' }],
+    ],
+    log: [[0.3, '<span class="p">&gt;</span> Ajuste o layout da página de pedidos'], [2.3, '<span class="dim">●</span> Lendo src/pedidos.css'],
+      [4.0, '<span class="dim">●</span> Editando src/pedidos.css'], [5.8, '<span class="dim">●</span> npm run build'], [7.6, '<span class="ok">✓</span> Ajustes no layout concluídos']],
+    path: [[0, 560, 330], [1.0, 560, 330], [1.8, 'NOTCH'], [2.1, 'NOTCH'], [2.8, 640, 330], [9.0, 640, 330], [9.8, 'REPLY'], [13, 'REPLY']],
+    clicks: [[1.95, { view: 'antigravity', expand: true }]],
+  },
+  gpt: {
+    color: '#4ade80', icon: '#10a37f', title: 'Terminal — codex', chan: 'gpt', view: 'codex', dur: 16.5, pack: true,
+    steps: [[0, 6.4, '1', 'Acompanhe o Codex: fases e tempo da tarefa'], [6.4, 10.2, '2', 'Permita ou negue a ação pelo notch'],
+      [10.2, 99, '3', 'Aviso quando termina, com a resposta']],
+    events: [
+      [0.3, { source: 'codex', hook_event_name: 'UserPromptSubmit', prompt: 'Adicione validação de e-mail no cadastro' }],
+      [2.2, { source: 'codex', hook_event_name: 'PreToolUse', tool_name: 'Read', tool_input: { file_path: 'src/cadastro.ts' } }],
+      [3.8, { source: 'codex', hook_event_name: 'PreToolUse', tool_name: 'Edit', tool_input: { file_path: 'src/cadastro.ts', new_string: 'if (!isEmail(email)) throw erro' } }],
+      [5.6, { source: 'codex', hook_event_name: 'PermissionRequest', tool_name: 'Bash', hawk_request_id: 1, tool_input: { command: 'npm test -- cadastro' } }],
+      [7.7, { source: 'codex', hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command: 'npm test -- cadastro' } }],
+      [10.2, { source: 'codex', hook_event_name: 'Stop', last_assistant_message: 'Validação de e-mail pronta. Os 12 testes do cadastro passam.' }],
+    ],
+    log: [[0.3, '<span class="p">&gt;</span> Adicione validação de e-mail no cadastro'], [2.2, '<span class="dim">●</span> Read src/cadastro.ts'],
+      [3.8, '<span class="dim">●</span> Edit src/cadastro.ts'], [5.6, '<span class="y">?</span> Permitir rodar: npm test -- cadastro'],
+      [7.7, '<span class="dim">●</span> Bash npm test -- cadastro'], [10.2, '<span class="ok">✓</span> Validação pronta. 12 testes passam.']],
+    path: [[0, 560, 330], [1.0, 560, 330], [1.8, 'NOTCH'], [2.1, 'NOTCH'], [2.8, 640, 330], [6.3, 640, 330], [7.1, 'ALLOW'], [7.6, 'ALLOW'],
+      [8.4, 640, 330], [11.6, 640, 330], [12.4, 'REPLY'], [16.5, 'REPLY']],
+    clicks: [[1.95, { view: 'codex', expand: true }], [7.35, { click: '[data-permission="allow"]' }]],
+  },
+};
+const A = AGENTS[(location.hash || '#claude').slice(1)] || AGENTS.claude;
+window.DUR = A.dur;
+window.REALTIME = true;
+const $ = (id) => document.getElementById(id);
+$('appIcon').style.background = A.icon;
+$('appTitle').textContent = A.title;
+const ease = (k) => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+function cursorAt(t) {
+  const P = A.path.map((p) => (typeof p[1] === 'string' ? [p[0], ...T[p[1]]] : p));
+  for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (t <= b[0]) { const k = ease(span(t, a[0], b[0])); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; } }
+  const l = P[P.length - 1]; return [l[1], l[2]];
+}
+const post = (m) => $('hawk').contentWindow.postMessage(m, '*');
+
+function frame(t) {
+  const st = A.steps.find((s) => t >= s[0] && t < s[1]) || A.steps[A.steps.length - 1];
+  $('caption').innerHTML = `<span style="color:${A.color}">${st[2]}</span>${st[3]}`;
+  $('log').innerHTML = A.log.filter((l) => t >= l[0]).slice(-4).map((l) => l[1]).join('\n');
+  const [cx, cy] = cursorAt(t);
+  $('cursor').style.left = `${cx}px`; $('cursor').style.top = `${cy}px`;
+  const ck = A.clicks.map((c) => c[0]).find((c) => t >= c && t < c + 0.45);
+  $('cursor').style.transform = `scale(${ck !== undefined && t < ck + 0.15 ? 0.86 : 1})`;
+  $('ripple').style.opacity = ck !== undefined ? 1 - span(t, ck, ck + 0.45) : 0;
+  if (ck !== undefined) {
+    const [rx, ry] = cursorAt(ck);
+    $('ripple').style.left = `${rx}px`; $('ripple').style.top = `${ry}px`;
+    $('ripple').style.transform = `translate(-50%, -50%) scale(${0.5 + span(t, ck, ck + 0.45)})`;
+  }
+}
+// the panel's events and clicks go out on time; frame() redraws the scene
+window.start = () => {
+  const t0 = performance.now();
+  A.events.forEach(([at, ev]) => setTimeout(() => post({ emit: A.chan, v: { ...S, ...ev } }), at * 1000));
+  A.clicks.forEach(([at, m]) => setTimeout(() => post(m), at * 1000));
+  // ask the panel where its buttons are, a moment after each one shows up
+  post({ measure: '#island', key: 'NOTCH' });
+  A.events.forEach(([at, ev]) => {
+    if (ev.hook_event_name === 'PermissionRequest') setTimeout(() => post({ measure: '[data-permission="allow"]', key: 'ALLOW' }), at * 1000 + 500);
+    if (ev.hook_event_name === 'Stop') setTimeout(() => post({ measure: '#cdReplyBtn', key: 'REPLY' }), at * 1000 + 700);
+  });
+  const loop = () => { frame((performance.now() - t0) / 1000); requestAnimationFrame(loop); };
+  loop();
+  return t0;
+};
+// the GPT Codex card needs its own demo mode (?gif=ia)
+if (A.pack) $('hawk').src = 'http://localhost:5179/renderer/index.html?gif=ia';
+frame(0);
+// the generator waits for this before starting: the panel inside must have loaded and booted
+$('hawk').addEventListener('load', () => setTimeout(() => { window.hawkReady = true; }, 1500));
+if (!window.__frames) $('hawk').addEventListener('load', () => setTimeout(window.start, 1200));
+</script>
+</body>
+</html>

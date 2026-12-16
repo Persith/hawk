@@ -1,0 +1,112 @@
+/* ---------------- Lembrete de Água (water.js) ---------------- */
+
+/* the screen: the question on top (back arrow, drop), the intervals, and pause / turn off once one is on */
+.view[data-view="water"] { display: flex; }
+.wt { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 2px 6px 6px; }
+.wt-head { display: flex; align-items: center; gap: 10px; }
+.wt-back {
+  flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 9px;
+  background: rgba(255, 255, 255, 0.07); color: var(--ink-2); transition: background 0.2s, color 0.2s;
+}
+.wt-back:hover { background: rgba(255, 255, 255, 0.13); color: var(--ink); }
+.wt-back svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.wt-drop {
+  flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px;
+  background: rgba(61, 155, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(61, 155, 255, 0.3);
+}
+.wt-drop svg { width: 16px; height: 16px; fill: #3d9bff; }
+.wt-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wt-title b { font-size: 13px; font-weight: 600; color: var(--ink); }
+.wt-title small { font-size: 11px; color: var(--ink-3); }
+.wt-title small.on { color: #6fb6ff; }
+/* the intervals (and pause / turn off, when shown) centred in the room between the question and the bottom */
+.wt-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: auto; padding-top: 14px; }
+.wt-cancel { margin-bottom: auto; }
+.wt-options:has(+ .wt-cancel[hidden]) { margin-bottom: auto; }
+.wt-opt {
+  height: 44px; border-radius: 12px; font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+  background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.wt-opt:hover { background: rgba(255, 255, 255, 0.1); color: var(--ink); }
+.wt-opt.on { color: #fff; background: rgba(61, 155, 255, 0.22); box-shadow: inset 0 0 0 1.5px #3d9bff, 0 0 12px rgba(61, 155, 255, 0.35); }
+.wt-cancel { display: flex; gap: 8px; }
+.wt-cancel[hidden] { display: none; }
+.wt-btn {
+  flex: 1; height: 32px; border-radius: 10px; font-size: 11.5px; font-weight: 600; color: var(--ink);
+  background: rgba(255, 255, 255, 0.07); transition: background 0.2s;
+}
+.wt-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.wt-btn:disabled { opacity: 0.5; cursor: default; }
+.wt-btn.danger { background: transparent; color: #ff8a84; box-shadow: inset 0 0 0 1px rgba(255, 95, 87, 0.45); }
+.wt-btn.danger:hover { background: rgba(255, 95, 87, 0.1); }
+
+/* a reminder came while the panel was open: a drop in the top bar until it closes */
+.water-wait { display: none; }
+body.water-waiting #island.expanded .water-wait {
+  display: grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; border-radius: 7px;
+  background: rgba(61, 155, 255, 0.16); animation: water-wait 1.6s ease-in-out infinite;
+}
+.water-wait svg { width: 12px; height: 12px; fill: #3d9bff; }
+@keyframes water-wait { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* ---------------- time to drink: the closed notch grows a little and fills with water ---------------- */
+.water { position: absolute; inset: 0; z-index: 5; opacity: 0; pointer-events: none; overflow: hidden; border-radius: inherit; }
+#island.water-due.water-due.collapsed {
+  --timer-w: 0px;
+  width: 330px;
+  height: 116px;
+  border-radius: 0 0 26px 26px;
+  margin-left: 0;
+}
+body[data-edge="bottom"] #island.water-due.water-due.collapsed { border-radius: 26px 26px 0 0; }
+#island.water-due.collapsed .water { opacity: 1; pointer-events: auto; transition: opacity 0.3s ease 0.15s; }
+/* everything else of the notch steps aside meanwhile */
+#island.water-due.collapsed .notch,
+#island.water-due.collapsed .timer-msg,
+#island.water-due.collapsed .notch-timer,
+#island.water-due.collapsed .peek,
+#island.water-due.collapsed .bt-peek { opacity: 0; pointer-events: none; }
+
+/* the water: a blue body rising from the bottom to the top, with two waves moving across its surface */
+.water-fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
+  background: linear-gradient(#2f8cff, #1559cc);
+  transform: translateY(100%);
+  animation: water-rise 2.8s cubic-bezier(0.3, 0.65, 0.35, 1) 0.35s forwards;
+}
+.wave { position: absolute; left: 0; width: 200%; height: 14px; top: -12px; }
+.wave path { fill: #2f8cff; }
+.wave.w1 { animation: wave-move 2.2s linear infinite; }
+.wave.w2 { top: -9px; opacity: 0.55; animation: wave-move 3.4s linear infinite reverse; }
+.wave.w2 path { fill: #6fb6ff; }
+@keyframes water-rise { to { transform: translateY(6%); } }
+@keyframes wave-move { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* on top of the water: white text and buttons, readable on the dark notch and on the blue alike */
+.water-msg {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  padding: 10px 14px 12px;
+}
+body[data-edge="top"] .water-msg, body:not([data-edge]) .water-msg { padding-top: 14px; }
+.water-msg b {
+  display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 700; color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 20, 60, 0.6);
+}
+.water-msg b svg { width: 16px; height: 16px; fill: #fff; filter: drop-shadow(0 1px 2px rgba(0, 20, 60, 0.5)); }
+.water-actions { display: flex; gap: 8px; }
+.water-btn {
+  height: 30px; padding: 0 14px; border-radius: 99px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  color: #fff; background: rgba(0, 25, 70, 0.35); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  transition: background 0.2s, transform 0.15s;
+}
+.water-btn:hover { background: rgba(0, 25, 70, 0.5); }
+.water-btn:active { transform: scale(0.97); }
+.water-btn.primary { color: #0b4bb3; background: #fff; box-shadow: 0 2px 8px rgba(0, 20, 60, 0.35); }
+.water-btn.primary:hover { background: #eaf3ff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .water-fill { animation-duration: 0.01s; animation-delay: 0s; }
+  .wave.w1, .wave.w2, body.water-waiting #island.expanded .water-wait { animation: none; }
+}

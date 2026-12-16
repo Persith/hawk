@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <!-- the same rules as the Hawk's panel: scripts only from files here (no inline script), no internet -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Hawk · laboratório de olhos</title>
+  <link rel="stylesheet" href="hawk-notch.css">
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body data-edge="top">
+  <!-- the notch, as in the Hawk (ui/renderer/index.html): #island > .notch > two .eye -->
+  <div class="stage" id="stage">
+    <div id="island" class="collapsed" data-claude="idle">
+      <div class="notch" id="notch">
+        <span class="eye"></span><span class="eye"></span>
+        <!-- what the real notch shows around the eyes (same classes as the Hawk's ui/renderer/index.html) -->
+        <span class="notch-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="notch-mic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 3.5l16 17"/></svg></span>
+        <span class="notch-icon notch-claude" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M5 5l14 14M19 5 5 19"/></svg></span>
+        <span class="notch-icon notch-wa" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg></span>
+      </div>
+      <div class="notch-timer" aria-hidden="true">9:58</div>
+    </div>
+  </div>
+
+  <aside class="controls">
+    <label class="row"><b>Tema</b><select id="theme"></select></label>
+
+    <fieldset><legend>Claude / Antigravity (data-claude)</legend>
+      <label><input type="radio" name="mood" value="idle" checked> parado</label>
+      <label><input type="radio" name="mood" value="working"> trabalhando</label>
+      <label><input type="radio" name="mood" value="attention"> pedindo você</label>
+      <label><input type="radio" name="mood" value="done"> terminou</label>
+      <label><input type="radio" name="mood" value="seen"> visto</label>
+    </fieldset>
+
+    <fieldset><legend>Alertas e situações (classes no #island)</legend>
+      <label><input type="checkbox" data-class="wa-msgs"> mensagem do WhatsApp (ícone à esquerda)</label>
+      <label><input type="checkbox" data-class="timer-done"> Temporizador terminou</label>
+      <label><input type="checkbox" data-class="bt-alert"> bateria fraca</label>
+      <label><input type="checkbox" data-class="mic-muted"> microfone mudo (ícone à direita dos olhos)</label>
+      <label><input type="checkbox" data-class="music"> música tocando (barrinhas à direita)</label>
+      <label><input type="checkbox" id="ccDone"> Claude terminou (ícone à esquerda)</label>
+      <label><input type="checkbox" data-class="timer-on"> Temporizador rodando (tempo à direita)</label>
+      <label><input type="checkbox" data-class="dragging"> sendo arrastado (medo)</label>
+      <label><input type="checkbox" id="picking"> Coletor de Cor <input type="color" id="pickColor" value="#ff5fa2"></label>
+      <label><input type="checkbox" data-class="expanded"> painel aberto (notch escondido)</label>
+    </fieldset>
+
+    <fieldset><legend>Ainda não medidos pelo Hawk (simulação)</legend>
+      <label><input type="checkbox" data-extra="offline"> sem internet</label>
+      <label><input type="checkbox" data-extra="cpuBusy"> CPU em uso intenso</label>
+      <label><input type="checkbox" data-extra="focus"> modo foco / silencioso</label>
+      <label class="row">ocioso (s) <input type="range" id="idle" min="0" max="600" step="10" value="0"><output id="idleOut">0</output></label>
+      <label class="row">graves <input type="range" id="audio" min="0" max="100" value="0"><select id="audioMode"><option value="null">não medido (null)</option><option value="slider">barra</option><option value="beat">batida automática</option></select></label>
+    </fieldset>
+
+    <fieldset><legend>Eventos</legend>
+      <button data-emit="shake">chacoalhar o mouse</button>
+      <button data-emit="notify">notificação urgente</button>
+    </fieldset>
+
+    <fieldset><legend>Aparência</legend>
+      <label class="row">altura do notch <input type="range" id="nh" min="24" max="48" value="34"><output id="nhOut">34</output></label>
+      <label class="row">largura <input type="range" id="nw" min="120" max="260" value="168"><output id="nwOut">168</output></label>
+      <label class="row">cor dos olhos <input type="color" id="eyeColor" value="#e9f7ff"> <small id="colorNote"></small></label>
+      <label><input type="checkbox" id="bottom"> grudado embaixo</label>
+      <label><input type="checkbox" data-body="no-glow"> sem luz em volta</label>
+      <label><input type="checkbox" data-body="light-panel"> painel claro</label>
+      <label><input type="checkbox" id="zoom" checked> zoom 3x</label>
+    </fieldset>
+  </aside>
+
+  <script src="eyes-core.js"></script>
+  <script src="eyes/temas.js"></script>
+  <script src="lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+/* Hawk · tema "Dragão Elemental" (dragao). SVG com viewBox -60..60 × -50..50. As cores e as partículas de cada
+   elemento trocam em ~500 ms (transições de stop-color e opacity). */
+
+body[data-eyes="dragao"] .eye {
+  --ew: min(calc(var(--eh) * 1.34), calc(var(--nw, 168px) * 0.2 - var(--eh) * 0.575));
+  /* idle: emerald green dragon eye (#1df27d) with glow, or user custom color */
+  --iris: var(--user-eye, #1df27d);
+  --g0: color-mix(in srgb, var(--iris) 42%, #ecfff5);
+  --g1: var(--iris);
+  --g2: color-mix(in srgb, var(--iris) 58%, #063d1f);
+  --c: var(--iris);
+  --dg-lid: -8px;   /* the upper lid's position (negative = more open) */
+  --dg-tilt: 12deg; /* the brow: inner end lower */
+}
+/* on the normal notch the dragon eyes are 30% bigger than the other styles (like the site) */
+body[data-eyes="dragao"] .eye {
+  --ew: min(calc(var(--eh) * 1.74), calc(var(--nw, 168px) * 0.26 - var(--eh) * 0.575));
+  height: calc(var(--eh) * 1.3);
+}
+body[data-eyes="dragao"] .eye[data-side="right"] { --dg-tilt: -11deg; }
+body[data-eyes="dragao"] .eye[data-r="attention"] { --c: #ffb020; --g0: #ffe7b0; --g1: #ffb020; --g2: #8f5200; --dg-lid: -14px; }
+body[data-eyes="dragao"] .eye[data-r="done"]      { --c: #4b9bff; --g0: #dcebff; --g1: #4b9bff; --g2: #173e85; --dg-lid: -40px; }
+body[data-eyes="dragao"] .eye[data-r="seen"]      { --c: #34c759; --g0: #d5f7dd; --g1: #34c759; --g2: #135f27; --dg-lid: -40px; }
+body[data-eyes="dragao"] .eye[data-r="whatsapp"]  { --c: #25d366; --g0: #d0f8e0; --g1: #25d366; --g2: #0b6a31; }
+body[data-eyes="dragao"] .eye[data-r="timer"]     { --c: #ffc53d; --g0: #fff3cc; --g1: #ffc53d; --g2: #9a6c00; --dg-lid: -10px; }
+body[data-eyes="dragao"] .eye[data-r="battery"]   { --c: #ff3b30; --g0: #ffcdc9; --g1: #ff3b30; --g2: #8a120b; --dg-lid: -10px; }
+body[data-eyes="dragao"] .eye[data-r="picking"]   { --c: var(--pick); --g0: var(--pick); --g1: var(--pick); --g2: var(--pick); --dg-lid: -16px; }
+body[data-eyes="dragao"] .eye[data-r="scared"]    { --c: #ffe9c7; --g0: #ffffff; --g1: #ffe1a6; --g2: #b9875a; --dg-lid: -22px; --dg-tilt: -10deg; }
+body[data-eyes="dragao"] .eye[data-r="scared"][data-side="right"] { --dg-tilt: 10deg; }
+/* the elements (only over the calm states: an alert keeps its own colour) */
+body[data-eyes="dragao"] .eye[data-el="fire"]:is([data-r="idle"], [data-r="working"]) { --c: #ff7a1a; --g0: #fff3c4; --g1: #ff7a1a; --g2: #9c1a04; --dg-lid: 3px; }
+body[data-eyes="dragao"] .eye[data-el="ice"]:is([data-r="idle"], [data-r="working"]) { --c: #9be7ff; --g0: #ffffff; --g1: #9be7ff; --g2: #2f78b5; }
+body[data-eyes="dragao"] .eye[data-el="thunder"] { --c: #9b5cff; --g0: #f1e6ff; --g1: #9b5cff; --g2: #3d1595; --dg-lid: -12px; }
+
+body[data-eyes="dragao"] .dg-eye { position: absolute; inset: 0; }
+body[data-eyes="dragao"] .dg-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+body[data-eyes="dragao"] .eye.glow .dg-svg { filter: drop-shadow(0 0 calc(var(--eh) * 0.1) color-mix(in srgb, var(--c) 60%, transparent)); }
+
+body[data-eyes="dragao"] .dg-s0 { stop-color: var(--g0); transition: stop-color 0.5s; }
+body[data-eyes="dragao"] .dg-s1 { stop-color: var(--g1); transition: stop-color 0.5s; }
+body[data-eyes="dragao"] .dg-s2 { stop-color: var(--g2); transition: stop-color 0.5s; }
+body[data-eyes="dragao"] .dg-f0 { stop-color: var(--g0); stop-opacity: 0.9; transition: stop-color 0.5s; }
+body[data-eyes="dragao"] .dg-f1 { stop-color: var(--g1); stop-opacity: 0; transition: stop-color 0.5s; }
+body[data-eyes="dragao"] .dg-base { fill: #070b12; }
+body[data-eyes="dragao"] .dg-rim { fill: none; stroke: #0e131e; stroke-width: 3.4; }
+body[data-eyes="dragao"] .eye.light .dg-rim { stroke: #0b0f18; stroke-width: 4.2; }
+
+/* the heavy upper lid with a faint scale texture, tilted into a frown */
+body[data-eyes="dragao"] .dg-lid {
+  rotate: var(--dg-tilt); translate: 0 var(--dg-lid);
+  transition: translate 0.35s ease-out, rotate 0.35s ease-out;
+  animation: dragao-blink 6.5s infinite;
+}
+body[data-eyes="dragao"] .dg-lidskin { fill: #161d2b; }
+body[data-eyes="dragao"] .dg-lidscales { opacity: 0.34; }
+body[data-eyes="dragao"] .dg-scale { fill: none; stroke: color-mix(in srgb, var(--g1) 18%, #3a465e); stroke-width: 1.1; transition: stroke 0.5s; }
+body[data-eyes="dragao"] .dg-lidedge { fill: none; stroke: color-mix(in srgb, var(--g1) 42%, #2b354b); stroke-width: 2.3; transition: stroke 0.5s; }
+/* the lower lid only rises for the happy squint (done / seen), leaving an arch of iris ( ^ ) */
+body[data-eyes="dragao"] .dg-low { fill: #161d2b; translate: 0 70px; transition: translate 0.45s cubic-bezier(0.3, 1.3, 0.5, 1); }
+body[data-eyes="dragao"] .eye:is([data-r="done"], [data-r="seen"]) .dg-low { translate: 0 0; }
+
+/* the iris glows from inside; separate pupil <g> tracks the pointer cleanly */
+body[data-eyes="dragao"] .eye:not(.glow) .dg-ball { filter: none; }
+body[data-eyes="dragao"] .dg-ball { translate: calc(var(--look-x, 0) * 6px) calc(var(--look-y, 0) * 4px); transition: translate 0.2s ease-out; }
+body[data-eyes="dragao"] .dg-fire { opacity: 0.42; animation: dragao-flicker 2.2s ease-in-out infinite; }
+body[data-eyes="dragao"] .eye[data-el="fire"] .dg-fire { animation: dragao-flicker 0.7s ease-in-out infinite; }
+body[data-eyes="dragao"] .eye[data-el="ice"] .dg-fire { animation: none; opacity: 0.25; }
+body[data-eyes="dragao"] .dg-pupil-g { translate: calc(var(--look-x, 0) * 7px) calc(var(--look-y, 0) * 5px); transition: translate 0.2s ease-out; }
+body[data-eyes="dragao"] .dg-pupil {
+  fill: #04070b;
+  d: path("M0 -44C3.4 -18 3.4 18 0 44C-3.4 18 -3.4 -18 0 -44Z");
+  transition: d 0.4s ease;
+}
+body[data-eyes="dragao"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"], [data-r="picking"]) .dg-pupil { d: path("M0 -44C2.4 -20 2.4 20 0 44C-2.4 20 -2.4 -20 0 -44Z"); }
+body[data-eyes="dragao"] .eye[data-r="scared"] .dg-pupil { d: path("M0 -15C3 -7 3 7 0 15C-3 7 -3 -7 0 -15Z"); }
+
+/* ---------- the elements' particles */
+body[data-eyes="dragao"] .dg-fx > g { opacity: 0; transition: opacity 0.5s; }
+body[data-eyes="dragao"] .dg-embers circle { fill: #ffb347; animation: dragao-ember 1.4s ease-out infinite; }
+body[data-eyes="dragao"] .dg-embers circle:nth-child(2) { fill: #ff7a1a; animation-delay: -0.5s; }
+body[data-eyes="dragao"] .dg-embers circle:nth-child(3) { animation-delay: -0.9s; }
+body[data-eyes="dragao"] .dg-embers circle:nth-child(4) { fill: #ffd27a; animation-delay: -0.2s; }
+body[data-eyes="dragao"] .eye[data-el="fire"] .dg-embers { opacity: 1; }
+body[data-eyes="dragao"] .dg-frost path { fill: #eafcff; transform-box: fill-box; transform-origin: center; animation: dragao-twinkle 2.4s ease-in-out infinite; }
+body[data-eyes="dragao"] .dg-frost path:nth-child(2) { animation-delay: -0.6s; }
+body[data-eyes="dragao"] .dg-frost path:nth-child(3) { animation-delay: -1.2s; }
+body[data-eyes="dragao"] .dg-frost path:nth-child(4) { animation-delay: -1.8s; }
+body[data-eyes="dragao"] .eye.light .dg-frost path { fill: #2f86c7; }
+body[data-eyes="dragao"] .eye[data-el="ice"] .dg-frost { opacity: 1; }
+body[data-eyes="dragao"] .dg-sparks path { fill: none; stroke: #e2d0ff; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; animation: dragao-zap 0.45s steps(1) infinite; }
+body[data-eyes="dragao"] .dg-sparks path:nth-child(2) { stroke: #b38aff; animation-delay: -0.15s; }
+body[data-eyes="dragao"] .dg-sparks path:nth-child(3) { animation-delay: -0.3s; }
+body[data-eyes="dragao"] .eye.light .dg-sparks path { stroke: #6b2fd6; }
+body[data-eyes="dragao"] .eye[data-el="thunder"] .dg-sparks { opacity: 1; }
+body[data-eyes="dragao"] .eye[data-el="thunder"] .dg-fire { animation: dragao-flash 0.45s steps(1) infinite; }
+
+/* ---------- reactions */
+body[data-eyes="dragao"] .eye[data-r="working"] .dg-ball { animation: dragao-look 2.6s ease-in-out infinite; }
+body[data-eyes="dragao"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"]) .dg-ball { animation: dragao-pulse 1s ease-in-out infinite; }
+body[data-eyes="dragao"] .eye:not([data-r="idle"]):not([data-r="working"]) .dg-lid { animation: none; }
+body[data-eyes="dragao"] .eye[data-r="whatsapp"]:not([data-el="thunder"])[data-side="right"] .dg-lid { animation: dragao-wink 2.8s ease-in-out infinite; }
+body[data-eyes="dragao"] .eye[data-r="picking"] .dg-fire { opacity: 0; animation: none; }
+body[data-eyes="dragao"] .eye[data-r="scared"] .dg-eye { animation: dragao-shake 0.12s linear infinite alternate; }
+
+body[data-eyes="dragao"] .eye.hold *,
+body[data-eyes="dragao"] .eye.hold *::before,
+body[data-eyes="dragao"] .eye.hold *::after { animation-play-state: paused !important; transition: none !important; }
+body[data-eyes="dragao"] .eye.hold { transition: none !important; }
+
+/* the lid is a tall panel (theme.js) so sliding it down 76 covers the whole eye, tilted corners included */
+@keyframes dragao-blink { 0%, 93%, 100% { translate: 0 var(--dg-lid); } 95.5%, 96.5% { translate: 0 76px; } }
+@keyframes dragao-wink { 0%, 62%, 82%, 100% { translate: 0 var(--dg-lid); } 70%, 74% { translate: 0 76px; } }
+@keyframes dragao-flicker { 0%, 100% { opacity: 0.45; scale: 1; } 23% { opacity: 0.7; scale: 1.08; } 41% { opacity: 0.35; scale: 0.96; } 67% { opacity: 0.8; scale: 1.12; } 84% { opacity: 0.5; scale: 1; } }
+@keyframes dragao-flash { 0% { opacity: 0.9; } 30% { opacity: 0.2; } 60% { opacity: 0.7; } }
+@keyframes dragao-ember { 0% { translate: 0 6px; opacity: 0; } 25% { opacity: 1; } 100% { translate: 3px -22px; opacity: 0; } }
+@keyframes dragao-twinkle { 0%, 100% { opacity: 0.2; scale: 0.6; } 50% { opacity: 1; scale: 1; } }
+@keyframes dragao-zap { 0% { opacity: 1; } 34% { opacity: 0; } 67% { opacity: 0.8; } }
+@keyframes dragao-look { 0%, 100% { translate: -8px 0; } 50% { translate: 8px 0; } }
+@keyframes dragao-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes dragao-shake { from { translate: -2.5% 1.5%; } to { translate: 2.5% -1.5%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="dragao"] .eye *,
+  body[data-eyes="dragao"] .eye *::before,
+  body[data-eyes="dragao"] .eye *::after { animation: none !important; }
+}

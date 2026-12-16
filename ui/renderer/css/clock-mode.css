@@ -1,0 +1,122 @@
+/* ---------------- Modo Relógio (Ajustes → Personalizar o Hawk → "Modo Relógio") ----------------
+   Replaces the eyes with the HH:MM clock in a fixed compact collapsed notch and previews.
+   Active icons/indicators float beside the clock in rounded boxes and banners float below/above it. */
+
+.notch-clock {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  font: 700 clamp(13px, calc(var(--nh, 34px) * 0.46), 23px)/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  user-select: none;
+  pointer-events: none;
+}
+
+.size-preview .notch-clock {
+  font-size: clamp(13px, calc(var(--ph, 34px) * 0.46), 23px);
+}
+
+.cust-stage.light .notch-clock,
+body.light-notch .notch-clock {
+  color: #111114;
+}
+
+body.clock-mode .notch .eye,
+body.clock-mode .size-preview .eye {
+  display: none !important;
+  animation: none !important;
+}
+
+body.clock-mode .notch .notch-clock,
+body.clock-mode .size-preview .notch-clock {
+  display: inline-flex;
+}
+
+/* Fixed compact clock-only notch when collapsed (open panel keeps its normal size) */
+body.clock-mode #island.collapsed {
+  --clk-w: 76px;
+  /* a bit taller than the boxes beside it (--bg-box), which stay centred on its height */
+  --clk-h: 36px;
+  --clk-r: 18px;
+  --bg-hw: var(--clk-w);
+  --bg-hh: var(--clk-h);
+  --bg-box: 30px;
+  --bg-bt: 54px;
+  --bg-ey: calc(var(--clk-h) / 2);
+  --bg-b: var(--border, transparent);
+  width: var(--clk-w) !important;
+  height: var(--clk-h) !important;
+  margin-left: 0 !important;
+  border-radius: 0 0 var(--clk-r) var(--clk-r) !important;
+  overflow: visible !important;
+}
+body.clock-mode #island.collapsed.timer-long {
+  --bg-bt: 68px;
+}
+body.clock-mode[data-edge="bottom"] #island.collapsed {
+  border-radius: var(--clk-r) var(--clk-r) 0 0 !important;
+}
+body.clock-mode #island.collapsed.dragging {
+  border-radius: var(--clk-r) !important;
+}
+body.clock-mode #island.collapsed .notch {
+  inset: 0 !important;
+  height: auto !important;
+  opacity: 1 !important;
+  pointer-events: auto;
+}
+body.clock-mode #island.collapsed .notch-clock {
+  font-size: 16px;
+}
+
+/* Keep clock previews compact & proportional in Ajustes */
+body.clock-mode :is(#sizePreview, .cust-notch) {
+  width: 76px !important;
+  height: 30px !important;
+  border-radius: 0 0 15px 15px;
+}
+body.clock-mode :is(#sizePreview, .cust-notch) .notch-clock {
+  font-size: 16px;
+}
+
+/* Keep pinned notes and ambient mini player aligned with the compact 30px clock notch */
+body.clock-mode .note-pins,
+body.clock-mode .ambient-mini {
+  height: 30px;
+}
+
+/* Personalizar o Hawk & Tamanho: disabled controls + hint while Modo Relógio is active */
+.clock-mode-hint,
+.clock-eye-row .clock-mode-hint,
+.clock-size-row .clock-mode-hint {
+  display: none;
+  color: var(--ink-3);
+}
+
+body.clock-mode :is(.clock-eye-row .swatches, .clock-eye-row .size-open, .clock-size-row .size-open) {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+body.clock-mode :is(.clock-eye-row, .clock-size-row) small:not(.clock-mode-hint) {
+  display: none !important;
+}
+
+body.clock-mode :is(.clock-eye-row, .clock-size-row) .clock-mode-hint {
+  display: block !important;
+}
+
+body.clock-mode .view[data-view="size"] .size-sliders,
+body.clock-mode .view[data-view="size"] :is(#sizeDefault, #sizeApply) {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+body.clock-mode .view[data-view="size"] .clock-mode-hint {
+  display: block !important;
+  text-align: center;
+  font-size: 11px;
+  padding: 2px 0;
+}

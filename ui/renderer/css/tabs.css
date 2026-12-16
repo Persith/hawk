@@ -1,0 +1,95 @@
+/* ---------------- Tabs ---------------- */
+
+.tabs { display: flex; align-items: center; gap: 4px; height: 26px; }
+/* the narrowest panel (Música + one card) has no room for the hint on the right: the tabs come first */
+.tabs { container-type: inline-size; }
+@container (max-width: 520px) { .tabs .tabs-hint { display: none; } }
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 12px;
+  font-size: 11px;
+  color: var(--ink-3);
+  transition: background 0.25s, color 0.25s;
+}
+.tab svg { width: 13px; height: 13px; stroke: currentColor; }
+.tab span { display: none; }
+.tab:hover { color: var(--ink); }
+#island[data-view="home"] .tab[data-goto="home"],
+#island[data-view="claude"] .tab[data-goto="claude"],
+#island[data-view="antigravity"] .tab[data-goto="antigravity"],
+#island[data-view="music"] .tab[data-goto="music"],
+#island[data-view="timer"] .tab[data-goto="timer"] {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+#island[data-view="home"] .tab[data-goto="home"] span,
+#island[data-view="claude"] .tab[data-goto="claude"] span,
+#island[data-view="antigravity"] .tab[data-goto="antigravity"] span,
+#island[data-view="music"] .tab[data-goto="music"] span,
+#island[data-view="timer"] .tab[data-goto="timer"] span { display: inline; }
+/* "Apps" (G, full-menu.js): only in the compact mode; lit while it shows every card on Início */
+body.fm-always #appsTab { display: none; }
+body.fm-temp #island[data-view="home"] #appsTab { background: rgba(255, 255, 255, 0.1); color: var(--ink); }
+body.fm-temp #island[data-view="home"] #appsTab span { display: inline; }
+/* Início stays lit only while it shows the featured cards */
+body.fm-temp #island[data-view="home"] .tab[data-goto="home"] { background: none; color: var(--ink-3); }
+body.fm-temp #island[data-view="home"] .tab[data-goto="home"] span { display: none; }
+.tabs-hint { margin-left: auto; display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--ink-3); white-space: nowrap; }
+
+/* keyboard keys: next to each tab (R / T / U / Y) and in the hint (Ctrl+Alt+T, Esc) */
+.key {
+  font-family: var(--font);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--ink-3);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent);
+  transition: color 0.2s, box-shadow 0.2s;
+}
+.tab .key { margin-left: 1px; }
+/* opened with Ctrl+Alt+T: the keys are live, so they read a bit stronger */
+#island.keyboard .key { color: var(--ink-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
+
+/* ---------------- Music playing: equalizer + pulsing glow in the album colour ---------------- */
+
+/* while music plays, the light around the notch takes the album colour, whatever Claude is doing */
+#island { --glow: var(--c); }
+#island.music { --glow: var(--m); }
+#island.music.collapsed { animation: beat 0.9s ease-in-out infinite; }
+
+/* "Barras": 4 rounded bars in the album colour, centred on the notch's middle line and growing both ways,
+   each on its own beat. Sized from the eyes (--eh), so they scale with Ajustes → Tamanho. */
+.notch-eq {
+  position: absolute;
+  right: calc(var(--eh) * 0.85);
+  top: 50%;
+  translate: 0 -50%;
+  height: calc(var(--eh) * 1.05);
+  align-items: center;
+  gap: calc(var(--eh) * 0.14);
+  color: var(--m);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.notch-eq i { width: calc(var(--eh) * 0.2); min-width: 2px; height: 28%; border-radius: 99px; }
+#island.music .notch-eq { opacity: 1; }
+#island.music .notch-eq i { animation: notch-eq 0.8s ease-in-out infinite; }
+#island.music .notch-eq i:nth-child(2) { animation-delay: -0.6s !important; }
+#island.music .notch-eq i:nth-child(3) { animation-delay: -0.4s !important; }
+#island.music .notch-eq i:nth-child(4) { animation-delay: -0.7s !important; }
+#island.music .notch-eq i:nth-child(1) { animation-delay: -0.2s !important; }
+@keyframes notch-eq { 0%, 100% { height: 28%; } 50% { height: 100%; } }
+
+@keyframes beat {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 16px -8px var(--glow); }
+  50%      { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 34px -2px var(--glow); }
+}
+
+/* menu option "Luz em volta" off: no coloured light around the notch or the panel */
+body.no-glow #island { --glow: transparent; }

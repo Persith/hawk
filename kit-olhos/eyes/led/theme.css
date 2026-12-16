@@ -1,0 +1,63 @@
+/* Hawk · tema "Matriz de LED (8-bit)" (led). A grade 7×7 ocupa um quadrado de --eh; cada LED é um ponto redondo. */
+
+body[data-eyes="led"] .eye {
+  --ew: min(var(--eh), calc(var(--nw, 168px) * 0.2 - var(--eh) * 0.575));
+  --led-d: min(var(--ew), var(--eh));
+  --c: #5fdcff;   /* idle: a cool robot blue */
+}
+body[data-eyes="led"] .eye[data-r="working"]   { --c: #ff8a3d; }
+body[data-eyes="led"] .eye[data-r="attention"] { --c: #ffb020; }
+body[data-eyes="led"] .eye[data-r="done"]      { --c: #4b9bff; }
+body[data-eyes="led"] .eye[data-r="seen"]      { --c: #34c759; }
+body[data-eyes="led"] .eye[data-r="whatsapp"]  { --c: #25d366; }
+body[data-eyes="led"] .eye[data-r="timer"]     { --c: #ffc53d; }
+body[data-eyes="led"] .eye[data-r="battery"]   { --c: #ff3b30; }
+body[data-eyes="led"] .eye[data-r="picking"]   { --c: var(--pick); }
+body[data-eyes="led"] .eye[data-r="scared"]    { --c: #f2f8ff; }
+body[data-eyes="led"] .eye.light[data-r="idle"] { --c: #0b86c4; }
+body[data-eyes="led"] .eye.light[data-r="scared"] { --c: #33404f; }
+
+body[data-eyes="led"] .led-grid {
+  position: absolute; width: var(--led-d); height: var(--led-d);
+  left: calc(50% - var(--led-d) / 2); top: calc(50% - var(--led-d) / 2);
+  display: grid; grid-template-columns: repeat(7, 1fr); grid-template-rows: repeat(7, 1fr);
+}
+/* a LED: off keeps a faint residual glow, dim is the eye's body, on is the pupil / the icon */
+body[data-eyes="led"] .led-grid i {
+  margin: 11%; border-radius: 50%;
+  background: color-mix(in srgb, var(--c) 13%, transparent);
+  transition: background-color 0.06s;
+  animation: led-blink 5.5s infinite;
+  animation-delay: calc(var(--row) * 32ms);
+}
+body[data-eyes="led"] .led-grid i.dim { background: color-mix(in srgb, var(--c) 40%, transparent); }
+body[data-eyes="led"] .led-grid i.on { background: var(--c); }
+body[data-eyes="led"] .eye.light .led-grid i { background: rgba(20, 30, 45, 0.08); }
+body[data-eyes="led"] .eye.light .led-grid i.dim { background: color-mix(in srgb, var(--c) 42%, transparent); }
+body[data-eyes="led"] .eye.light .led-grid i.on { background: var(--c); }
+body[data-eyes="led"] .eye.glow .led-grid { filter: drop-shadow(0 0 calc(var(--eh) * 0.07) color-mix(in srgb, var(--c) 80%, transparent)); }
+/* Coletor de Cor: every LED of the disc in exactly that colour, no glow tint around */
+body[data-eyes="led"] .eye[data-r="picking"] .led-grid { filter: none; }
+
+/* ---------- reactions (the JS draws the pattern; the CSS gives colour and motion) */
+/* the blink: the rows go out one by one from the top (the delay grows with --row) */
+body[data-eyes="led"] .eye:not([data-r="idle"]):not([data-r="working"]) .led-grid i { animation: none; }
+body[data-eyes="led"] .eye[data-r="whatsapp"][data-side="right"] .led-grid i { animation: led-wink 2.8s infinite; animation-delay: calc(var(--row) * 32ms); }
+body[data-eyes="led"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"]) .led-grid { animation: led-pulse 1s ease-in-out infinite; }
+body[data-eyes="led"] .eye[data-r="scared"] .led-grid { animation: led-shake 0.12s linear infinite alternate; }
+
+body[data-eyes="led"] .eye.hold *,
+body[data-eyes="led"] .eye.hold *::before,
+body[data-eyes="led"] .eye.hold *::after { animation-play-state: paused !important; transition: none !important; }
+body[data-eyes="led"] .eye.hold { transition: none !important; }
+
+@keyframes led-blink { 0%, 92%, 97%, 100% { opacity: 1; } 93.5%, 95.5% { opacity: 0; } }
+@keyframes led-wink { 0%, 62%, 76%, 100% { opacity: 1; } 65%, 72% { opacity: 0; } }
+@keyframes led-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+@keyframes led-shake { from { translate: -3% 2%; } to { translate: 3% -2%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="led"] .eye *,
+  body[data-eyes="led"] .eye *::before,
+  body[data-eyes="led"] .eye *::after { animation: none !important; }
+}

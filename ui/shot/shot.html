@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost; style-src 'self' 'unsafe-inline'">
+  <title>Captura de Tela</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="shot.css">
+</head>
+<body>
+  <!-- Captura de Tela (Ctrl+Alt+S, src-tauri/src/shot.rs): the box taken from the screen, annotated, then copied or saved -->
+  <header class="top">
+    <span class="title"><span class="logo"><svg viewBox="0 0 24 24"><path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2l1.5-2h6l1.5 2h2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z"/><circle cx="12" cy="13" r="3.4"/></svg></span><b>Captura de Tela</b><small id="meta"></small></span>
+    <button class="close" id="close" title="Cancelar (Esc)" aria-label="Cancelar (Esc)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </header>
+
+  <nav class="tools" id="tools">
+    <div class="group">
+      <button class="tool active" data-tool="pen" title="Lápis: desenho à mão livre (L)"><svg viewBox="0 0 24 24"><path d="M4 20l1.2-4.2L16 5a2.1 2.1 0 0 1 3 3L8.2 18.8z"/><path d="M14 7l3 3"/></svg></button>
+      <button class="tool" data-tool="arrow" title="Seta: clique e arraste (S)"><svg viewBox="0 0 24 24"><path d="M5 19 19 5M10 5h9v9"/></svg></button>
+      <button class="tool" data-tool="rect" title="Retângulo: clique e arraste (R)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5"/></svg></button>
+      <button class="tool" data-tool="text" title="Texto: arraste uma caixa e digite (T)"><svg viewBox="0 0 24 24"><path d="M5 7V5h14v2M12 5v14M9 19h6"/></svg></button>
+    </div>
+    <span class="sep"></span>
+    <div class="group colors" id="colors" title="Cor"></div>
+    <span class="sep"></span>
+    <label class="width" title="Grossura do traço">
+      <span class="dot" id="widthDot"></span>
+      <input type="range" id="width" min="2" max="16" step="1" value="4" aria-label="Grossura do traço">
+    </label>
+    <div class="seg" id="textBg" hidden title="Fundo da caixa de texto">
+      <button data-bg="none" class="active">Transparente</button>
+      <button data-bg="white">Branco</button>
+    </div>
+    <span class="grow"></span>
+    <div class="group">
+      <button class="tool" id="undo" title="Desfazer (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="tool" id="redo" title="Refazer (Ctrl+Y)" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    </div>
+  </nav>
+
+  <main class="stage" id="stage">
+    <div class="paper" id="paper">
+      <canvas id="canvas"></canvas>
+    </div>
+  </main>
+
+  <footer class="actions">
+    <span class="msg" id="msg"></span>
+    <button class="btn" id="cancel">Cancelar</button>
+    <button class="btn" id="save">Salvar</button>
+    <button class="btn primary" id="copy">Copiar</button>
+  </footer>
+  <script src="../shared/tauri-bridge.js" data-api="shot"></script>
+  <script src="shot.js"></script>
+</body>
+</html>

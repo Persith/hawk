@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'">
+  <title>Hawk · Notas guardadas</title>
+  <link rel="stylesheet" href="notes.css">
+  <link rel="stylesheet" href="new.css">
+  <style>
+    .sheet { --c: #fbf7ec; }
+    .cards { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-content: start; overflow: auto; padding: 2px; }
+    .card {
+      position: relative; display: flex; flex-direction: column; gap: 3px; min-height: 96px; padding: 16px 12px 10px; text-align: left;
+      background: var(--nc); border-radius: 4px 8px 6px 10px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+      transform: rotate(var(--r, -1.5deg)); transition: transform 0.15s ease-out, box-shadow 0.15s; animation: step-in 0.3s ease-out both;
+    }
+    .card:nth-child(2n) { --r: 1.5deg; }
+    .card:hover { transform: rotate(0) translateY(-3px); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3); }
+    /* the red pin that held it on the Hawk */
+    .card::before { content: ""; position: absolute; top: -5px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff7b72, #c4141b 60%, #7d0a0f); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35); }
+    .card b { font-size: 23px; }
+    .card span { font-size: 19px; line-height: 1.05; color: var(--ink-2); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+  </style>
+</head>
+<body>
+  <main class="sheet">
+    <header class="top">
+      <b>Notas guardadas</b>
+      <button class="x" id="close" aria-label="Fechar (Esc)"><svg viewBox="0 0 24 24"><path class="ink" d="M6 6.5c4 3.6 8 7.6 12 11.2M17.6 6.2C13.4 9.8 9.8 13.6 6.3 17.8"/></svg></button>
+    </header>
+    <p class="ask">Qual nota volta para a borda da tela?</p>
+    <div class="cards" id="cards"></div>
+    <footer class="bottom"><span class="msg"></span><button class="pen-btn solid" id="all">Restaurar todas</button></footer>
+  </main>
+  <script src="../shared/tauri-bridge.js" data-api="notes"></script>
+  <script src="note-format.js"></script>
+  <script src="pick.js"></script>
+</body>
+</html>

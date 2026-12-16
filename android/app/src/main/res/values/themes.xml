@@ -1,0 +1,11 @@
+<resources>
+    <style name="Theme.HawkArquivos" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#1A9E55</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#C7F5DC</item>
+        <item name="colorOnPrimaryContainer">#062E18</item>
+        <item name="colorSecondary">#1A9E55</item>
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+    </style>
+</resources>

@@ -1,0 +1,75 @@
+/* ---------------- Temporizador (timer-view.js): the tips on the left, the wheels, the buttons on the right ----------
+   Sized for the panel's usual height (no scrolling): three rows of a wheel, the labels above them. */
+.view[data-view="timer"] { display: flex; container-type: inline-size; }
+.tm {
+  --row: 38px; /* one number of a wheel */
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; /* the Temporizador to the right, the tips fill the left */
+  gap: 26px;
+  padding: 0 14px 0 8px;
+}
+.tm-tips { flex: 1; min-width: 0; max-width: 220px; margin-right: auto; display: flex; flex-direction: column; gap: 9px; }
+.tm-tips b { font-size: 11.5px; font-weight: 600; color: var(--ink-2); }
+.tm-tips p { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--ink-3); }
+.tm-tips svg { flex: none; width: 14px; height: 14px; margin-top: 1px; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tm-tips .key { font-size: 9px; margin: 0 1px; }
+/* the narrowest panel has no room for the tips: only the Temporizador, centred */
+@container (max-width: 600px) { .tm .tm-tips { display: none; } .tm { justify-content: center; } }
+.tm-picker { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.tm-labels, .tm-wheels { display: grid; grid-template-columns: 64px 18px 64px 18px 64px; align-items: center; }
+.tm-labels span { text-align: center; font-size: 10.5px; color: var(--ink-3); }
+.tm-labels span:nth-child(2) { grid-column: 3; }
+.tm-labels span:nth-child(3) { grid-column: 5; }
+.tm-colon { text-align: center; font-size: 26px; font-weight: 700; padding-bottom: 4px; color: var(--ink-2); }
+
+/* a wheel: the number before, the chosen one, the one after; dragged by whole rows */
+:is(.tm, .snd) .wheel {
+  position: relative;
+  height: calc(var(--row) * 3);
+  overflow: hidden;
+  cursor: pointer;
+  outline: none;
+  touch-action: none;
+  border-radius: 10px;
+  -webkit-mask: linear-gradient(transparent 0%, #000 30%, #000 70%, transparent 100%);
+  mask: linear-gradient(transparent 0%, #000 30%, #000 70%, transparent 100%);
+}
+/* the number being changed by W / S / the arrows (chosen with a click); the wheel's hover shows where it acts */
+/* (on the middle number: the wheel's fade would also fade a frame around the whole wheel) */
+:is(.tm, .snd) .wheel i.now { border-radius: 9px; transition: background 0.15s, box-shadow 0.15s; }
+:is(.tm, .snd) .wheel:hover i.now { background: rgba(255, 255, 255, 0.06); }
+:is(.tm, .snd) .wheel:focus i.now { background: color-mix(in srgb, var(--blue, #4b85f8) 18%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--blue, #4b85f8) 75%, transparent); }
+/* five rows (two hidden above / below), the middle one centred */
+:is(.tm, .snd) .wheel .stack { position: absolute; left: 0; right: 0; top: calc(var(--row) * -1); }
+:is(.tm, .snd) .wheel i {
+  display: block;
+  height: var(--row);
+  line-height: var(--row);
+  text-align: center;
+  font-style: normal;
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+:is(.tm, .snd) .wheel i.now { color: var(--ink); }
+
+.tm-side { display: flex; flex-direction: column; gap: 8px; width: 132px; }
+.tm-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  height: 34px; border-radius: 11px;
+  background: rgba(255, 255, 255, 0.08); color: var(--ink); font-size: 12px; font-weight: 600;
+  transition: background 0.2s;
+}
+.tm-btn:hover { background: rgba(255, 255, 255, 0.13); }
+.tm-btn.primary { background: var(--blue, #4b85f8); color: #fff; }
+.tm-btn.primary:hover { background: #5b93ff; }
+.tm-btn.primary .key { background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: none; }
+.tm-btn:disabled { opacity: 0.4; cursor: default; }
+.tm-running { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 10.5px; color: var(--ink-3); }
+.tm-running[hidden] { display: none; }
+.tm-running b { color: var(--blue, #4b85f8); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tm-stop { margin-left: auto; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); color: var(--ink); font-size: 10.5px; }
+.tm-stop:hover { background: rgba(255, 255, 255, 0.14); }

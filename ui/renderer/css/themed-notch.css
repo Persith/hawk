@@ -1,0 +1,300 @@
+/* ---------------- Mecanismo comum de Notch Temático (sem estilos usando hoje; veja THEMED_NOTCHES em eyes-core.js) ----------------
+   Extraído do Banguela para ser compartilhado pelos estilos com formato próprio de notch:
+   1. O notch fechado (#island.collapsed) vira a cabeça do personagem (silhueta em .notch::before na cor --panel,
+      borda vetorial fina em #island.collapsed::after, e detalhes faciais em .notch::after).
+   2. Os ícones laterais (.notch-icon, .notch-mic, .notch-eq, .notch-timer) flutuam ao lado da cabeça em caixinhas.
+   3. As notificações (.peek, .bt-peek, .timer-msg, .water) flutuam num card logo abaixo da cabeça.
+   4. Ao arrastar (.dragging), a cabeça inteira (com orelhas/chifres/topete) aparece pendurada na corda.
+   5. Nas prévias de Personalizar o Hawk (.eyes-pv, #sizePreview, .cust-notch), mostra o formato do notch temático.
+   6. Quando o Modo Relógio (body.clock-mode) está ligado, tudo isso é desativado e volta o notch padrão. */
+
+body.themed-notch:not(.clock-mode) #island.collapsed {
+  --bg-hw: calc(var(--nw, 168px) * var(--tn-hw-mult, 1) + var(--tn-hw-pad, 12px));
+  --bg-hh: calc(var(--nh, 34px) * var(--tn-hh-mult, 1.6));
+  --bg-box: var(--nh, 34px);
+  --bg-bt: max(44px, calc(var(--nh, 34px) * 1.6));
+  --bg-side: calc(var(--bg-box) + 6px);
+  --bg-eh: min(calc(var(--bg-hh) * var(--tn-eh-mult, 0.6)), calc(var(--bg-hw) * 0.19));
+  --bg-ew: calc(var(--bg-eh) * var(--tn-eye-aspect, 1.15));
+  --bg-ey: calc(var(--bg-hh) * var(--tn-ey-ratio, 0.37));
+  --bg-b: var(--bg-border, var(--border, rgba(255, 255, 255, 0.24)));
+  width: calc(var(--bg-hw) + var(--bg-side) * 2);
+  height: var(--bg-hh);
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+  animation: none;
+}
+
+/* thin vector border following the head silhouette */
+body.themed-notch:not(.clock-mode) #island.collapsed::after {
+  content: "";
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  z-index: 2;
+  inset: auto;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  top: calc(var(--bg-hh) * -4 / 100);
+  height: calc(var(--bg-hh) * 108 / 100);
+  left: calc(50% - var(--bg-hw) / 2 - var(--bg-hw) * 4 / 360);
+  width: calc(var(--bg-hw) * 368 / 360);
+  background: var(--bg-b);
+  -webkit-mask: var(--tn-border-mask) center / 100% 100% no-repeat;
+  mask: var(--tn-border-mask) center / 100% 100% no-repeat;
+}
+
+/* room on both sides when side boxes appear so the head stays centred */
+body.themed-notch:not(.clock-mode) #island.collapsed.timer-on { --bg-side: calc(var(--bg-bt) + 6px); }
+body.themed-notch:not(.clock-mode) #island.collapsed.mic-muted.music { --bg-side: calc(var(--bg-box) * 2 + 10px); }
+body.themed-notch:not(.clock-mode) #island.collapsed.timer-on.mic-muted,
+body.themed-notch:not(.clock-mode) #island.collapsed.timer-on.music { --bg-side: calc(var(--bg-box) + var(--bg-bt) + 10px); }
+body.themed-notch:not(.clock-mode) #island.collapsed.timer-on.mic-muted.music { --bg-side: calc(var(--bg-box) * 2 + var(--bg-bt) + 14px); }
+
+/* the face and eyes position inside the head */
+body.themed-notch:not(.clock-mode) #island.collapsed .notch {
+  right: 0;
+  align-items: flex-start;
+  padding-top: calc(var(--bg-ey) - var(--bg-eh) / 2);
+  gap: calc(var(--bg-hw) * var(--tn-eye-gap, 0.46) - var(--bg-ew));
+  filter: drop-shadow(0 0 calc(var(--nh, 34px) * 0.3) var(--glow)) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.45));
+}
+body.themed-notch.no-glow:not(.clock-mode) #island.collapsed .notch {
+  filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.45));
+}
+body.themed-notch:not(.clock-mode) #island.collapsed .eye {
+  --eh: var(--bg-eh);
+  --ew: var(--bg-ew);
+}
+
+/* the head silhouette in the chosen panel colour (--panel), with optional theme gradient (--tn-head-bg) */
+body.themed-notch:not(.clock-mode) #island.collapsed .notch::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  height: 100%;
+  left: calc(50% - var(--bg-hw) / 2);
+  width: var(--bg-hw);
+  background: var(--tn-head-bg, var(--panel));
+  -webkit-mask: var(--tn-head-mask) center / 100% 100% no-repeat;
+  mask: var(--tn-head-mask) center / 100% 100% no-repeat;
+}
+
+/* character facial details (nostrils, scales, beak + disc, blush, cat whiskers + nose) */
+body.themed-notch:not(.clock-mode) #island.collapsed .notch::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: calc(50% - var(--bg-hw) / 2);
+  width: var(--bg-hw);
+  top: 0;
+  height: var(--bg-hh);
+  background: var(--tn-detail-bg, color-mix(in srgb, var(--panel) 68%, #909090));
+  -webkit-mask: var(--tn-detail-mask) center / 100% 100% no-repeat;
+  mask: var(--tn-detail-mask) center / 100% 100% no-repeat;
+}
+
+/* side icons float beside the head / compact clock in rounded boxes */
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed :is(.notch-icon, .notch-mic, .notch-eq, .notch-timer) {
+  box-sizing: border-box;
+  width: var(--bg-box);
+  height: var(--bg-box);
+  margin: 0;
+  right: auto;
+  top: calc(var(--bg-ey) - var(--bg-box) / 2);
+  background: var(--panel);
+  border: 1.2px solid var(--bg-b);
+  border-radius: 8px;
+}
+body.clock-mode #island.collapsed :is(.notch-icon, .notch-mic, .notch-eq, .notch-timer) {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .notch-icon {
+  left: calc(50% - var(--bg-hw) / 2 - 6px - var(--bg-box));
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .notch-mic {
+  left: calc(50% + var(--bg-hw) / 2 + 6px);
+  padding: calc(var(--bg-box) * 0.22);
+  aspect-ratio: auto;
+  transform: scale(0.5);
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.mic-muted .notch-mic { transform: none; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .notch-eq {
+  left: calc(50% + var(--bg-hw) / 2 + 6px);
+  translate: none;
+  padding: calc(var(--bg-box) * 0.27) calc(var(--bg-box) * 0.2);
+  justify-content: center;
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.mic-muted .notch-eq {
+  left: calc(50% + var(--bg-hw) / 2 + 10px + var(--bg-box));
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .notch-timer {
+  left: calc(50% + var(--bg-hw) / 2 + 6px);
+  width: var(--bg-bt);
+  box-shadow: 0 0 calc(var(--nh, 34px) * 0.3) calc(var(--nh, 34px) * -0.05) var(--glow), 0 5px 9px rgba(0, 0, 0, 0.45);
+}
+body.clock-mode #island.collapsed .notch-timer {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 0 12px -4px var(--glow), 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.mic-muted .notch-timer,
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.music .notch-timer {
+  left: calc(50% + var(--bg-hw) / 2 + 10px + var(--bg-box));
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.mic-muted.music .notch-timer {
+  left: calc(50% + var(--bg-hw) / 2 + 14px + var(--bg-box) * 2);
+}
+body.themed-notch.no-glow:not(.clock-mode) #island.collapsed .notch-timer {
+  box-shadow: 0 5px 9px rgba(0, 0, 0, 0.45);
+}
+body.clock-mode.no-glow #island.collapsed .notch-timer {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+/* docked at the bottom of the screen: head flips upside down */
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed {
+  --bg-ey: calc(var(--bg-hh) * (1 - var(--tn-ey-ratio, 0.37)));
+}
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed .notch {
+  align-items: flex-end;
+  padding-top: 0;
+  padding-bottom: calc(var(--bg-hh) - var(--bg-ey) - var(--bg-eh) / 2);
+}
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed::after,
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed .notch::before,
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed .notch::after {
+  scale: 1 -1;
+}
+
+/* while dragging: detached from the screen edge, full crown (ears / horns / tufts) appears upright */
+body.themed-notch:not(.clock-mode) #island.collapsed.dragging {
+  --bg-hh: calc(var(--nh, 34px) * 2.528);
+  --bg-eh: min(calc(var(--nh, 34px) * 0.96), calc(var(--bg-hw) * 0.18));
+  --bg-ey: calc(var(--bg-hh) * 0.601);
+}
+body.themed-notch:not(.clock-mode) #island.collapsed.dragging::after {
+  top: calc(var(--bg-hh) * -4 / 158);
+  height: calc(var(--bg-hh) * 166 / 158);
+  -webkit-mask: var(--tn-drag-border-mask, var(--tn-border-mask)) center / 100% 100% no-repeat;
+  mask: var(--tn-drag-border-mask, var(--tn-border-mask)) center / 100% 100% no-repeat;
+}
+body.themed-notch:not(.clock-mode) #island.collapsed.dragging .notch::before {
+  -webkit-mask: var(--tn-drag-head-mask, var(--tn-head-mask)) center / 100% 100% no-repeat;
+  mask: var(--tn-drag-head-mask, var(--tn-head-mask)) center / 100% 100% no-repeat;
+}
+body.themed-notch:not(.clock-mode) #island.collapsed.dragging .notch::after {
+  top: calc(var(--bg-hh) * 0.367);
+  height: calc(var(--bg-hh) * 0.633);
+}
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed.dragging {
+  --bg-ey: calc(var(--bg-hh) * 0.601);
+}
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed.dragging .notch {
+  align-items: flex-start;
+  padding-bottom: 0;
+  padding-top: calc(var(--bg-ey) - var(--bg-eh) / 2);
+}
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed.dragging::after,
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed.dragging .notch::before,
+body.themed-notch:not(.clock-mode)[data-edge="bottom"] #island.collapsed.dragging .notch::after {
+  scale: 1 1;
+}
+
+/* messages float under the head */
+body.themed-notch:not(.clock-mode) #island.collapsed:is(.peeking, .bt-peeking, .timer-done, .water-due, .pick-list) {
+  width: calc(var(--bg-hw) + var(--bg-side) * 2) !important;
+  height: var(--bg-hh) !important;
+  border-radius: 0 !important;
+  margin-left: 0 !important;
+}
+body.themed-notch:not(.clock-mode) #island.collapsed .notch {
+  inset: 0 !important;
+  height: auto !important;
+  opacity: 1 !important;
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed :is(.peek, .bt-peek, .timer-msg, .water, .update-notch) {
+  --bg-card-w: 300px;
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--bg-hh) + 8px);
+  bottom: auto;
+  left: 50%;
+  right: auto;
+  width: var(--bg-card-w);
+  translate: -50% 0;
+  background: var(--panel);
+  border: 1px solid var(--bg-b);
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 22px -6px var(--glow);
+}
+body.clock-mode #island.collapsed :is(.peek, .bt-peek, .timer-msg, .water, .update-notch) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 10px 24px rgba(0, 0, 0, 0.45), 0 0 22px -6px var(--glow);
+}
+body:is(.themed-notch.no-glow:not(.clock-mode), .clock-mode.no-glow) #island.collapsed :is(.peek, .bt-peek, .timer-msg, .water, .update-notch) {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .peek { height: 52px; padding: 0 14px; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.peek-volume .peek { height: 76px; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .bt-peek { height: auto; padding: 10px 14px; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.picking .bt-peek { --bg-card-w: 360px; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.ocr-on .bt-peek { --bg-card-w: 400px; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.ocr-list .bt-peek { --bg-card-w: 360px; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .timer-msg { --bg-card-w: 220px; height: 36px; padding: 0; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .water { --bg-card-w: 330px; height: 116px; border-radius: 24px; overflow: hidden; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .water-msg { padding: 10px 14px 12px; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed .update-notch { --bg-card-w: 316px; height: auto; min-height: 82px; padding: 12px 16px; border-radius: 22px; }
+body:is(.themed-notch:not(.clock-mode), .clock-mode)[data-edge="bottom"] #island.collapsed :is(.peek, .bt-peek, .timer-msg, .water, .update-notch) {
+  top: auto;
+  bottom: calc(var(--bg-hh) + 8px);
+}
+body:is(.themed-notch:not(.clock-mode), .clock-mode) #island.collapsed.timer-done:is(.peeking, .bt-peeking, .water-due, .update-due) .timer-msg {
+  opacity: 0;
+}
+
+/* ---------------- Previews in Personalizar o Hawk (.eyes-pv, #sizePreview, .cust-notch) ---------------- */
+body.themed-notch:not(.clock-mode) :is(.eyes-pv, #sizePreview, .cust-notch) {
+  --bg-hw: calc(var(--pw, 168px) * var(--tn-hw-mult, 1) + var(--tn-hw-pad, 12px));
+  --bg-hh: calc(var(--ph, 34px) * var(--tn-hh-mult, 1.6));
+  --bg-eh: min(calc(var(--bg-hh) * var(--tn-eh-mult, 0.6)), calc(var(--bg-hw) * 0.19));
+  --bg-ew: calc(var(--bg-eh) * var(--tn-eye-aspect, 1.15));
+  --bg-ey: calc(var(--bg-hh) * var(--tn-ey-ratio, 0.37));
+  position: relative;
+  width: var(--bg-hw);
+  height: var(--bg-hh);
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  align-items: flex-start;
+  padding-top: calc(var(--bg-ey) - var(--bg-eh) / 2);
+  gap: calc(var(--bg-hw) * var(--tn-eye-gap, 0.46) - var(--bg-ew));
+  filter: drop-shadow(0 0 calc(var(--ph, 34px) * 0.3) var(--glow, transparent)) drop-shadow(0 5px 9px rgba(0, 0, 0, 0.45));
+}
+body.themed-notch.no-glow:not(.clock-mode) :is(.eyes-pv, #sizePreview, .cust-notch) {
+  filter: drop-shadow(0 5px 9px rgba(0, 0, 0, 0.45));
+}
+body.themed-notch:not(.clock-mode) :is(.eyes-pv, #sizePreview, .cust-notch) .eye {
+  --eh: var(--bg-eh);
+  --ew: var(--bg-ew);
+  z-index: 1;
+}
+body.themed-notch:not(.clock-mode) :is(.eyes-pv, #sizePreview, .cust-notch)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--tn-head-bg, var(--panel));
+  -webkit-mask: var(--tn-head-mask) center / 100% 100% no-repeat;
+  mask: var(--tn-head-mask) center / 100% 100% no-repeat;
+}
+body.themed-notch:not(.clock-mode) :is(.eyes-pv, #sizePreview, .cust-notch)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--tn-detail-bg, color-mix(in srgb, var(--panel) 68%, #909090));
+  -webkit-mask: var(--tn-detail-mask) center / 100% 100% no-repeat;
+  mask: var(--tn-detail-mask) center / 100% 100% no-repeat;
+}

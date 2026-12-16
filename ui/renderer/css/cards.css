@@ -1,0 +1,129 @@
+/* Late card rules: Antigravity and WhatsApp cards, panel width per card count, tab colours, card logos. */
+/* ---------------- Antigravity card (same states as the Claude card) ---------------- */
+
+.ag-tile { --g: #3a3a40; }
+.ag-tile[data-state="working"]   { --g: var(--orange); }
+.ag-tile[data-state="attention"] { --g: var(--amber); }
+.ag-tile[data-state="done"]      { --g: var(--blue); }
+.ag-tile[data-state="seen"]      { --g: var(--green); }
+.ag-tile[data-state="working"] .ring circle { stroke-dashoffset: 70; }
+.ag-tile[data-state="working"] .ring .spin { animation: spin 1.1s linear infinite; }
+body.no-ag #agTile { display: none; }
+/* ChatGPT (gpt-card.js): the same states as Antigravity */
+.gpt-tile { --g: #3a3a40; --logo: url("../icons/chatgpt.svg"); }
+.gpt-tile[data-state="working"] { --g: var(--orange); }
+.gpt-tile[data-state="done"]    { --g: var(--blue); }
+.gpt-tile[data-state="seen"]    { --g: var(--green); }
+/* the official ChatGPT logo is white (icons/chatgpt.svg): black on a light panel */
+body.light-panel img[src$="chatgpt.svg"],
+body.light-panel .gpt-tile::before { filter: invert(1); }
+.gpt-tile[data-state="working"] .ring circle { stroke-dashoffset: 70; }
+.gpt-tile[data-state="working"] .ring .spin { animation: spin 1.1s linear infinite; }
+
+/* the open panel grows with the number of cards shown so they keep their size:
+   --panel-w is set by app.js (2 cards 456px, 3 cards 600px, 4 cards 744px) */
+body.no-claude #claudeTile,
+body.no-claude .tab[data-goto="claude"] { display: none; }
+body.no-ag .tab[data-goto="antigravity"] { display: none; }
+body.no-wa #waTile,
+body.no-wa .tab[data-wa],
+body.no-wa .wa-sub { display: none; }
+body.no-ag .ag-sub, body.no-gpt #gptTile { display: none; }
+
+:root { --wa-green: #1daa61; }
+/* tab bar: each tab's icon in its own colour (the WhatsApp one below) */
+.tab[data-goto="home"] svg { color: #fa8072; }        /* salmão */
+.tab[data-goto="claude"] svg { color: #e8743b; }      /* laranja */
+.tab-logo { width: 14px; height: 14px; object-fit: contain; } /* Antigravity: its own full-colour logo */
+.tab[data-goto="music"] svg { color: #3d63dd; }       /* azul escuro */
+.tab[data-open="markdown"] svg { color: #8b6cf6; }    /* roxo: a folha com o "M↓" do Markdown */
+.tab[data-goto="timer"] svg { color: #ffc53d; }       /* amarelo: o Temporizador (uma tela do painel: data-goto) */
+/* filled like the other tab icons; the details (M↓, the hand) cut out in the panel's dark colour */
+.tab .tab-ico .fill { fill: currentColor; stroke: none; }
+.tab .tab-ico .cut { fill: none; stroke: #141416; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* tab bar: the same WhatsApp logo as the card and the closed notch (icons/whatsapp.svg) */
+.tab .wa-logo {
+  width: 14px;
+  height: 14px;
+  background: var(--wa-green);
+  -webkit-mask: url("../icons/whatsapp.svg") center / contain no-repeat;
+  mask: url("../icons/whatsapp.svg") center / contain no-repeat;
+}
+
+/* WhatsApp card: opens the WhatsApp window (contacts + message) */
+.wa-tile { --g: #1f8f52; }
+.wa-badge {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: #25d366;
+  color: #062b14;
+}
+.wa-badge svg { width: 19px; height: 19px; fill: currentColor; stroke: none; }
+.wa-tile .tile-big { font-size: 22px; }
+/* messages received: a count on the badge, the newest one in the subtitle */
+.wa-count {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #fff;
+  color: #0b3d20;
+  font: 700 10.5px/17px system-ui, sans-serif;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--panel, #0b0b0d);
+  display: none;
+}
+.wa-tile.has-msgs .wa-count { display: block; }
+.wa-tile.has-msgs .tile-sub { color: var(--ink, #fff); }
+
+/* closed notch: the logo of who is calling you, on the left (mirrors the music bars on the right).
+   Same priority as the eyes: Claude asking > WhatsApp message waiting > Claude done. */
+.notch-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+.notch-icon img { width: 14px; height: 14px; object-fit: contain; }
+/* a darker WhatsApp green with no glow (the lighter greens looked washed out on the notch) */
+.notch-wa svg { width: 14px; height: 14px; fill: #00a42e; stroke: none; } /* the global svg stroke drew a white outline over the green */
+.notch-claude img { filter: drop-shadow(0 0 3px rgba(217, 119, 87, 0.6)); }
+#island[data-cc="attention"] .notch-claude,
+#island.wa-msgs:not([data-claude="attention"]) .notch-wa,
+#island[data-cc="done"]:not(.wa-msgs) .notch-claude { opacity: 1; transform: none; }
+
+/* Claude / Antigravity cards: the app's logo, large and faded, fills the card (like the music cover) */
+.claude-tile { --logo: url("../icons/claude.svg"); }
+/* the official Claude star (icons/claude.svg) reaches its edges: no rounded corners that would cut its tips */
+img[src$="claude.svg"] { border-radius: 0; }
+.ag-tile { --logo: url("../icons/antigravity.png"); }
+.claude-tile::before,
+.ag-tile::before,
+.gpt-tile::before {
+  content: "";
+  position: absolute;
+  inset: 8% -18% 8% 30%;
+  background: var(--logo) center / contain no-repeat;
+  opacity: 0.35;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+  z-index: 0;
+  pointer-events: none;
+}

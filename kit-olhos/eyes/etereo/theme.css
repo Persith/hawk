@@ -1,0 +1,35 @@
+/* Hawk · tema "Espírito Etéreo" (etereo). Brilho lilás que flutua (igual ao site). */
+
+body[data-eyes="etereo"] .eye {
+  --ew: calc(var(--eh) * 0.75);
+  --c: var(--user-eye, #b06eff);
+}
+body[data-eyes="etereo"] .eye[data-r="working"]   { --c: #ff8a3d; }
+body[data-eyes="etereo"] .eye[data-r="attention"] { --c: #ffb020; }
+body[data-eyes="etereo"] .eye[data-r="done"]      { --c: #4b9bff; }
+body[data-eyes="etereo"] .eye[data-r="seen"]      { --c: #34c759; }
+body[data-eyes="etereo"] .eye[data-r="whatsapp"]  { --c: #25d366; }
+body[data-eyes="etereo"] .eye[data-r="timer"]     { --c: #ffc53d; }
+body[data-eyes="etereo"] .eye[data-r="battery"]   { --c: #ff3b30; }
+body[data-eyes="etereo"] .eye[data-r="picking"]   { --c: var(--pick); }
+
+body[data-eyes="etereo"] .et-eye { position: absolute; inset: 0; animation: etereo-float 3s ease-in-out infinite; }
+body[data-eyes="etereo"] .eye[data-side="right"] .et-eye { animation-delay: -1.5s; }
+body[data-eyes="etereo"] .et-glow {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, #f2e6ff 0 35%, color-mix(in srgb, var(--c) 60%, transparent) 65%, transparent 72%);
+  animation: etereo-blink 6s infinite;
+  transition: background 0.5s;
+}
+body[data-eyes="etereo"] .eye.glow .et-glow { filter: drop-shadow(0 0 calc(var(--eh) * 0.45) var(--c)); }
+body[data-eyes="etereo"] .eye.light .et-glow { background: radial-gradient(circle, color-mix(in srgb, var(--c) 70%, #2a0d55) 0 45%, transparent 72%); }
+body[data-eyes="etereo"] .eye[data-r="scared"] .et-glow { scale: 0.7; }
+
+@keyframes etereo-float { 50% { transform: translateY(calc(var(--eh) * -0.15)); } }
+@keyframes etereo-blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+body[data-eyes="etereo"] .eye.hold *,
+body[data-eyes="etereo"] .eye.hold { animation-play-state: paused !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="etereo"] .eye * { animation: none !important; }
+}

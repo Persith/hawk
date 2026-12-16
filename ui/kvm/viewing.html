@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ipc: http://ipc.localhost; img-src 'self' data:; style-src 'self' 'unsafe-inline'">
+  <title>Compartilhamento de Tela</title>
+  <link rel="stylesheet" href="../shared/theme.css">
+  <link rel="stylesheet" href="viewing.css">
+</head>
+<body>
+  <div class="viewing-root">
+    <!-- Request Mode (~360x150) -->
+    <div id="mode-request" class="request-card hidden">
+      <div class="request-body">
+        <div id="request-text" class="request-title">Outro PC quer ver a sua tela</div>
+        <label class="dont-ask-row" for="chk-dont-ask">
+          <input id="chk-dont-ask" type="checkbox" />
+          <span>Não perguntar de novo para este PC</span>
+        </label>
+      </div>
+      <div class="request-actions">
+        <button id="btn-deny" class="btn-secondary" type="button">Recusar</button>
+        <button id="btn-allow" class="btn-primary" type="button">Permitir</button>
+      </div>
+    </div>
+
+    <!-- Pill Mode (~380x44) -->
+    <div id="mode-pill" class="pill-bar hidden">
+      <div class="pill-left">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="pill-text" class="pill-text">Tela sendo vista por Outro PC</span>
+      </div>
+      <button id="btn-stop" class="btn-stop" type="button">Parar</button>
+    </div>
+  </div>
+
+  <script src="../shared/tauri-bridge.js" data-api="kvm"></script>
+  <script src="viewing.js"></script>
+</body>
+</html>

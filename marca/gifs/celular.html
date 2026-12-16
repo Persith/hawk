@@ -1,0 +1,255 @@
+<!doctype html>
+<!-- Animação do Gerenciar Arquivos Celular para o site (pacotes.html#celular), GIF em site/assets/pacotes/celular.gif.
+     render(t) desenha o quadro do segundo t; "node gerar.js celular.html <saida.gif>" tira os quadros com o Chrome e monta o GIF.
+     Abrir no navegador sozinho também funciona: toca em loop. Dados fictícios (IP, aparelho, nomes de PC). -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 800px; height: 450px; overflow: hidden; background: #0E0E0E; font-family: "Segoe UI", system-ui, sans-serif; }
+  #stage { position: relative; width: 800px; height: 450px; overflow: hidden; background: #0E0E0E; }
+  .abs { position: absolute; }
+
+  /* phone */
+  .phone { left: 52px; top: 30px; width: 176px; height: 348px; border-radius: 26px; background: #15171f;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.12), 0 24px 60px rgba(0,0,0,.6); }
+  .pscreen { left: 60px; top: 38px; width: 160px; height: 332px; border-radius: 20px; overflow: hidden; background: #12141b; }
+  .punch { left: 136px; top: 46px; width: 8px; height: 8px; border-radius: 50%; background: #000; }
+  .app { position: absolute; inset: 0; padding: 26px 12px 12px; color: #fff; }
+  .app h1 { font-size: 13px; font-weight: 700; }
+  .app .sub { font-size: 8px; color: rgba(255,255,255,.55); margin-top: 2px; }
+  .card { margin-top: 22px; background: #1d2030; border-radius: 14px; padding: 14px 10px 12px; text-align: center; box-shadow: 0 0 0 1px rgba(255,255,255,.06); }
+  .badge { display: inline-block; font-size: 7.5px; color: #8fb6ff; background: rgba(77,163,255,.14); padding: 2px 7px; border-radius: 8px; }
+  .ip { font-size: 17px; font-weight: 800; margin-top: 10px; color: #fff; white-space: nowrap; }
+  .hint { font-size: 7.5px; color: rgba(255,255,255,.6); margin-top: 9px; line-height: 1.35; }
+  .mode { margin-top: 14px; font-size: 7.5px; color: rgba(255,255,255,.55); display: flex; justify-content: center; gap: 10px; }
+  .mode b { font-weight: 600; color: #fff; }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); }
+  .dialog { position: absolute; left: 12px; right: 12px; top: 118px; background: #23273a; border-radius: 16px; padding: 14px 12px 10px; color: #fff; box-shadow: 0 14px 30px rgba(0,0,0,.6); }
+  .dialog h4 { font-size: 10.5px; font-weight: 700; }
+  .dialog p { font-size: 7.8px; color: rgba(255,255,255,.7); margin-top: 6px; line-height: 1.35; }
+  .dialog .row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 12px; font-size: 8.5px; font-weight: 700; }
+  .dialog .no { color: rgba(255,255,255,.6); }
+  .dialog .yes { color: #8fb6ff; }
+  .connected { position: absolute; left: 12px; right: 12px; top: 92px; text-align: center; }
+  .connected .dot { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto; background: rgba(50,215,75,.16); display: grid; place-items: center; }
+  .connected .dot i { width: 18px; height: 10px; border-left: 3px solid #32d74b; border-bottom: 3px solid #32d74b; transform: rotate(-45deg) translate(2px,-2px); }
+  .connected h3 { font-size: 11px; margin-top: 12px; font-weight: 700; }
+  .connected p { font-size: 7.8px; color: rgba(255,255,255,.6); margin-top: 4px; }
+  .tap { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.85); transform: translate(-50%, -50%); }
+
+  /* PC */
+  .monitor { left: 262px; top: 30px; width: 500px; height: 306px; border-radius: 14px; background: #15171f;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.10), 0 24px 60px rgba(0,0,0,.55); }
+  .neck { left: 488px; top: 336px; width: 48px; height: 26px; background: linear-gradient(#22252f, #171920); }
+  .foot { left: 438px; top: 360px; width: 148px; height: 10px; border-radius: 6px; background: #22252f; }
+  .screen { left: 274px; top: 42px; width: 476px; height: 282px; border-radius: 4px; overflow: hidden; background: #2457c5; }
+  .taskbar { position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: rgba(10,14,30,.72); }
+  .taskbar i { position: absolute; top: 4px; width: 6px; height: 6px; border-radius: 2px; background: rgba(255,255,255,.55); }
+  .notch { position: absolute; left: 50%; top: 0; width: 64px; height: 14px; transform: translateX(-50%); background: #000; border-radius: 0 0 12px 12px; }
+  .notch .eyes { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); display: flex; gap: 7px; }
+  .notch .eyes b { width: 4px; height: 6px; border-radius: 2px; background: #fff; }
+
+  .win { position: absolute; left: 14px; top: 20px; width: 448px; height: 244px; background: #18181b; border-radius: 8px; overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08); color: #f4f4f5; }
+  .win .bar { height: 18px; display: flex; align-items: center; padding: 0 8px; gap: 6px; font-size: 8px; color: rgba(255,255,255,.75); border-bottom: 1px solid rgba(255,255,255,.06); }
+  .win .bar .ph { width: 9px; height: 9px; border-radius: 2px; border: 1.3px solid #3ddc84; }
+  .pill { font-size: 6.5px; padding: 1px 5px; border-radius: 6px; background: rgba(50,215,75,.16); color: #5ee27a; }
+
+  .connect { position: absolute; left: 89px; top: 40px; width: 270px; background: rgba(255,255,255,.05); border-radius: 10px; padding: 14px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+  .connect h2 { font-size: 12px; font-weight: 700; }
+  .connect ol { margin: 8px 0 0 12px; font-size: 7.5px; color: rgba(244,244,245,.65); line-height: 1.6; }
+  .inrow { display: flex; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+  .input { flex: 1; height: 22px; border-radius: 6px; background: #0f0f12; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); font-size: 9.5px; padding: 0 8px; display: flex; align-items: center; color: #fff; }
+  .input.focus { box-shadow: inset 0 0 0 1.5px #4b85f8; }
+  .input .ph2 { color: rgba(255,255,255,.35); }
+  .caret { display: inline-block; width: 1px; height: 11px; background: #fff; margin-left: 1px; }
+  .btn { height: 22px; padding: 0 12px; border-radius: 6px; background: #4b85f8; font-size: 8.5px; font-weight: 600; display: flex; align-items: center; }
+  .wait { margin-top: 8px; font-size: 7.5px; color: rgba(244,244,245,.7); display: flex; align-items: center; gap: 6px; }
+  .spin { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.2); border-top-color: #4b85f8; }
+
+  .files { position: absolute; left: 0; right: 0; top: 18px; bottom: 0; display: flex; }
+  .side { width: 112px; border-right: 1px solid rgba(255,255,255,.06); padding: 8px 7px; }
+  .dev { font-size: 8.5px; font-weight: 700; }
+  .dev small { display: block; font-size: 6.5px; color: rgba(244,244,245,.55); font-weight: 400; margin-top: 2px; }
+  .meter { height: 4px; border-radius: 2px; background: rgba(255,255,255,.1); margin-top: 6px; overflow: hidden; }
+  .meter b { display: block; height: 100%; background: #3ddc84; }
+  .nav { margin-top: 9px; font-size: 7.3px; color: rgba(244,244,245,.75); }
+  .nav div { padding: 3px 5px; border-radius: 4px; margin-bottom: 1px; }
+  .nav .on { background: rgba(255,255,255,.08); color: #fff; font-weight: 600; }
+  .main { flex: 1; padding: 7px 8px; }
+  .tools { display: flex; gap: 5px; align-items: center; }
+  .search { flex: 1; height: 15px; border-radius: 5px; background: #0f0f12; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); font-size: 6.5px; color: rgba(255,255,255,.35); padding: 0 6px; display: flex; align-items: center; }
+  .tb { height: 15px; padding: 0 6px; border-radius: 5px; font-size: 6.5px; display: flex; align-items: center; background: rgba(255,255,255,.07); }
+  .tb.blue { background: #4b85f8; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 9px; }
+  .tile { height: 44px; border-radius: 6px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 6.5px; color: rgba(244,244,245,.8); }
+  .folder { width: 18px; height: 13px; border-radius: 2px; background: #3ddc84; position: relative; }
+  .folder::before { content: ""; position: absolute; left: 0; top: -3px; width: 8px; height: 4px; border-radius: 2px 2px 0 0; background: #3ddc84; }
+  .thumb { height: 44px; border-radius: 6px; position: relative; overflow: hidden; }
+  .thumb::before { content: ""; position: absolute; right: 9px; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.75); }
+  .thumb::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: rgba(0,0,0,.35); clip-path: polygon(0 100%, 0 60%, 30% 10%, 55% 55%, 72% 30%, 100% 75%, 100% 100%); }
+
+  .cursor { width: 16px; height: 22px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.6)); transform-origin: 0 0; }
+  .ripple { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,.9); transform: translate(-50%, -50%); }
+  .label { font-size: 11px; color: rgba(222,229,255,.6); font-weight: 600; transform: translateX(-50%); }
+  .caption { left: 0; right: 0; top: 412px; text-align: center; font-size: 15px; font-weight: 700; color: #fff; }
+  .caption span { color: #3ddc84; margin-right: 8px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="abs phone"></div>
+  <div class="abs pscreen">
+    <div class="app">
+      <h1>Hawk Arquivos</h1>
+      <div class="sub">Acesso aos arquivos pelo computador</div>
+      <div class="card" id="ipcard">
+        <span class="badge">IP deste celular (Wi-Fi)</span>
+        <div class="ip" id="ip">192.168.0.25</div>
+        <div class="hint">No PC, abra o Hawk &gt; Gerenciar arquivos do celular e digite este IP.</div>
+      </div>
+      <div class="mode"><span><b>●</b> Segundo plano</span><span>○ App aberto</span></div>
+    </div>
+    <div class="app" id="conn" style="background:#12141b;opacity:0">
+      <h1>Hawk Arquivos</h1>
+      <div class="sub">Acesso aos arquivos pelo computador</div>
+      <div class="connected"><div class="dot"><i></i></div><h3>Conectado ao Desktop</h3><p>Os arquivos deste celular estão abertos no PC.</p></div>
+    </div>
+    <div class="dim" id="dim" style="opacity:0"></div>
+    <div class="dialog" id="dialog" style="opacity:0">
+      <h4>Permitir acesso aos arquivos?</h4>
+      <p>O computador Desktop (192.168.0.12) quer acessar os arquivos deste celular.</p>
+      <div class="row"><span class="no">Recusar</span><span class="yes" id="yes">Permitir</span></div>
+    </div>
+  </div>
+  <div class="abs punch"></div>
+  <div class="abs tap" id="tap" style="opacity:0"></div>
+  <div class="abs label" style="left:140px;top:388px">Celular</div>
+
+  <div class="abs monitor"></div><div class="abs neck"></div><div class="abs foot"></div>
+  <div class="abs screen">
+    <div class="win">
+      <div class="bar"><span class="ph"></span>Arquivos do Celular<span class="pill" id="pill" style="opacity:0">Galaxy S24</span></div>
+      <div class="connect" id="connect">
+        <h2>Conectar o celular</h2>
+        <ol><li>Abra o app Hawk Arquivos no celular.</li><li>Deixe o celular no mesmo Wi-Fi.</li><li>Digite abaixo o IP que aparece na tela do app.</li><li>Toque em Permitir no celular.</li></ol>
+        <div class="inrow"><div class="input" id="input"><span class="ph2">Ex.: 192.168.0.25</span></div><div class="btn" id="go">Conectar</div></div>
+        <div class="wait" id="wait" style="opacity:0"><span class="spin" id="spin"></span>Aguardando a permissão no celular…</div>
+      </div>
+      <div class="files" id="files" style="opacity:0">
+        <div class="side">
+          <div class="dev">Galaxy S24<small>Conectado · Wi-Fi 5 GHz</small></div>
+          <div class="dev" style="margin-top:8px;font-size:7px;font-weight:600">Bateria 82%<div class="meter"><b style="width:82%"></b></div></div>
+          <div class="dev" style="margin-top:6px;font-size:7px;font-weight:600">64 GB livres de 128 GB<div class="meter"><b style="width:50%;background:#4b85f8"></b></div></div>
+          <div class="nav" id="nav"><div class="on">Todas as Pastas</div><div>Imagens</div><div>Vídeos</div><div>Áudios</div><div>Arquivos Pesados</div><div>Duplicados</div><div>Apps Instalados</div></div>
+        </div>
+        <div class="main">
+          <div class="tools"><div class="search">Buscar por nome ou extensão</div><div class="tb">Nova pasta</div><div class="tb blue">Enviar arquivos</div></div>
+          <div class="grid" id="grid"></div>
+        </div>
+      </div>
+    </div>
+    <div class="taskbar"><i style="left:224px"></i><i style="left:234px"></i><i style="left:244px"></i></div>
+    <div class="notch"><div class="eyes"><b></b><b></b></div></div>
+  </div>
+  <div class="abs label" style="left:512px;top:388px">Computador</div>
+  <div class="abs ripple" id="ripple" style="opacity:0"></div>
+  <svg class="abs cursor" id="cursor" viewBox="0 0 16 22"><path d="M1 1v17l4.6-4.3 3 6.6 3-1.4-3-6.4H15z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>
+  <div class="abs caption" id="caption"></div>
+</div>
+
+<script>
+const DUR = 15;
+const IP = '192.168.0.25';
+const FOLDERS = ['DCIM', 'Download', 'Documents', 'Music', 'Pictures', 'Movies', 'WhatsApp', 'Android', 'Alarms', 'Recordings'];
+const THUMBS = ['#f2a65a', '#4fb3bf', '#e86f88', '#7b9cff', '#9ad36a', '#f6d365', '#c084fc', '#5eead4', '#fb923c', '#60a5fa'];
+// cursor keyframes [t, x, y]
+const PATH = [[0, 640, 300], [2.4, 640, 300], [3.2, 470, 222], [3.4, 470, 222], [5.4, 470, 222], [5.9, 604, 222], [6.2, 604, 222],
+  [10.4, 604, 222], [11.2, 344, 198], [11.6, 344, 198], [12.3, 520, 296], [15, 520, 296]];
+const ease = (k) => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const span = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+function cursorAt(t) {
+  for (let i = 1; i < PATH.length; i++) {
+    const a = PATH[i - 1], b = PATH[i];
+    if (t <= b[0]) { const k = ease(span(t, a[0], b[0])); return [a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; }
+  }
+  const l = PATH[PATH.length - 1]; return [l[1], l[2]];
+}
+const STEPS = [[0, 2.6, '1', 'O app Hawk Arquivos mostra o IP do celular'], [2.6, 6.4, '2', 'Digite o IP no Hawk do computador'],
+  [6.4, 8.8, '3', 'Toque em Permitir no celular'], [8.8, 15, '4', 'Pastas, fotos e dados do celular no seu PC']];
+const $ = (id) => document.getElementById(id);
+
+function render(t) {
+  const st = STEPS.find((s) => t >= s[0] && t < s[1]) || STEPS[STEPS.length - 1];
+  $('caption').innerHTML = `<span>${st[2]}</span>${st[3]}`;
+
+  // phone: the IP glows while it is read, then the access dialog, then "connected"
+  const glow = t < 2.6 ? 0.5 + 0.5 * Math.sin(t * 5) : 0;
+  $('ipcard').style.boxShadow = `0 0 0 ${1 + glow * 2}px rgba(77,163,255,${0.15 + glow * 0.55})`;
+  const dlg = t < 6.5 ? 0 : t < 6.8 ? span(t, 6.5, 6.8) : t < 8.3 ? 1 : 1 - span(t, 8.3, 8.6);
+  $('dim').style.opacity = dlg; $('dialog').style.opacity = dlg;
+  $('dialog').style.transform = `scale(${0.94 + 0.06 * dlg})`;
+  $('yes').style.textDecoration = t > 7.9 && t < 8.3 ? 'underline' : 'none';
+  const tapK = t >= 7.8 && t < 8.4 ? span(t, 7.8, 8.4) : -1;
+  $('tap').style.opacity = tapK < 0 ? 0 : 1 - tapK;
+  $('tap').style.left = '180px'; $('tap').style.top = '254px';
+  $('tap').style.transform = `translate(-50%, -50%) scale(${0.6 + tapK * 0.8})`;
+  $('conn').style.opacity = span(t, 8.5, 8.9);
+
+  // PC: typing the IP, Conectar, waiting, then the files
+  const typing = t >= 3.4;
+  const n = Math.floor(IP.length * span(t, 3.5, 5.2));
+  const caret = typing && t < 6.2 && Math.floor(t * 2.5) % 2 === 0;
+  $('input').className = 'input' + (typing && t < 6.2 ? ' focus' : '');
+  $('input').innerHTML = typing ? IP.slice(0, n) + (caret ? '<span class="caret"></span>' : '') : '<span class="ph2">Ex.: 192.168.0.25</span>';
+  $('go').style.filter = t > 6.0 && t < 6.25 ? 'brightness(1.3)' : '';
+  $('wait').style.opacity = t >= 6.25 && t < 8.6 ? 1 : 0;
+  $('spin').style.transform = `rotate(${t * 540}deg)`;
+  const shown = span(t, 8.6, 9.0);
+  $('connect').style.opacity = 1 - shown;
+  $('files').style.opacity = shown;
+  $('pill').style.opacity = shown;
+
+  // folders pop in, then the Imagens tab shows the photos
+  const photos = t >= 11.6;
+  [...$('nav').children].forEach((d, i) => { d.className = (photos ? i === 1 : i === 0) ? 'on' : ''; });
+  const grid = $('grid');
+  if (grid.dataset.mode !== (photos ? 'p' : 'f')) {
+    grid.dataset.mode = photos ? 'p' : 'f';
+    grid.innerHTML = photos
+      ? THUMBS.map((c) => `<div class="thumb" style="background:linear-gradient(135deg, ${c}, rgba(0,0,0,.35))"></div>`).join('')
+      : FOLDERS.map((f) => `<div class="tile"><span class="folder"></span>${f}</div>`).join('');
+  }
+  [...grid.children].forEach((el, i) => {
+    const start = (photos ? 11.6 : 9.0) + i * 0.08;
+    const k = span(t, start, start + 0.25);
+    el.style.opacity = k; el.style.transform = `scale(${0.9 + 0.1 * k})`;
+  });
+
+  // cursor
+  const [cx, cy] = cursorAt(t);
+  $('cursor').style.left = `${cx}px`; $('cursor').style.top = `${cy}px`;
+  const clicks = [3.3, 6.1, 11.5];
+  const press = clicks.some((c) => t > c - 0.05 && t < c + 0.15);
+  $('cursor').style.transform = `scale(${press ? 0.86 : 1})`;
+  const ck = clicks.find((c) => t >= c && t < c + 0.45);
+  $('ripple').style.opacity = ck !== undefined ? 1 - span(t, ck, ck + 0.45) : 0;
+  if (ck !== undefined) {
+    const [rx, ry] = cursorAt(ck);
+    $('ripple').style.left = `${rx}px`; $('ripple').style.top = `${ry}px`;
+    $('ripple').style.transform = `translate(-50%, -50%) scale(${0.5 + span(t, ck, ck + 0.45)})`;
+  }
+}
+window.render = render;
+window.DUR = DUR;
+if (!window.__frames) {
+  const t0 = performance.now();
+  const loop = () => { render(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); };
+  loop();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+/* Hawk · tema "Minimalista E-Ink" (eink). Traço fino (≈1 px no tamanho real), sem sombra, brilho nem degradê:
+   ignora "Luz em volta". Transições curtas (150 ms) e mudanças "secas", como uma tela de tinta eletrônica. */
+
+body[data-eyes="eink"] .eye {
+  --ew: min(var(--eh), calc(var(--nw, 168px) * 0.2 - var(--eh) * 0.575));
+  --ei-d: min(var(--ew), var(--eh));
+  --ink: var(--user-eye, #ffffff);
+  --ei-y: -6;        /* the lid: height (viewBox units, 0 = middle of the eye) */
+  --ei-rot: 0;       /* and tilt in degrees, positive = the inner end goes down */
+  --ei-k: 1;         /* the right eye mirrors the tilt */
+}
+body[data-eyes="eink"] .eye[data-side="right"] { --ei-k: -1; }
+body[data-eyes="eink"] .eye.light { --ink: var(--user-eye, #000000); }
+/* the mood is in the lid */
+body[data-eyes="eink"] .eye[data-r="working"]   { --ei-y: 6; --ei-rot: 6; }      /* low and straight: focus */
+body[data-eyes="eink"] .eye[data-r="attention"] { --ei-y: -47; --ei-rot: -4; }   /* all open: the lid becomes a raised brow */
+body[data-eyes="eink"] .eye[data-r="scared"]    { --ei-y: -49; --ei-rot: -14; }  /* wide open, worried brows */
+body[data-eyes="eink"] .eye[data-r="picking"]   { --ei-y: -47; }
+body[data-eyes="eink"] .eye:is([data-r="timer"], [data-r="battery"]) { --ei-y: -47; }
+/* the alerts: only the stroke takes the colour (no fill, no glow) */
+body[data-eyes="eink"] .eye[data-r="whatsapp"] { --ink: #25d366; }
+body[data-eyes="eink"] .eye[data-r="timer"]    { --ink: #ffc53d; }
+body[data-eyes="eink"] .eye[data-r="battery"]  { --ink: #ff3b30; }
+
+body[data-eyes="eink"] .ei-svg {
+  position: absolute; width: var(--ei-d); height: var(--ei-d);
+  left: calc(50% - var(--ei-d) / 2); top: calc(50% - var(--ei-d) / 2); overflow: visible;
+}
+body[data-eyes="eink"] .ei-outline,
+body[data-eyes="eink"] .ei-lid,
+body[data-eyes="eink"] .ei-arc { fill: none; stroke: var(--ink); stroke-width: 6; stroke-linecap: round; transition: stroke 0.15s, opacity 0.15s; }
+body[data-eyes="eink"] .ei-fill { fill: var(--pick); opacity: 0; }
+body[data-eyes="eink"] .ei-pupil {
+  fill: var(--ink);
+  translate: calc(var(--look-x, 0) * 15px) calc(var(--look-y, 0) * 13px);
+  transition: translate 0.15s ease-out, fill 0.15s, scale 0.15s;
+}
+/* the lid line and the clip under it move together */
+body[data-eyes="eink"] :is(.ei-lid, .ei-cut) {
+  translate: 0 calc(var(--ei-y) * 1px); rotate: calc(var(--ei-rot) * var(--ei-k) * 1deg);
+  transition: translate 0.15s ease-out, rotate 0.15s ease-out;
+  animation: eink-blink 5.5s infinite;
+}
+body[data-eyes="eink"] .ei-arc { opacity: 0; }
+
+/* done / seen: a happy arc instead of the eye */
+body[data-eyes="eink"] .eye:is([data-r="done"], [data-r="seen"]) :is(.ei-outline, .ei-pupil, .ei-lid) { opacity: 0; }
+body[data-eyes="eink"] .eye:is([data-r="done"], [data-r="seen"]) :is(.ei-lid, .ei-cut) { animation: none; }
+body[data-eyes="eink"] .eye:is([data-r="done"], [data-r="seen"]) .ei-arc { opacity: 1; }
+body[data-eyes="eink"] .eye[data-r="seen"] .ei-arc { stroke-width: 4.5; translate: 0 6px; scale: 0.9; }
+/* attention: wide open, a dry on/off "refresh" every second */
+body[data-eyes="eink"] .eye[data-r="attention"] .ei-svg,
+body[data-eyes="eink"] .eye:is([data-r="timer"], [data-r="battery"]) .ei-svg { animation: eink-flash 1s step-end infinite; }
+body[data-eyes="eink"] .eye:is([data-r="attention"], [data-r="timer"], [data-r="battery"], [data-r="picking"], [data-r="scared"]) :is(.ei-lid, .ei-cut) { animation: none; }
+/* WhatsApp: the right eye winks (the lid drops for a moment) */
+body[data-eyes="eink"] .eye[data-r="whatsapp"] :is(.ei-lid, .ei-cut) { animation: none; }
+body[data-eyes="eink"] .eye[data-r="whatsapp"][data-side="right"] :is(.ei-lid, .ei-cut) { animation: eink-wink 2.8s infinite; }
+/* Coletor de Cor: the eye is filled with exactly that colour (the only fill this theme ever uses) */
+body[data-eyes="eink"] .eye[data-r="picking"] .ei-fill { opacity: 1; }
+body[data-eyes="eink"] .eye[data-r="picking"] .ei-pupil { opacity: 0; }
+/* dragged: wide open, a small pupil that jumps from side to side (no smooth motion on e-ink) */
+body[data-eyes="eink"] .eye[data-r="scared"] .ei-pupil { scale: 0.55; animation: eink-dart 0.9s step-end infinite; }
+
+body[data-eyes="eink"] .eye.hold *,
+body[data-eyes="eink"] .eye.hold *::before,
+body[data-eyes="eink"] .eye.hold *::after { animation-play-state: paused !important; transition: none !important; }
+body[data-eyes="eink"] .eye.hold { transition: none !important; }
+
+/* the blink: the lid snaps shut and open (e-ink has no in-between) */
+@keyframes eink-blink {
+  0%, 94%, 100% { translate: 0 calc(var(--ei-y) * 1px); }
+  95.5%, 97% { translate: 0 44px; }
+}
+@keyframes eink-wink {
+  0%, 66%, 76%, 100% { translate: 0 calc(var(--ei-y) * 1px); }
+  68%, 74% { translate: 0 44px; }
+}
+@keyframes eink-flash { 0% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes eink-dart { 0% { translate: 0 0; } 25% { translate: -20px 0; } 50% { translate: 0 0; } 75% { translate: 20px 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-eyes="eink"] .eye *,
+  body[data-eyes="eink"] .eye *::before,
+  body[data-eyes="eink"] .eye *::after { animation: none !important; }
+}

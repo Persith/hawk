@@ -1,0 +1,90 @@
+/* ---------------- Sons Ambientes (ambient.js): the screen and the mini player beside the notch ---------------- */
+
+/* the screen: the question on top (back arrow, headphones), the five sounds, then how to play, then the time */
+.view[data-view="sounds"] { display: flex; }
+.snd { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 2px 6px 6px; }
+.snd-ico {
+  flex: none; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 10px;
+  background: rgba(125, 122, 255, 0.16); box-shadow: inset 0 0 0 1px rgba(125, 122, 255, 0.3); color: #9d9bff;
+}
+.snd-ico svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.snd-stop {
+  flex: none; margin-left: auto; height: 26px; padding: 0 12px; border-radius: 99px; font-size: 11px; font-weight: 600;
+  color: #ff8a84; box-shadow: inset 0 0 0 1px rgba(255, 95, 87, 0.45); transition: background 0.2s;
+}
+.snd-stop:hover { background: rgba(255, 95, 87, 0.12); }
+.snd-stop[hidden], .snd-step[hidden] { display: none; }
+.snd-step { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+
+.snd-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.snd-card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; min-width: 0;
+  min-height: 104px; padding: 12px 6px; border-radius: 14px; text-align: center;
+  background: rgba(255, 255, 255, 0.05); color: var(--ink); transition: background 0.2s, transform 0.2s var(--ease), box-shadow 0.2s;
+}
+.snd-card:hover { background: rgba(255, 255, 255, 0.09); transform: translateY(-1px); }
+.snd-card:active { transform: scale(0.97); }
+.snd-card svg { width: 28px; height: 28px; fill: none; stroke: var(--sc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.snd-card b { font-size: 12px; font-weight: 600; line-height: 1.2; }
+.snd-card small { font-size: 10px; color: var(--sc); min-height: 12px; font-variant-numeric: tabular-nums; }
+.snd-card.on { background: color-mix(in srgb, var(--sc) 12%, rgba(255, 255, 255, 0.04)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--sc) 70%, transparent); }
+.snd-card[data-snd="rain"] { --sc: #64d2ff; }
+.snd-card[data-snd="thunder"] { --sc: #ffd60a; }
+.snd-card[data-snd="waves"] { --sc: #4b85f8; }
+.snd-card[data-snd="cafe"] { --sc: #d4a373; }
+.snd-card[data-snd="fire"] { --sc: #ff9f0a; }
+
+.snd-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.snd-mode {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; border-radius: 14px; text-align: left;
+  background: rgba(255, 255, 255, 0.05); color: var(--ink); transition: background 0.2s, box-shadow 0.2s;
+}
+.snd-mode:hover { background: rgba(255, 255, 255, 0.09); box-shadow: inset 0 0 0 1px rgba(125, 122, 255, 0.5); }
+.snd-mode svg { width: 22px; height: 22px; margin-bottom: 2px; fill: none; stroke: #9d9bff; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.snd-mode b { font-size: 13px; font-weight: 600; }
+.snd-mode small { font-size: 11px; color: var(--ink-3); line-height: 1.35; }
+
+.snd-timer { flex-direction: row; align-items: center; justify-content: center; gap: 30px; }
+.snd .tm-side { width: 132px; }
+.snd .wheel { --row: 38px; }
+.snd .tm-picker { --row: 38px; }
+
+/* ---------------- the mini player: a small second notch to the right of the closed one ---------------- */
+.ambient-mini {
+  position: fixed; top: 0; z-index: 6; pointer-events: auto;
+  display: flex; align-items: center; gap: 6px; height: var(--nh, 34px); padding: 0 6px 0 5px;
+  border-radius: 0 0 14px 14px; background: var(--panel); color: var(--ink);
+  border: 1px solid var(--border); border-top-color: transparent;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 26px -6px var(--glow);
+  font: 600 11.5px/1 var(--font); white-space: nowrap; user-select: none;
+  transition: opacity 0.25s;
+}
+.ambient-mini[hidden] { display: none; }
+body.no-glow .ambient-mini { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+body[data-edge="bottom"] .ambient-mini { top: auto; bottom: 0; border-radius: 14px 14px 0 0; border-top-color: var(--border); border-bottom-color: transparent; }
+/* only with Hawk closed (and not while it is dragged or reminding to drink water) */
+#island:is(.expanded, .dragging, .water-due) ~ .ambient-mini { opacity: 0; pointer-events: none; }
+.amb-btn { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 7px; color: var(--ink); transition: background 0.15s; }
+.amb-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.amb-btn svg { width: 12px; height: 12px; fill: currentColor; }
+.amb-x { color: var(--ink-3); }
+.amb-vol svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.amb-vol svg .fill { fill: currentColor; stroke: none; }
+.amb-vol[aria-expanded="true"] { background: rgba(255, 255, 255, 0.14); }
+/* the volume bar: a small box under the player */
+.amb-vol-pop {
+  position: absolute; top: calc(100% + 6px); right: 0;
+  display: flex; align-items: center; gap: 8px; width: 170px; height: 30px; padding: 0 10px;
+  border-radius: 10px; background: var(--panel); border: 1px solid var(--border, rgba(255, 255, 255, 0.24));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), 0 0 18px -6px var(--glow);
+}
+.amb-vol-pop[hidden] { display: none; }
+body[data-edge="bottom"] .amb-vol-pop { top: auto; bottom: calc(100% + 6px); }
+.amb-vol-pop input { flex: 1; min-width: 0; accent-color: #9d9bff; cursor: pointer; }
+.amb-vol-pop b { flex: none; width: 34px; text-align: right; font: 600 10.5px/1 var(--font); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.amb-x svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.amb-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+.amb-time { color: #9d9bff; font-variant-numeric: tabular-nums; }
+.amb-time[hidden] { display: none; }
+.ambient-mini.paused .amb-name, .ambient-mini.paused .amb-time { opacity: 0.55; }
+

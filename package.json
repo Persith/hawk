@@ -1,0 +1,15 @@
+{
+  "name": "hawk",
+  "version": "2.1.17",
+  "private": true,
+  "description": "Hawk: the notch for Windows on Tauri (Rust + the system WebView2)",
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "node scripts/build.js",
+    "instalador": "node scripts/build.js && node scripts/instalador.js",
+    "atualizar": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/atualizar.ps1"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.5.0"
+  }
+}

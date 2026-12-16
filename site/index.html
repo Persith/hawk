@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hawk: o notch e Dynamic Island para Windows 10 e 11</title>
+  <meta name="description" content="Hawk é um app para Windows que coloca um notch no topo da tela, como a Dynamic Island: música, timer, bateria dos fones e avisos do Claude Code, Codex e Antigravity. Grátis e com o código aberto.">
+  <meta name="theme-color" content="#0a0f3a">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hawk">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="https://assistentehawk.com.br/">
+  <meta property="og:title" content="Hawk: o notch e Dynamic Island para Windows">
+  <meta property="og:description" content="Um notch no topo da tela do Windows, com dois olhos que seguem o seu mouse. Música, timers, lembretes e os avisos das suas IAs, sem trocar de janela.">
+  <meta property="og:image" content="https://assistentehawk.com.br/assets/hawk-icone.png">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://assistentehawk.com.br/#site",
+        "url": "https://assistentehawk.com.br/",
+        "name": "Hawk",
+        "alternateName": ["Assistente Hawk", "Hawk para Windows", "Hawk Notch"],
+        "inLanguage": "pt-BR",
+        "publisher": { "@id": "https://assistentehawk.com.br/#org" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://assistentehawk.com.br/#org",
+        "name": "Hawk",
+        "url": "https://assistentehawk.com.br/",
+        "logo": "https://assistentehawk.com.br/favicon-192.png",
+        "sameAs": ["https://github.com/Persith/hawk"]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Hawk",
+        "alternateName": "Assistente Hawk",
+        "description": "Notch para Windows, no estilo Dynamic Island: música, timer, lembrete de água, bateria dos fones, mouse e teclado, e avisos do Claude Code, Codex e Antigravity no topo da tela.",
+        "url": "https://assistentehawk.com.br/",
+        "downloadUrl": "https://github.com/Persith/hawk-releases/releases/latest/download/Hawk-Setup.exe",
+        "image": "https://assistentehawk.com.br/assets/hawk-icone.png",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Windows 10, Windows 11, Linux",
+        "inLanguage": "pt-BR",
+        "publisher": { "@id": "https://assistentehawk.com.br/#org" },
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BRL" }
+      }
+    ]
+  }
+  </script>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/hawk-icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="canonical" href="https://assistentehawk.com.br/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261216">
+  <link rel="stylesheet" href="olhos/temas.css">
+</head>
+<body>
+
+<!-- Icons (Lucide style), used with <svg><use href="#i-..."/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="M12 14l3-3"/><circle cx="12" cy="14" r="8"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7c3.5 4 6 7.2 6 10.3a6 6 0 0 1-12 0c0-3.1 2.5-6.3 6-10.3z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-head" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M7 15h10"/></symbol>
+    <symbol id="i-monitors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="9" height="7" rx="1.5"/><rect x="13" y="4" width="9" height="7" rx="1.5"/><path d="M6.5 15v-4M17.5 15v-4M4 15h16v5H4z"/></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.4 3.4A1.7 1.7 0 0 1 12 22z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></symbol>
+    <symbol id="i-pipette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3z"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 9h8M12 9v7"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-windows" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/hawk-icone.svg" alt="">Hawk</a>
+    <nav class="nav">
+      <a href="#recursos">Recursos</a>
+      <a href="#olhos">Olhos</a>
+      <a href="https://github.com/Persith/hawk">GitHub</a>
+      <a href="#duvidas">Dúvidas</a>
+      <a class="btn btn-light btn-sm" href="baixar.html">Baixar</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero stars">
+    <div class="wrap">
+      <div>
+        <h1 class="display">O notch que faltava no seu <em>Windows</em></h1>
+        <p class="lead">Uma ilha no topo da tela, com dois olhos que seguem o seu mouse. Música, timers, lembretes e o que o Claude Code está fazendo, sem você sair do que está fazendo.</p>
+        <div class="cta" id="baixar">
+          <a class="btn btn-light btn-dl" href="baixar.html">
+            <svg><use href="#i-download"/></svg><span>Baixar<small>Grátis, Windows e Linux</small></span>
+          </a>
+          <a class="btn btn-dark" href="https://github.com/Persith/hawk">Ver no GitHub</a>
+        </div>
+        <div class="fine">
+          <span><svg><use href="#i-check"/></svg>Tudo liberado</span>
+          <span><svg><use href="#i-check"/></svg>Sem conta</span>
+          <span><svg><use href="#i-check"/></svg>Windows 10 e 11</span>
+          <span><svg><use href="#i-check"/></svg>Linux</span>
+        </div>
+      </div>
+
+      <div class="hero-art">
+        <div class="desk" aria-label="Demonstração do notch do Hawk no topo da área de trabalho">
+          <div class="notch" id="notch" data-s="eyes" title="Clique para ver o próximo">
+            <div class="st on" data-k="eyes"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+            <div class="st" data-k="claude">
+              <svg class="claude-ico"><use href="#i-spark"/></svg>Claude Code<span class="sp"></span>
+              <span class="ok"><svg><use href="#i-check"/></svg>Terminou</span>
+            </div>
+            <div class="st" data-k="music">
+              <div class="art"></div>
+              <div class="song">Noite Clara<small>Lua Azul</small></div><span class="sp"></span>
+              <div class="bars"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="st" data-k="timer">
+              <svg class="timer-ico"><use href="#i-timer"/></svg><span class="big" id="nt">09:58</span><span class="muted">restando</span>
+            </div>
+            <div class="st" data-k="water">
+              <svg class="drop"><use href="#i-drop"/></svg>Hora de beber água<span class="sp"></span><span class="muted">a cada 1 h</span>
+            </div>
+          </div>
+          <div class="win w1"><i style="top:34px;width:60%"></i><i style="top:52px"></i><i style="top:70px;width:80%"></i><i style="top:88px;width:45%"></i></div>
+          <div class="win w2"><i style="top:34px;width:70%"></i><i style="top:52px;width:50%"></i></div>
+          <div class="taskbar"><b></b><b></b><b></b><b></b><b></b></div>
+        </div>
+        <div class="float f1"><span class="ic"><svg><use href="#i-spark"/></svg></span><div>Claude Code pediu permissão<small>agora mesmo</small></div></div>
+        <div class="float f2"><span class="ic"><svg><use href="#i-head"/></svg></span><div>Fone conectado<small>bateria 82%</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="wrap">
+      <span class="pill"><svg><use href="#i-keyboard"/></svg>Abre e fecha com <span class="kbd">Ctrl+Alt+H</span></span>
+      <span class="pill"><svg><use href="#i-bolt"/></svg>Leve, fica quietinho no topo</span>
+      <span class="pill"><svg><use href="#i-shield"/></svg>Seus dados ficam no seu PC</span>
+    </div>
+  </div>
+
+  <!-- Feature: music -->
+  <section class="feature" id="recursos">
+    <div class="wrap">
+      <div class="feature-card stack reveal">
+        <div class="stack-text">
+          <div>
+            <div class="kicker"><span class="dot"></span>Música</div>
+            <h2 class="display">Sua música sem trocar de janela</h2>
+          </div>
+          <div>
+            <p>Pause, pule e mude o volume do Spotify e de outros players direto do topo da tela. A capa, a onda da música e os atalhos aparecem num toque.</p>
+            <ul>
+              <li><svg><use href="#i-check"/></svg>Três visuais: Imersiva, Vinil e Onda</li>
+              <li><svg><use href="#i-check"/></svg>Atalhos para voltar, pausar e avançar sem abrir o Hawk</li>
+            </ul>
+          </div>
+        </div>
+        <div class="visual">
+          <div class="shot-frame"><img src="assets/musica.png" alt="Tela de música do Hawk tocando, com a capa, a onda da música, os controles, o volume e os atalhos" loading="lazy"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature: AI -->
+  <section class="feature flip">
+    <div class="wrap">
+      <div class="feature-card reveal">
+        <div class="visual">
+          <div class="mock">
+            <div class="mock-head">Suas IAs<span class="muted">hoje</span></div>
+            <div class="ai-row">
+              <span class="logo" style="background:rgba(255,138,76,.16);color:var(--orange)"><svg><use href="#i-spark"/></svg></span>
+              <div class="t"><b>Claude Code</b><span>site-novo · editando 3 arquivos</span></div>
+              <span class="state work">Trabalhando</span>
+            </div>
+            <div class="ai-row">
+              <span class="logo" style="background:rgba(107,155,255,.16);color:var(--blue-hi)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 21M12 3l8 18M7.5 14h9"/></svg></span>
+              <div class="t"><b>Antigravity</b><span>quer rodar um comando</span></div>
+              <span class="state ask">Pede permissão</span>
+            </div>
+            <div class="ai-row">
+              <span class="logo" style="background:rgba(255,138,76,.16);color:var(--orange)"><svg><use href="#i-spark"/></svg></span>
+              <div class="t"><b>Claude Code</b><span>api · testes passaram</span></div>
+              <span class="state done">Terminou</span>
+            </div>
+            <div class="ai-stats">
+              <div><b>14</b><span>tarefas hoje</span></div>
+              <div><b>3</b><span>pedidos</span></div>
+              <div><b>2h10</b><span>trabalhando</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="kicker"><span class="dot"></span>Claude Code, Antigravity e GPT Codex</div>
+          <h2 class="display">Saiba o que a IA está fazendo</h2>
+          <p>Deixe a IA trabalhando e vá cuidar de outra coisa. O Hawk avisa no notch quando ela termina ou precisa da sua permissão, e conta quantas tarefas ela fez no dia.</p>
+          <a class="pack-tag" href="recursos.html#ia">Ver o que cada IA faz no Hawk</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature: timer + water -->
+  <section class="feature">
+    <div class="wrap">
+      <div class="feature-card reveal">
+        <div class="visual tools">
+          <div class="mock">
+            <div class="mock-head">Cronômetro<span class="muted">Ctrl+Alt+P</span></div>
+            <div class="timer-face" id="tf">09<span>:</span>58</div>
+            <div class="prog"><i id="tp"></i></div>
+            <div class="mini-btns"><span>Pausar</span><span class="pri">+5 min</span></div>
+          </div>
+          <div class="mock water">
+            <div class="mock-head">Água<span class="muted">12:26</span></div>
+            <div class="glass"><svg><use href="#i-drop"/></svg></div>
+            <b>Hora de beber água</b>
+            <small>próximo aviso em 1 hora</small>
+          </div>
+        </div>
+        <div>
+          <div class="kicker"><span class="dot"></span>Cronômetro e lembretes</div>
+          <h2 class="display">Seu tempo sempre à vista</h2>
+          <p>Um timer que fica contando no notch enquanto você trabalha, e um lembrete de água a cada 30 minutos, 1 hora ou 2 horas. Dá para pausar os avisos pelo resto do dia.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature: devices -->
+  <section class="feature flip">
+    <div class="wrap">
+      <div class="feature-card reveal">
+        <div class="visual">
+          <div class="mock">
+            <div class="mock-head">Dispositivos<span class="muted">Ctrl+Alt+B</span></div>
+            <div class="dev-list">
+              <div class="dev"><span class="ic"><svg><use href="#i-head"/></svg></span><span class="n">Fone sem fio</span><span class="batt"><i style="width:82%"></i></span><span class="pct">82%</span></div>
+              <div class="dev"><span class="ic"><svg><use href="#i-mouse"/></svg></span><span class="n">Mouse</span><span class="batt"><i style="width:54%"></i></span><span class="pct">54%</span></div>
+              <div class="dev"><span class="ic"><svg><use href="#i-keyboard"/></svg></span><span class="n">Teclado</span><span class="batt"><i style="width:21%;background:#ffc65c"></i></span><span class="pct">21%</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="kicker"><span class="dot"></span>Bluetooth e dispositivos</div>
+          <h2 class="display">A bateria de tudo num lugar só</h2>
+          <p>Veja a bateria dos fones, do mouse e do teclado, mude o volume e deixe o microfone mudo com um atalho, tudo direto no notch.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- More -->
+  <section>
+    <div class="wrap">
+      <div class="sec-title reveal">
+        <h2 class="display">E tem muito mais</h2>
+        <p>Cada recurso tem atalho próprio, então dá para usar o Hawk sem tirar a mão do teclado. E dá para desligar o que você não usa.</p>
+      </div>
+      <div class="grid">
+        <div class="card reveal"><div class="ico"><svg><use href="#i-note"/></svg></div><h3>Notas e A fazer</h3><p>Anotações rápidas e listas de tarefas sempre à mão.</p><span class="kbd">Ctrl+Alt+N</span></div>
+        <div class="card reveal"><div class="ico"><svg><use href="#i-monitors"/></svg></div><h3>Mouse entre PCs</h3><p>Use o mesmo mouse e teclado em dois computadores da mesma rede.</p><a class="pack-tag" href="recursos.html#lan">Ver como funciona</a></div>
+        <div class="card reveal"><div class="ico"><svg><use href="#i-camera"/></svg></div><h3>Captura de tela</h3><p>Recorte um pedaço da tela e copie na hora.</p><span class="kbd">Ctrl+Alt+S</span></div>
+        <div class="card reveal"><div class="ico"><svg><use href="#i-text"/></svg></div><h3>Copiar texto da tela</h3><p>Pegue o texto de uma imagem, vídeo ou qualquer lugar da tela.</p><span class="kbd">Ctrl+Alt+T</span></div>
+        <div class="card reveal"><div class="ico"><svg><use href="#i-pipette"/></svg></div><h3>Coletor de cor</h3><p>Pegue a cor de qualquer pixel e guarde as que você usou.</p><span class="kbd">Ctrl+Alt+C</span></div>
+        <div class="card reveal"><div class="ico"><svg><use href="#i-palette"/></svg></div><h3>Do seu jeito</h3><p>Tamanho, cores, bordas, modo claro e escuro, e o notch no topo ou embaixo da tela.</p></div>
+      </div>
+      <p class="more-link"><a class="btn btn-ghost" href="recursos.html">Ver todos os recursos em detalhe</a></p>
+    </div>
+  </section>
+
+  <!-- Eyes -->
+  <section class="eyes-sec" id="olhos">
+    <div class="wrap">
+      <div class="sec-title reveal">
+        <h2 class="display">Olhos com personalidade</h2>
+        <p>Os olhos piscam, se assustam e comemoram com o que acontece no seu PC. Passe o mouse aqui e veja eles te seguindo.</p>
+      </div>
+      <div class="eye-grid">
+        <div class="eye-card reveal"><div class="stage"><div class="mini"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div></div><div class="meta"><b>Padrão</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini app-eye" data-eyes="cyber"><div class="eye"></div><div class="eye"></div></div></div><div class="meta"><b>Cyberpunk HUD</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini app-eye" data-eyes="hal"><div class="eye"></div><div class="eye"></div></div></div><div class="meta"><b>Lente de câmera</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini app-eye" data-eyes="led"><div class="eye"></div><div class="eye"></div></div></div><div class="meta"><b>Matriz de LED</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini app-eye" data-eyes="eink"><div class="eye"></div><div class="eye"></div></div></div><div class="meta"><b>Minimalista E-Ink</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini app-eye" data-eyes="gato"><div class="eye"></div><div class="eye"></div></div></div><div class="meta"><b>Felino noturno</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini app-eye" data-eyes="dragao"><div class="eye"></div><div class="eye"></div></div></div><div class="meta"><b>Dragão elemental</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini"><div class="eyes coruja"><div class="eye"><i class="p"></i></div><div class="eye"><i class="p"></i></div></div></div></div><div class="meta"><b>Coruja observadora</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini"><div class="eyes etereo"><div class="eye"></div><div class="eye"></div></div></div></div><div class="meta"><b>Espírito etéreo</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini"><div class="eyes googly"><div class="eye"><i class="p"></i></div><div class="eye"><i class="p"></i></div></div></div></div><div class="meta"><b>Olhos esbugalhados</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini app-eye" data-eyes="equalizer"><div class="eye"></div><div class="eye"></div></div></div><div class="meta"><b>Espectro de áudio</b></div></div>
+        <div class="eye-card reveal"><div class="stage"><div class="mini"><div class="eyes galaxia"><div class="eye"><i class="p"></i></div><div class="eye"><i class="p"></i></div></div></div></div><div class="meta"><b>Galáxia</b></div></div>
+      </div>
+      <p class="eyes-more">São 12 estilos, todos incluídos. No Hawk, troque em Ajustes, Aparência, e veja a prévia no seu notch antes de aplicar.</p>
+    </div>
+  </section>
+
+  <!-- Free and open -->
+  <section id="codigo">
+    <div class="wrap">
+      <div class="sec-title reveal">
+        <h2 class="display">Grátis, com o código aberto</h2>
+        <p>Sem conta, sem compra e sem versão limitada: ao instalar, todos os recursos e todos os olhos já estão liberados. O código inteiro está no GitHub para quem quiser ver como funciona.</p>
+      </div>
+      <div class="cta cta-center reveal">
+        <a class="btn btn-light" href="baixar.html"><svg><use href="#i-download"/></svg>Baixar</a>
+        <a class="btn btn-ghost" href="https://github.com/Persith/hawk">Ver o código</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="duvidas">
+    <div class="wrap">
+      <div class="sec-title reveal"><h2 class="display">Dúvidas</h2></div>
+      <div class="faq">
+        <details>
+          <summary>O que é o Hawk?</summary>
+          <p>O Hawk é um app para Windows 10 e 11 que coloca um notch no topo da tela, parecido com a Dynamic Island do iPhone. Nele ficam a música que está tocando, o timer, o lembrete de água, a bateria dos fones, do mouse e do teclado e os avisos do Claude Code, do Codex e do Antigravity.</p>
+        </details>
+        <details>
+          <summary>O Hawk é pago?</summary>
+          <p>Não. Todos os recursos e todos os estilos de olhos são grátis, sem limite de tempo.</p>
+        </details>
+        <details>
+          <summary>O Windows mostrou um aviso ao instalar. É seguro?</summary>
+          <p>Sim. O Windows avisa sobre programas novos que ainda não têm assinatura digital. Clique em "Mais informações" e depois em "Executar assim mesmo".</p>
+        </details>
+        <details>
+          <summary>Preciso criar uma conta?</summary>
+          <p>Não. É só instalar e usar.</p>
+        </details>
+        <details>
+          <summary>Onde vejo o código?</summary>
+          <p>No <a href="https://github.com/Persith/hawk">repositório do Hawk no GitHub</a>. Lá também dá para relatar um problema ou sugerir uma melhoria.</p>
+        </details>
+        <details>
+          <summary>Quais são os requisitos?</summary>
+          <p>Windows 10 (versão 1809 ou mais nova) ou Windows 11, de 64 bits, ou Linux de 64 bits (Ubuntu 22.04 ou mais novo, Debian 12, Fedora 40, Linux Mint 21 e parecidos). No Linux, se o notch não ficar sempre por cima das janelas, o próprio Hawk mostra na primeira abertura como ajustar isso no seu sistema.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final call -->
+  <section class="final">
+    <div class="wrap">
+      <div class="final-card stars reveal">
+        <div class="notch-static"><div class="eyes"><div class="eye"></div><div class="eye"></div></div></div>
+        <h2 class="display">Dê olhos ao seu Windows</h2>
+        <p>Baixe e use tudo, de graça.</p>
+        <div class="cta">
+          <a class="btn btn-light btn-dl" href="baixar.html"><svg><use href="#i-download"/></svg><span>Baixar<small>Grátis, Windows e Linux</small></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <p class="tagline">O notch que faltava no seu Windows</p>
+        <a class="brand" href="#"><img src="assets/hawk-icone.svg" alt="">Hawk</a>
+      </div>
+      <div>
+        <h4>Produto</h4>
+        <ul><li><a href="#recursos">Recursos</a></li><li><a href="#olhos">Olhos</a></li><li><a href="recursos.html">Todos os recursos</a></li><li><a href="baixar.html">Baixar</a></li></ul>
+      </div>
+      <div>
+        <h4>Ajuda</h4>
+        <ul><li><a href="#duvidas">Dúvidas</a></li><li><a href="mailto:assistentehawk@gmail.com">Fale com a gente</a></li><li><a href="https://github.com/Persith/hawk/issues">Relatar um problema</a></li></ul>
+      </div>
+      <div>
+        <h4>Projeto</h4>
+        <ul><li><a href="https://github.com/Persith/hawk">Código no GitHub</a></li><li><a href="termos.html">Uso e privacidade</a></li></ul>
+      </div>
+    </div>
+    <div class="bottom">
+      <span>© 2026 Hawk</span>
+      <a href="mailto:assistentehawk@gmail.com">assistentehawk@gmail.com</a>
+    </div>
+  </div>
+</footer>
+
+<script src="olhos/runner.js"></script>
+<script src="olhos/cyber.js"></script>
+<script src="olhos/hal.js"></script>
+<script src="olhos/led.js"></script>
+<script src="olhos/eink.js"></script>
+<script src="olhos/gato.js"></script>
+<script src="olhos/dragao.js"></script>
+<script src="olhos/equalizer.js"></script>
+<script>
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Header gets a background once the page scrolls
+  var top = document.getElementById('top');
+  function onScroll() { top.classList.toggle('scrolled', window.scrollY > 10); }
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Sections fade in once when they reach the screen
+  var items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  if (reduce) return;
+
+  // Eyes (and pupils) follow the pointer
+  var eyes = document.querySelectorAll('.eyes .eye');
+  var raf = 0, px = 0, py = 0;
+  function look() {
+    raf = 0;
+    eyes.forEach(function (eye) {
+      var r = eye.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      var dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2);
+      var d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 400);
+      var p = eye.querySelector('.p');
+      var m = p ? Math.max(2, r.width * 0.22) : 6;
+      var t = (dx / d) * m * k + 'px ' + (dy / d) * m * 0.8 * k + 'px';
+      if (p) p.style.translate = t; else eye.style.translate = t;
+    });
+  }
+  document.addEventListener('pointermove', function (e) {
+    px = e.clientX; py = e.clientY;
+    if (!raf) raf = requestAnimationFrame(look);
+  });
+
+  // Blink now and then
+  function blink() {
+    document.querySelectorAll('.eyes').forEach(function (g) {
+      if (Math.random() < 0.6) { g.classList.remove('blink'); void g.offsetWidth; g.classList.add('blink'); }
+    });
+    setTimeout(blink, 2200 + Math.random() * 3500);
+  }
+  setTimeout(blink, 1500);
+
+  // Hero notch: cycles through what the real one shows; click skips ahead, hover pauses
+  var notch = document.getElementById('notch');
+  var order = ['eyes', 'claude', 'eyes', 'music', 'timer', 'eyes', 'water'];
+  var i = 0, timer = 0, paused = false;
+  function show(k) {
+    notch.dataset.s = k;
+    notch.querySelectorAll('.st').forEach(function (s) { s.classList.toggle('on', s.dataset.k === k); });
+  }
+  function next() {
+    i = (i + 1) % order.length;
+    show(order[i]);
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (!paused) next(); else schedule(); }, order[i] === 'eyes' ? 2600 : 3200);
+  }
+  notch.addEventListener('click', next);
+  notch.addEventListener('mouseenter', function () { paused = true; });
+  notch.addEventListener('mouseleave', function () { paused = false; });
+  schedule();
+
+  // Countdown on the notch and on the timer card
+  var secs = 9 * 60 + 58, total = 15 * 60;
+  var nt = document.getElementById('nt'), tf = document.getElementById('tf'), tp = document.getElementById('tp');
+  setInterval(function () {
+    secs = secs > 0 ? secs - 1 : 15 * 60;
+    var m = String(Math.floor(secs / 60)).padStart(2, '0'), s = String(secs % 60).padStart(2, '0');
+    nt.textContent = m + ':' + s;
+    tf.innerHTML = m + '<span>:</span>' + s;
+    tp.style.width = (secs / total * 100) + '%';
+  }, 1000);
+})();
+</script>
+</body>
+</html>

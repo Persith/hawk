@@ -1,0 +1,31 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+*.log
+.DS_Store
+Thumbs.db
+# graphify's code map (graph.json, report, cache): built locally, rebuild with /graphify on each PC
+graphify-out/
+# graphify's Claude Code hooks point at this PC's Python: each PC runs `graphify claude install` itself
+.claude/
+# the old Electron build (Hawk up to 0.1.0), if a PC still has it
+dist/
+
+# the eye-theme kit as a zip, to send (the kit itself is in kit-olhos/)
+kit-olhos*.zip
+
+# the Android app (Gerenciar Arquivos Celular): Gradle's build output and this PC's SDK path
+android/**/build/
+android/.gradle/
+android/local.properties
+
+# before/after screenshots: kept on each PC, they may show personal data
+/prints/
+
+# signing keys never go to Git
+*.key
+*.keystore
+*.jks
+
+# cache of the old server tools (accounts and shop, removed)
+supabase/
