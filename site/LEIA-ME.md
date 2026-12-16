@@ -7,9 +7,13 @@ Página de apresentação do Hawk, com os downloads, os recursos, o catálogo de
 **Para republicar depois de mudar algo aqui** (na pasta do projeto, depois de commitar):
 
 ```
-git subtree split -P site -b site-pages
-git push https://github.com/Persith/hawk-site.git site-pages:main
-git branch -D site-pages
+git clone https://github.com/Persith/hawk-site.git ../hawk-site
+cd ../hawk-site
+git rm -rq .
+git -C "../<pasta do Hawk>" archive main:site | tar x
+git add -A
+git commit -m "o que mudou"
+git push
 ```
 
 Em 1 ou 2 minutos, o Pages atualiza sozinho. A rede do PC do serviço bloqueia `api.github.com` (o `gh` não funciona lá), mas o `git push` funciona.
@@ -22,6 +26,7 @@ Em 1 ou 2 minutos, o Pages atualiza sozinho. A rede do PC do serviço bloqueia `
   - o link do código no GitHub, Dúvidas, a chamada final e o rodapé.
 - `baixar.html`: um cartão por sistema, com os links do último release.
 - `recursos.html`: os recursos em detalhe, em três grupos (`#dev`, `#lan` e `#ia`), com GIFs animados (gerados por `marca/gifs/`: as cenas em HTML e o `gerar.js`; os das IAs usam o painel real pela demo, modo `?gif`) e a tabela que compara as IAs. O `pacotes.html`, o endereço antigo, só redireciona para ela.
+- `entrar-hawk.html` e `google-login.js`: só para as versões até a 2.1.16, que ainda pedem login. Nenhuma página aponta para elas.
 - `termos.html`: uso e privacidade (`#privacidade`).
 - `style.css`: os estilos das páginas. As cores ficam em `:root` (`--bg`, `--blue`, `--eye`...).
 - `olhos/`: os estilos de olhos copiados do app, para os cartões da seção Olhos ficarem iguais ao Hawk.

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Entrar no Hawk</title>
+  <meta name="theme-color" content="#0a0f3a">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon-48.png" type="image/png" sizes="48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="favicon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="assets/hawk-icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="dns-prefetch" href="https://accounts.google.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=20261216">
+  <!-- Login das versões até a 2.1.16, que ainda pedem conta. A 2.1.17 não usa: apagar junto com a função "licenca" do servidor. -->
+  <style>
+.buy-msg { min-height: 20px; font-size: 14px; color: #ffb4ab; margin-top: 8px; }
+.spin { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(11, 15, 46, 0.2); border-top-color: #0b0f2e; animation: spin 0.7s linear infinite; }
+.redeem-wrap { min-height: calc(100vh - 180px); display: grid; place-items: center; padding: 110px 20px 60px; }
+.redeem-card { width: min(460px, 100%); background: var(--panel); border-radius: var(--radius); padding: 30px 28px; box-shadow: inset 0 0 0 1px var(--line-2), 0 30px 90px rgba(0, 0, 0, 0.55); display: grid; gap: 12px; }
+.redeem-card h1 { font: 700 clamp(22px, 3vw, 28px)/1.2 var(--text); margin: 0; color: var(--ink); }
+.redeem-sub { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+/* Official Google (GIS) sign-in button container and the "Entrando…" state */
+.g-btn-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  margin: 2px 0;
+}
+.g-loading,
+.g-wait {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.g-wait .spin {
+  border-color: rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+}
+  </style>
+</head>
+<body>
+
+<header class="top scrolled">
+  <div class="wrap">
+    <a class="brand" href="index.html"><img src="assets/hawk-icone.svg" alt="">Hawk</a>
+  </div>
+</header>
+
+<main class="redeem-wrap">
+  <div class="redeem-card">
+    <h1>Entrar no Hawk</h1>
+    <p class="redeem-sub">Entre com sua conta Google para usar o Hawk neste PC. A versão nova não pede conta: <a href="baixar.html">baixe aqui</a>.</p>
+    <div class="g-btn-wrap" id="hawkGoogleBtn"><span class="g-loading">Carregando login do Google…</span></div>
+    <div class="buy-msg" id="hawkLoginMsg" role="status"></div>
+  </div>
+</main>
+
+<script src="google-login.js?v=20261126"></script>
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var porta = (params.get('porta') || '').trim();
+  var estado = (params.get('estado') || '').trim();
+  var nonce = (params.get('nonce') || '').trim();
+
+  var btnWrap = document.getElementById('hawkGoogleBtn');
+  var msgEl = document.getElementById('hawkLoginMsg');
+
+  var valid =
+    porta === '53390' &&
+    /^[0-9a-f]{32,64}$/i.test(estado) &&
+    /^[0-9a-f]{64}$/i.test(nonce) &&
+    !!window.HawkGoogle;
+
+  if (!valid) {
+    btnWrap.hidden = true;
+    btnWrap.textContent = '';
+    msgEl.textContent = 'Link de login inválido. Volte ao Hawk e clique em Entrar de novo.';
+    return;
+  }
+
+  function showError(text) {
+    msgEl.textContent = text || 'Não foi possível entrar com o Google.';
+  }
+
+  window.HawkGoogle.renderButton(btnWrap, {
+    nonceHash: nonce.toLowerCase(),
+    onCredential: function (token) {
+      msgEl.textContent = '';
+      btnWrap.innerHTML = '<span class="g-wait"><span class="spin" aria-hidden="true"></span>Concluindo entrada…</span>';
+      location.replace(
+        'http://127.0.0.1:' + porta +
+        '/auth/callback?estado=' + encodeURIComponent(estado) +
+        '&id_token=' + encodeURIComponent(token)
+      );
+    },
+    onError: function (errMsg) {
+      btnWrap.textContent = '';
+      showError(errMsg);
+    },
+  });
+})();
+</script>
+</body>
+</html>
